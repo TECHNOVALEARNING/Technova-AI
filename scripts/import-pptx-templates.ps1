@@ -57,7 +57,7 @@ try {
     try {
       $w = [double]$pres.PageSetup.SlideWidth; $h = [double]$pres.PageSetup.SlideHeight
       $dir = Join-Path $Out $slug
-      if (Test-Path $dir) { Get-ChildItem $dir -Filter *.jpg | Remove-Item -Force }
+      if (Test-Path $dir) { Get-ChildItem $dir -Include *.jpg, *.webp -File -Recurse | Remove-Item -Force }
       New-Item -ItemType Directory -Force $dir | Out-Null
       $n = 0
       foreach ($slide in $pres.Slides) {
@@ -100,5 +100,8 @@ $ordered += @($result | Where-Object { $ordered -notcontains $_ } | Sort-Object 
 $json = if ($ordered.Count -eq 0) { "[]" } else { ConvertTo-Json -InputObject @($ordered) -Depth 5 }
 [IO.File]::WriteAllText($Manifest, $json + "`n", (New-Object Text.UTF8Encoding($false)))
 Write-Host "`n$($ordered.Count) modèle(s) écrit(s) dans $Manifest"
+# PowerPoint only writes JPEG: convert to WebP (about 3× lighter) and drop the JPEGs.
+& node (Join-Path $PSScriptRoot "compress-pptx-previews.mjs")
+if ($LASTEXITCODE -ne 0) { Write-Warning "Conversion WebP échouée : lancez npm install puis node scripts/compress-pptx-previews.mjs" }
 if ($problems.Count -gt 0) { Write-Warning ("Aperçus peut-être infidèles :`n" + ($problems -join "`n")) }
-Write-Host "Ensuite : node scripts/upload-pptx-templates.mjs (envoie les .pptx dans le stockage privé)."
+Write-Host "Ensuite : node --env-file=.env scripts/upload-pptx-templates.mjs (envoie les .pptx dans le stockage privé)."

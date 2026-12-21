@@ -29,6 +29,6 @@ export const pptxTemplate = (slug: string) => PPTX_TEMPLATES.find((t) => t.slug 
 
 const pad = (n: number) => String(n).padStart(2, "0");
 /** Large picture of one slide (1-based), about 1600 px wide. */
-export const slideSrc = (slug: string, n: number) => `/media/pptx-templates/${slug}/slide-${pad(n)}.jpg`;
+export const slideSrc = (slug: string, n: number) => `/media/pptx-templates/${slug}/slide-${pad(n)}.webp`;
 /** Small picture for the thumbnail strip and the gallery card, 480 px wide. */
-export const thumbSrc = (slug: string, n: number) => `/media/pptx-templates/${slug}/thumb-${pad(n)}.jpg`;
+export const thumbSrc = (slug: string, n: number) => `/media/pptx-templates/${slug}/thumb-${pad(n)}.webp`;

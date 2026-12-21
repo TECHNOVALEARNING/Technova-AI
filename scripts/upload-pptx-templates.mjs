@@ -1,7 +1,7 @@
 // Uploads the original .pptx files of templates-pptx/ to the private « pptx-templates » bucket (migration 0063),
 // named <slug>.pptx as listed in src/lib/pptx-templates.json (written by scripts/import-pptx-templates.ps1).
 //
-//   SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node scripts/upload-pptx-templates.mjs
+//   node --env-file=.env scripts/upload-pptx-templates.mjs   (or SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node …)
 //
 // (in PowerShell: $env:SUPABASE_URL="…"; $env:SUPABASE_SERVICE_ROLE_KEY="…"; node scripts/upload-pptx-templates.mjs)
 // The service role key stays on your computer; files already uploaded are replaced.

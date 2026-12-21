@@ -20,14 +20,14 @@ Ce dossier sert à intégrer des modèles PowerPoint dans TechNova (Templates �
    ```
 
    PowerPoint ouvre chaque fichier et exporte chaque diapositive visible en image dans `public/media/pptx-templates/<slug>/` :
-   - `slide-NN.jpg` : 1600 px de large ;
-   - `thumb-NN.jpg` : 480 px de large.
+   - `slide-NN.webp` : 1600 px au plus sur le grand côté ;
+   - `thumb-NN.webp` : 480 px (PowerPoint exporte en JPEG, puis le script convertit en WebP, environ 3 fois plus léger).
    
    Le script écrit aussi `src/lib/pptx-templates.json`.
 5. **Les fichiers originaux :** envoyez les `.pptx` dans le stockage privé. Cela suppose que la migration `drizzle/migrations/0063_pptx_templates_bucket.sql` a été exécutée une fois dans l'éditeur SQL de Supabase.
 
    ```powershell
-   $env:SUPABASE_URL="https://…supabase.co"; $env:SUPABASE_SERVICE_ROLE_KEY="…"; node scripts/upload-pptx-templates.mjs
+   node --env-file=.env scripts/upload-pptx-templates.mjs
    ```
 
 6. **La mise en ligne :** commitez les images et `src/lib/pptx-templates.json`, puis déployez.
