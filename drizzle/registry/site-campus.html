@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Numérique — Formations certifiantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #fff; --ink: #18181b; --muted: #62626b; --line: #e8e6e0;
+    --accent: #5b3fd1; --accent-ink: #4a31b3; --accent-soft: #efebfd; --sun: #f2b53a; --mint: #1f9d74; --radius: 18px;
+    --shadow: 0 1px 2px rgba(24,24,27,.05), 0 22px 44px -28px rgba(24,24,27,.32);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "DM Sans", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+  .ico { width: 18px; height: 18px; flex: none; }
+  h1, h2, h3 { letter-spacing: -.03em; line-height: 1.08; }
+  section { padding: clamp(56px, 8vw, 104px) 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 6px 12px; border-radius: 999px; }
+  .head { max-width: 640px; margin-bottom: 34px; }
+  .head h2 { font-size: clamp(28px, 4vw, 46px); margin-top: 14px; }
+  .head p { color: var(--muted); font-size: 17px; margin-top: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 24px; border-radius: 999px; font-weight: 700; font-size: 15px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: background .2s, transform .2s; }
+  .btn-primary { background: var(--accent); color: #fff; } .btn-primary:hover { background: var(--accent-ink); }
+  .btn-dark { background: var(--ink); color: #fff; }
+  .btn-line { background: var(--surface); border-color: var(--line); } .btn-line:hover { border-color: var(--ink); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  header { position: sticky; top: 0; z-index: 40; background: rgba(251,250,247,.9); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .nav { height: 72px; display: flex; align-items: center; gap: 20px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; white-space: nowrap; margin-right: auto; }
+  .logo i { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; }
+  .logo i::before { content: ""; width: 16px; height: 10px; background: #fff; clip-path: polygon(50% 0, 100% 40%, 50% 80%, 0 40%); }
+  .links { display: flex; gap: 28px; font-size: 14.5px; font-weight: 600; color: var(--muted); }
+  .links a:hover { color: var(--ink); }
+  .burger { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; place-items: center; cursor: pointer; }
+  .mnav { display: none; }
+  @media (max-width: 1023px) {
+    .links { display: none; } .burger { display: grid; }
+    .mnav.open { display: block; padding: 6px 20px 18px; border-top: 1px solid var(--line); background: var(--bg); }
+    .mnav a { display: block; padding: 13px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+  }
+  @media (max-width: 400px) { .nav .btn { display: none; } }
+
+  /* Hero */
+  .hero { padding-top: clamp(40px, 6vw, 72px); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .hero h1 { font-size: clamp(38px, 5.6vw, 68px); margin: 18px 0; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.lead { font-size: 18px; color: var(--muted); max-width: 520px; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 30px; }
+  .proof { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+  .faces { display: flex; }
+  .faces span { width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--bg); margin-left: -10px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; }
+  .faces span:first-child { margin-left: 0; }
+  .visual { position: relative; aspect-ratio: 1 / .95; }
+  .card-main { position: absolute; inset: 6% 8% 10% 4%; border-radius: 28px; background: linear-gradient(155deg, #6a50e0, #3b23a8); overflow: hidden; box-shadow: var(--shadow); }
+  .screen { position: absolute; left: 10%; right: 10%; top: 14%; bottom: 26%; border-radius: 14px; background: #1b1340; padding: 16px; display: grid; gap: 10px; align-content: start; }
+  .screen i { display: block; height: 9px; border-radius: 6px; background: #4b3a9c; }
+  .screen i:nth-child(1) { width: 40%; background: var(--sun); } .screen i:nth-child(2) { width: 82%; } .screen i:nth-child(3) { width: 64%; } .screen i:nth-child(4) { width: 74%; background: #7ee2be; } .screen i:nth-child(5) { width: 52%; }
+  .desk { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: #2c1d82; }
+  .float { position: absolute; background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); font-size: 13.5px; display: flex; gap: 12px; align-items: center; }
+  .float b { display: block; font-size: 15px; }
+  .float small { color: var(--muted); }
+  .f1 { left: -2%; bottom: 4%; } .f2 { right: 0; top: 0; }
+  .dot { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .bar { width: 140px; height: 8px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; width: 72%; background: var(--mint); }
+
+  .partners { display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: center; justify-content: center; padding: 34px 0 0; color: #8a8a92; font-weight: 800; font-size: 17px; letter-spacing: -.01em; }
+
+  /* Catalogue */
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 26px; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .tab[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .filters select { height: 40px; border-radius: 999px; border: 1px solid var(--line); background: #fff; padding: 0 14px; font-weight: 600; font-size: 14px; }
+  .courses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .course { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .25s, box-shadow .25s; }
+  .course:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .cover { position: relative; height: 150px; padding: 18px; display: flex; align-items: flex-end; overflow: hidden; }
+  .cover .glyph { position: absolute; right: -14px; top: -14px; width: 130px; height: 130px; border-radius: 32px; transform: rotate(14deg); opacity: .9; }
+  .cover .tag { position: relative; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.92); }
+  .c-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .c-body h3 { font-size: 19px; }
+  .c-body p { color: var(--muted); font-size: 14.5px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; font-weight: 600; color: #44444c; margin-top: 4px; }
+  .meta span { display: inline-flex; gap: 6px; align-items: center; }
+  .c-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+  .c-foot b { font-size: 18px; }
+  .c-foot small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .link-btn { border: 0; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 16px; border: 1px dashed var(--line); border-radius: var(--radius); }
+
+  /* Method */
+  .method { background: var(--ink); color: #f4f4f5; }
+  .method .head p { color: #a1a1aa; }
+  .method .eyebrow { background: rgba(255,255,255,.08); color: #c4b5fd; }
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; counter-reset: s; }
+  .step { padding: 24px; border-radius: var(--radius); background: #232327; border: 1px solid #2f2f35; }
+  .step::before { counter-increment: s; content: "0" counter(s); display: block; font-weight: 800; font-size: 14px; color: var(--sun); margin-bottom: 18px; }
+  .step h3 { font-size: 19px; margin-bottom: 8px; }
+  .step p { color: #a1a1aa; font-size: 14.5px; }
+  .numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 40px; padding-top: 34px; border-top: 1px solid #2f2f35; }
+  .numbers strong { display: block; font-size: clamp(30px, 4vw, 44px); letter-spacing: -.04em; }
+  .numbers span { color: #a1a1aa; font-size: 14px; }
+
+  /* Trainers */
+  .trainers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .trainer { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .portrait { height: 190px; position: relative; overflow: hidden; }
+  .portrait .head-s { position: absolute; left: 50%; bottom: 0; width: 64%; aspect-ratio: 1 / 1.1; transform: translateX(-50%); }
+  .portrait .head-s::before { content: ""; position: absolute; left: 30%; width: 40%; top: 8%; aspect-ratio: 1; border-radius: 50%; background: var(--skin); }
+  .portrait .head-s::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; border-radius: 60px 60px 0 0; background: var(--shirt); }
+  .trainer div.t { padding: 16px 18px 18px; }
+  .trainer h3 { font-size: 17px; } .trainer p { color: var(--muted); font-size: 14px; }
+
+  /* Pricing */
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  .plan { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .plan.pop { border: 2px solid var(--accent); position: relative; }
+  .plan.pop::before { content: "Le plus choisi"; position: absolute; top: -13px; left: 24px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px; }
+  .plan h3 { font-size: 20px; }
+  .plan .amount { font-size: 34px; font-weight: 800; letter-spacing: -.03em; }
+  .plan .amount small { font-size: 14px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+  .plan ul { list-style: none; display: grid; gap: 10px; font-size: 14.5px; margin-bottom: 8px; }
+  .plan li { display: flex; gap: 10px; }
+  .plan li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b3fd1' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center / 12px no-repeat; }
+  .plan .btn { margin-top: auto; }
+
+  /* FAQ + testimonial */
+  .two { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(24px, 5vw, 64px); align-items: start; }
+  .quote { background: var(--accent); color: #fff; border-radius: 26px; padding: clamp(26px, 4vw, 40px); }
+  .quote p { font-size: clamp(19px, 2.2vw, 23px); font-weight: 600; line-height: 1.4; margin: 14px 0 20px; }
+  .quote small { color: #d9d0ff; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 20px 36px 20px 0; position: relative; font-weight: 700; font-size: 16.5px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 4px; top: 16px; font-size: 24px; font-weight: 500; color: var(--accent); }
+  details[open] summary::after { content: "−"; }
+  details p { color: var(--muted); padding-bottom: 20px; }
+
+  /* Enrol */
+  .enrol { border-radius: 28px; background: var(--surface); border: 1px solid var(--line); display: grid; grid-template-columns: .8fr 1.2fr; overflow: hidden; }
+  .enrol-side { background: var(--accent-soft); padding: clamp(24px, 4vw, 44px); }
+  .enrol-side h2 { font-size: clamp(26px, 3.4vw, 38px); }
+  .enrol-side p { color: var(--muted); margin: 12px 0 24px; }
+  .progress { list-style: none; display: grid; gap: 12px; }
+  .progress li { display: flex; gap: 12px; align-items: center; font-weight: 700; color: var(--muted); }
+  .progress li span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #cfc6f5; font-size: 13px; background: #fff; }
+  .progress li.on { color: var(--ink); } .progress li.on span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .progress li.done span { background: var(--mint); border-color: var(--mint); color: #fff; }
+  form.wizard { padding: clamp(24px, 4vw, 44px); display: grid; gap: 16px; }
+  .pane { display: none; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pane.on { display: grid; }
+  .pane h3 { grid-column: 1 / -1; font-size: 21px; }
+  .pane label { display: grid; gap: 6px; font-weight: 700; font-size: 13.5px; min-width: 0; }
+  .pane .full { grid-column: 1 / -1; }
+  .pane input, .pane select, .pane textarea { width: 100%; min-width: 0; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); padding: 0 14px; font-size: 15px; outline: none; }
+  .pane textarea { height: 92px; padding: 12px 14px; resize: vertical; }
+  .pane input:focus, .pane select:focus, .pane textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .choice { display: grid; gap: 10px; grid-column: 1 / -1; }
+  .choice label { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  .choice label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .choice input { accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+  .choice b { margin-left: auto; white-space: nowrap; }
+  .summary { grid-column: 1 / -1; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); padding: 16px; display: grid; gap: 8px; font-size: 14.5px; }
+  .summary div { display: flex; justify-content: space-between; gap: 12px; }
+  .summary span { color: var(--muted); }
+  .nav-btns { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .err { color: #b42318; font-size: 13.5px; font-weight: 600; min-height: 1em; }
+
+  footer { padding: 56px 0 26px; border-top: 1px solid var(--line); }
+  .foot { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 28px; font-size: 14.5px; }
+  footer h4 { font-size: 14px; margin-bottom: 12px; }
+  footer ul { list-style: none; display: grid; gap: 9px; color: var(--muted); }
+  .legal { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); }
+
+  /* Programme dialog */
+  .scrim { position: fixed; inset: 0; z-index: 60; background: rgba(24,24,27,.5); display: none; }
+  .dialog { position: fixed; z-index: 70; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; background: #fff; border-radius: 24px; display: none; }
+  .scrim.show, .dialog.show { display: block; }
+  .dialog .cover { height: 130px; }
+  .d-body { padding: clamp(20px, 3vw, 30px); display: grid; gap: 14px; }
+  .d-body h3 { font-size: 26px; }
+  .mods { list-style: none; display: grid; gap: 8px; counter-reset: m; }
+  .mods li { display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 14.5px; }
+  .mods li::before { counter-increment: m; content: counter(m); flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 12.5px; display: grid; place-items: center; }
+  .x { position: absolute; top: 12px; right: 12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s, transform .6s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 1023px) {
+    .hero-grid, .two, .enrol { grid-template-columns: minmax(0, 1fr); }
+    .visual { max-width: 520px; width: 100%; margin-inline: auto; }
+    .courses, .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps, .trainers, .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .courses, .plans, .steps { grid-template-columns: minmax(0, 1fr); }
+    .trainers { gap: 12px; }
+    .portrait { height: 150px; }
+    .pane { grid-template-columns: minmax(0, 1fr); }
+    .foot { grid-template-columns: minmax(0, 1fr); }
+    .float { padding: 10px 12px; font-size: 12.5px; } .f2 .bar { width: 100px; }
+    .tabs { flex-basis: 100%; } .filters select { width: 100%; }
+  }
+  @media (max-width: 380px) { .trainers, .numbers { grid-template-columns: minmax(0, 1fr); } .float .dot { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } .reveal { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><i aria-hidden="true"></i>Campus Numérique</a>
+    <nav class="links" aria-label="Navigation principale"><a href="#formations">Formations</a><a href="#methode">Méthode</a><a href="#formateurs">Formateurs</a><a href="#tarifs">Financement</a><a href="#faq">Questions</a></nav>
+    <a class="btn btn-primary" href="#inscription" style="height:44px">S'inscrire</a>
+    <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mnav"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Menu mobile"><a href="#formations">Formations</a><a href="#methode">Méthode</a><a href="#formateurs">Formateurs</a><a href="#tarifs">Financement</a><a href="#faq">Questions</a><a href="#inscription">S'inscrire</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Rentrée le 2 mars · 14 places par classe</span>
+          <h1>Apprenez un métier du numérique en <em>16 semaines</em>.</h1>
+          <p class="lead">Développement web, design, marketing digital et data : des formations pratiques, en présentiel à Dakar ou en ligne, avec un projet réel et un accompagnement vers l'emploi.</p>
+          <div class="ctas"><a class="btn btn-primary" href="#formations">Voir les formations</a><a class="btn btn-line" href="#inscription">Réserver un entretien</a></div>
+          <div class="proof"><div class="faces"><span style="background:#5b3fd1">AD</span><span style="background:#1f9d74">MS</span><span style="background:#f2b53a">FN</span><span style="background:#18181b">IB</span></div><span><b style="color:var(--ink)">1 240 diplômés</b> · 81 % en poste dans les 6 mois</span></div>
+        </div>
+        <div class="visual" aria-hidden="true">
+          <div class="card-main"><div class="screen"><i></i><i></i><i></i><i></i><i></i></div><div class="desk"></div></div>
+          <div class="float f2"><div><b>Projet final</b><small>Application de livraison</small><div class="bar"><i></i></div></div></div>
+          <div class="float f1"><span class="dot" style="background:#e6f6f0;color:var(--mint)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Certificat obtenu</b><small>Développeur web junior</small></div></div>
+        </div>
+      </div>
+      <div class="partners" aria-label="Entreprises qui recrutent nos diplômés"><span>Sahel Bank</span><span>Teranga Tech</span><span>Baobab Media</span><span>Kaay Logistique</span><span>Senpay</span></div>
+    </div>
+  </section>
+
+  <section id="formations">
+    <div class="wrap">
+      <div class="head reveal"><span class="eyebrow">Catalogue</span><h2>Choisissez la formation qui vous mène au poste visé.</h2></div>
+      <div class="filters">
+        <div class="tabs" id="tabs" role="group" aria-label="Domaine"></div>
+        <select id="format" aria-label="Format"><option value="">Tous les formats</option><option>Présentiel</option><option>En ligne</option><option>Soir et week-end</option></select>
+      </div>
+      <div class="courses" id="courses"></div>
+    </div>
+  </section>
+
+  <section class="method" id="methode">
+    <div class="wrap">
+      <div class="head reveal"><span class="eyebrow">Méthode</span><h2>On apprend en faisant, du premier au dernier jour.</h2><p>80 % de pratique, des classes de 14 personnes et un mentor qui suit votre progression chaque semaine.</p></div>
+      <div class="steps">
+        <div class="step reveal"><h3>Bases solides</h3><p>Deux semaines pour poser les fondamentaux, quel que soit votre niveau de départ.</p></div>
+        <div class="step reveal"><h3>Ateliers pratiques</h3><p>Chaque notion est appliquée le jour même sur un exercice tiré d'un vrai métier.</p></div>
+        <div class="step reveal"><h3>Projet en équipe</h3><p>Quatre semaines sur la commande d'une entreprise partenaire, de la maquette à la livraison.</p></div>
+        <div class="step reveal"><h3>Vers l'emploi</h3><p>CV, portfolio, simulations d'entretien et mise en relation avec nos recruteurs.</p></div>
+      </div>
+      <div class="numbers"><div><strong>81 %</strong><span>en poste sous 6 mois</span></div><div><strong>4,8/5</strong><span>note des apprenants</span></div><div><strong>60+</strong><span>entreprises partenaires</span></div><div><strong>14</strong><span>apprenants par classe</span></div></div>
+    </div>
+  </section>
+
+  <section id="formateurs">
+    <div class="wrap">
+      <div class="head reveal"><span class="eyebrow">Formateurs</span><h2>Des professionnels en activité, pas des lecteurs de diapositives.</h2></div>
+      <div class="trainers">
+        <article class="trainer reveal"><div class="portrait" style="background:#efebfd"><div class="head-s" style="--skin:#7a4a2e;--shirt:#5b3fd1"></div></div><div class="t"><h3>Aminata Diallo</h3><p>Développeuse full stack, 9 ans</p></div></article>
+        <article class="trainer reveal"><div class="portrait" style="background:#fdf3dc"><div class="head-s" style="--skin:#5a3522;--shirt:#f2b53a"></div></div><div class="t"><h3>Moussa Sow</h3><p>Designer produit, ex-agence</p></div></article>
+        <article class="trainer reveal"><div class="portrait" style="background:#e3f5ee"><div class="head-s" style="--skin:#8a5a3b;--shirt:#1f9d74"></div></div><div class="t"><h3>Fatou Ndiaye</h3><p>Responsable marketing digital</p></div></article>
+        <article class="trainer reveal"><div class="portrait" style="background:#eceef2"><div class="head-s" style="--skin:#4b2e1f;--shirt:#18181b"></div></div><div class="t"><h3>Ibrahima Ba</h3><p>Data analyst en banque</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="tarifs" style="padding-top:0">
+    <div class="wrap">
+      <div class="head reveal"><span class="eyebrow">Financement</span><h2>Payez en une fois ou en plusieurs mensualités.</h2><p>Prix de la formation de 16 semaines. Paiement par Wave, Orange Money, virement ou carte.</p></div>
+      <div class="plans">
+        <div class="plan reveal"><h3>Comptant</h3><div class="amount">450 000 <small>FCFA</small></div><p style="color:var(--muted);font-size:14.5px">Réglé à l'inscription, 10 % de remise incluse.</p><ul><li>Toute la formation et le projet</li><li>Certificat Campus Numérique</li><li>Accompagnement emploi 6 mois</li></ul><a class="btn btn-line" href="#inscription" data-plan="comptant">Choisir</a></div>
+        <div class="plan pop reveal"><h3>En 4 fois</h3><div class="amount">125 000 <small>FCFA / mois</small></div><p style="color:var(--muted);font-size:14.5px">Quatre mensualités, sans frais de dossier.</p><ul><li>Toute la formation et le projet</li><li>Certificat Campus Numérique</li><li>Accompagnement emploi 6 mois</li><li>Ordinateur prêté si besoin</li></ul><a class="btn btn-primary" href="#inscription" data-plan="4x">Choisir</a></div>
+        <div class="plan reveal"><h3>Entreprise</h3><div class="amount">Sur devis</div><p style="color:var(--muted);font-size:14.5px">Votre employeur finance tout ou partie.</p><ul><li>Convention de formation</li><li>Facture au nom de l'entreprise</li><li>Bilan de compétences à la fin</li></ul><a class="btn btn-line" href="#inscription" data-plan="entreprise">Demander un devis</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap two">
+      <div class="quote reveal"><span class="eyebrow" style="background:rgba(255,255,255,.14);color:#fff">Témoignage</span><p>« J'étais comptable. Seize semaines plus tard, je développais des applications pour une fintech de Dakar. Le projet final a tout changé dans mes entretiens. »</p><b>Mariama S.</b><br><small>Promotion 2025 · Développeuse web</small></div>
+      <div class="reveal">
+        <details open><summary>Faut-il déjà savoir coder ?</summary><p>Non. Un test de logique (sans code) et un entretien suffisent. Les deux premières semaines reprennent toutes les bases.</p></details>
+        <details><summary>Combien d'heures par semaine ?</summary><p>35 heures en présentiel ou en ligne, 15 heures pour le format soir et week-end, qui dure alors 32 semaines.</p></details>
+        <details><summary>Le certificat est-il reconnu ?</summary><p>C'est un certificat de l'école, apprécié par nos 60 entreprises partenaires. Votre portfolio et votre projet final comptent autant que le diplôme.</p></details>
+        <details><summary>Puis-je être remboursé ?</summary><p>Oui, intégralement pendant les 10 premiers jours, puis au prorata des semaines restantes en cas de force majeure.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="inscription" style="padding-top:0">
+    <div class="wrap enrol">
+      <div class="enrol-side">
+        <span class="eyebrow">Inscription</span>
+        <h2 style="margin-top:14px">Réservez votre entretien d'admission.</h2>
+        <p>Trois étapes, deux minutes. Un conseiller vous rappelle sous 48 heures pour fixer l'entretien.</p>
+        <ol class="progress" id="progress"><li class="on"><span>1</span>Formation</li><li><span>2</span>Vos informations</li><li><span>3</span>Financement</li></ol>
+      </div>
+      <form class="wizard" id="wizard" novalidate>
+        <div class="pane on" data-step="0">
+          <h3>Quelle formation vous intéresse ?</h3>
+          <label class="full">Formation<select name="course" id="course-select"></select></label>
+          <label>Format<select name="format"><option>Présentiel</option><option>En ligne</option><option>Soir et week-end</option></select></label>
+          <label>Rentrée<select name="start"><option>2 mars</option><option>4 mai</option><option>7 septembre</option></select></label>
+        </div>
+        <div class="pane" data-step="1">
+          <h3>Vos informations</h3>
+          <label>Prénom et nom<input name="name" autocomplete="name"></label>
+          <label>Téléphone (WhatsApp)<input name="phone" type="tel" autocomplete="tel"></label>
+          <label class="full">E-mail<input name="email" type="email" autocomplete="email"></label>
+          <label class="full">Votre situation<select name="status"><option>Étudiant ou jeune diplômé</option><option>En poste, en reconversion</option><option>En recherche d'emploi</option><option>Entrepreneur</option></select></label>
+        </div>
+        <div class="pane" data-step="2">
+          <h3>Comment souhaitez-vous financer ?</h3>
+          <div class="choice">
+            <label><input type="radio" name="plan" value="comptant">Comptant, 10 % de remise<b>450 000 FCFA</b></label>
+            <label><input type="radio" name="plan" value="4x" checked>En 4 mensualités<b>4 × 125 000 FCFA</b></label>
+            <label><input type="radio" name="plan" value="entreprise">Financé par mon entreprise<b>Sur devis</b></label>
+          </div>
+          <div class="summary" id="summary"></div>
+        </div>
+        <p class="err" id="err" role="alert"></p>
+        <div class="nav-btns"><button class="btn btn-line" type="button" id="prev" disabled>Retour</button><button class="btn btn-primary" type="button" id="next">Continuer</button></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="logo" href="#"><i aria-hidden="true"></i>Campus Numérique</a><p style="color:var(--muted);margin-top:12px;max-width:300px">École des métiers du numérique, à Dakar et en ligne pour toute l'Afrique francophone.</p></div>
+      <div><h4>Formations</h4><ul><li>Développement web</li><li>Design UX/UI</li><li>Marketing digital</li><li>Data analyse</li></ul></div>
+      <div><h4>L'école</h4><ul><li><a href="#methode">Méthode</a></li><li><a href="#formateurs">Formateurs</a></li><li><a href="#faq">Questions</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li>Sacré-Cœur 3, Dakar</li><li>+221 33 000 00 00</li><li>admissions@campus.example</li></ul></div>
+    </div>
+    <div class="legal"><span>© 2027 Campus Numérique.</span><span>Modèle TechNova Registry</span></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="d-title">
+  <button class="x" type="button" id="d-close" aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="cover" id="d-cover"><span class="glyph"></span><span class="tag" id="d-tag"></span></div>
+  <div class="d-body">
+    <h3 id="d-title"></h3>
+    <p id="d-desc" style="color:var(--muted)"></p>
+    <div class="meta" id="d-meta"></div>
+    <h4 style="font-size:15px;margin-top:6px">Programme</h4>
+    <ol class="mods" id="d-mods"></ol>
+    <div class="nav-btns" style="margin-top:6px"><span id="d-price" style="font-weight:800;font-size:20px;align-self:center"></span><button class="btn btn-primary" type="button" id="d-enrol">S'inscrire à cette formation</button></div>
+  </div>
+</div>
+
+<script>
+  // Courses: [title, field, summary, weeks, formats, level, price, colour, glyph colour, modules]
+  const COURSES = [
+    ["Développeur web full stack", "dev", "HTML, CSS, JavaScript, React et Node.js pour créer des applications complètes.", 16, ["Présentiel", "En ligne", "Soir et week-end"], "Débutant", 500000, "#efebfd", "#5b3fd1", ["Bases du web et Git", "JavaScript moderne", "Interfaces avec React", "API avec Node.js et bases de données", "Paiement Mobile Money dans une application", "Projet final en équipe"]],
+    ["Développeur mobile", "dev", "Applications Android et iOS avec Flutter, publiées sur les stores.", 16, ["Présentiel", "En ligne"], "Intermédiaire", 550000, "#e6f0fb", "#2f6fc4", ["Dart et logique", "Interfaces Flutter", "Données hors ligne", "Notifications et cartes", "Publication sur les stores", "Projet final"]],
+    ["Design UX/UI", "design", "Recherche utilisateur, maquettes Figma et prototypes testés avec de vrais utilisateurs.", 12, ["Présentiel", "En ligne"], "Débutant", 380000, "#fdf3dc", "#e09a12", ["Recherche utilisateur", "Parcours et wireframes", "Interface et design system", "Prototypage Figma", "Tests utilisateurs", "Portfolio"]],
+    ["Marketing digital", "marketing", "Réseaux sociaux, publicité en ligne, WhatsApp Business et mesure des résultats.", 10, ["Présentiel", "Soir et week-end"], "Débutant", 300000, "#fde8e4", "#d4553b", ["Stratégie et persona", "Contenus et calendrier", "Publicité Facebook et Instagram", "WhatsApp Business et CRM", "Référencement", "Mesure et rapports"]],
+    ["Data analyste", "data", "Excel avancé, SQL, Power BI et Python pour transformer les données en décisions.", 14, ["En ligne", "Soir et week-end"], "Intermédiaire", 480000, "#e3f5ee", "#1f9d74", ["Excel avancé et tableaux croisés", "SQL", "Tableaux de bord Power BI", "Python pour l'analyse", "Statistiques utiles", "Projet sur données réelles"]],
+    ["Community manager", "marketing", "Animer une communauté, créer des visuels et gérer une marque au quotidien.", 8, ["En ligne", "Soir et week-end"], "Débutant", 220000, "#f3e8fd", "#9b4fd1", ["Rôle et outils", "Création de visuels", "Vidéo courte", "Modération et crise", "Planification", "Bilan mensuel"]],
+  ].map(([title, field, desc, weeks, formats, level, price, bg, glyph, mods], id) => ({ id, title, field, desc, weeks, formats, level, price, bg, glyph, mods }));
+  const FIELDS = { all: "Toutes", dev: "Développement", design: "Design", marketing: "Marketing", data: "Data" };
+  // WhatsApp number of the admissions office (international format, digits only)
+  const WHATSAPP = "221770000000";
+
+  const $ = (s) => document.querySelector(s);
+  const fcfa = (n) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " FCFA";
+  let field = "all";
+
+  $("#tabs").innerHTML = Object.entries(FIELDS).map(([k, v]) => `<button class="tab" type="button" data-f="${k}" aria-pressed="${k === "all"}">${v}</button>`).join("");
+  $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; field = b.dataset.f; $("#tabs").querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", String(t === b))); render(); });
+  $("#format").addEventListener("change", render);
+
+  const metaHtml = (c) => `<span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${c.weeks} semaines</span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>${c.level}</span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>${c.formats.join(" · ")}</span>`;
+  function render() {
+    const fmt = $("#format").value;
+    const list = COURSES.filter((c) => (field === "all" || c.field === field) && (!fmt || c.formats.includes(fmt)));
+    $("#courses").innerHTML = list.length ? list.map((c) => `<article class="course">
+      <div class="cover" style="background:${c.bg}"><span class="glyph" style="background:${c.glyph}"></span><span class="tag">${FIELDS[c.field]}</span></div>
+      <div class="c-body"><h3>${c.title}</h3><p>${c.desc}</p><div class="meta">${metaHtml(c)}</div>
+        <div class="c-foot"><div><b>${fcfa(c.price)}</b><small>ou 4 × ${fcfa(Math.round(c.price / 4 / 1000) * 1000)}</small></div><button class="link-btn" type="button" data-open="${c.id}">Programme</button></div></div>
+    </article>`).join("") : `<p class="empty">Aucune formation dans ce format pour l'instant. Essayez un autre format.</p>`;
+  }
+  $("#courses").addEventListener("click", (e) => { const b = e.target.closest("[data-open]"); if (b) openDialog(COURSES[Number(b.dataset.open)]); });
+
+  let selected = COURSES[0];
+  function openDialog(c) {
+    selected = c;
+    $("#d-cover").style.background = c.bg; $("#d-cover .glyph").style.background = c.glyph; $("#d-tag").textContent = FIELDS[c.field];
+    $("#d-title").textContent = c.title; $("#d-desc").textContent = c.desc; $("#d-meta").innerHTML = metaHtml(c);
+    $("#d-mods").innerHTML = c.mods.map((m) => `<li>${m}</li>`).join(""); $("#d-price").textContent = fcfa(c.price);
+    $("#scrim").classList.add("show"); $("#dialog").classList.add("show"); document.body.style.overflow = "hidden"; $("#d-close").focus();
+  }
+  function closeDialog() { $("#scrim").classList.remove("show"); $("#dialog").classList.remove("show"); document.body.style.overflow = ""; }
+  $("#d-close").addEventListener("click", closeDialog); $("#scrim").addEventListener("click", closeDialog);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeDialog(); });
+  $("#d-enrol").addEventListener("click", () => { closeDialog(); $("#course-select").value = String(selected.id); go(0); $("#inscription").scrollIntoView(); });
+
+  // Enrolment wizard
+  $("#course-select").innerHTML = COURSES.map((c) => `<option value="${c.id}">${c.title} · ${c.weeks} semaines</option>`).join("");
+  let step = 0;
+  const panes = [...document.querySelectorAll(".pane")], marks = [...document.querySelectorAll("#progress li")];
+  function go(n) {
+    step = n;
+    panes.forEach((p, i) => p.classList.toggle("on", i === n));
+    marks.forEach((m, i) => { m.classList.toggle("on", i === n); m.classList.toggle("done", i < n); m.querySelector("span").textContent = i < n ? "✓" : String(i + 1); });
+    $("#prev").disabled = n === 0; $("#next").textContent = n === 2 ? "Envoyer sur WhatsApp" : "Continuer"; $("#err").textContent = "";
+    if (n === 2) summary();
+  }
+  function data() { return Object.fromEntries(new FormData($("#wizard"))); }
+  function planText(d, c) { return d.plan === "comptant" ? `Comptant : ${fcfa(Math.round(c.price * 0.9))}` : d.plan === "4x" ? `4 × ${fcfa(Math.round(c.price / 4 / 1000) * 1000)}` : "Financement entreprise (devis)"; }
+  function summary() {
+    const d = data(), c = COURSES[Number(d.course)];
+    $("#summary").innerHTML = `<div><span>Formation</span><b>${c.title}</b></div><div><span>Format · rentrée</span><b>${d.format} · ${d.start}</b></div><div><span>Paiement</span><b>${planText(d, c)}</b></div>`;
+  }
+  document.querySelectorAll("input[name=plan]").forEach((r) => r.addEventListener("change", summary));
+  document.querySelectorAll("[data-plan]").forEach((a) => a.addEventListener("click", () => { const r = document.querySelector(`input[name=plan][value="${a.dataset.plan}"]`); if (r) r.checked = true; }));
+  $("#prev").addEventListener("click", () => go(Math.max(0, step - 1)));
+  $("#next").addEventListener("click", () => {
+    const d = data();
+    if (step === 1) {
+      if (!String(d.name || "").trim()) return void ($("#err").textContent = "Indiquez votre prénom et votre nom.");
+      if (String(d.phone || "").replace(/\D/g, "").length < 8) return void ($("#err").textContent = "Indiquez un numéro de téléphone joignable.");
+      if (d.email && !/^\S+@\S+\.\S+$/.test(d.email)) return void ($("#err").textContent = "L'adresse e-mail semble incomplète.");
+    }
+    if (step < 2) return go(step + 1);
+    const c = COURSES[Number(d.course)];
+    const text = `Bonjour Campus Numérique, je souhaite réserver un entretien d'admission.\nFormation : ${c.title}\nFormat : ${d.format}, rentrée du ${d.start}\nNom : ${d.name}\nTéléphone : ${d.phone}${d.email ? `\nE-mail : ${d.email}` : ""}\nSituation : ${d.status}\nPaiement : ${planText(d, c)}`;
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  });
+
+  const burger = document.querySelector(".burger"), mnav = $("#mnav");
+  burger.addEventListener("click", () => { const o = mnav.classList.toggle("open"); burger.setAttribute("aria-expanded", String(o)); });
+  mnav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => mnav.classList.remove("open")));
+
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 }) : null;
+  document.querySelectorAll(".reveal").forEach((el) => io ? io.observe(el) : el.classList.add("in"));
+
+  render();
+</script>
+</body>
+</html>

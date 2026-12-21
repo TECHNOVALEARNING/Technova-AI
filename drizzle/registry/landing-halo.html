@@ -124,6 +124,13 @@
     .metrics { grid-template-columns: repeat(2, 1fr); } .metrics div:nth-child(3) { border-left: 0; }
     .metrics div { border-top: 1px solid var(--line); }
   }
+  /* Phones: the dashboard preview keeps its three figures on one line, smaller. */
+  @media (max-width: 520px) {
+    .main { padding: 14px; } .kpis { gap: 8px; } .kpi { padding: 10px; min-width: 0; }
+    .kpi small { font-size: 10.5px; } .kpi strong { font-size: 15px; white-space: nowrap; } .kpi em { font-size: 10.5px; }
+    .chart { height: 130px; gap: 5px; padding: 10px; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metrics div { padding: 24px 14px; min-width: 0; } .metrics strong { font-size: 30px; }
+  }
 </style>
 </head>
 <body>

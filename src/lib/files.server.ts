@@ -8,7 +8,8 @@ import { creditCost } from "@/lib/model-pricing";
 
 export const FILES_BUCKET = "user-files";
 const EMBED_MODEL = "openai/text-embedding-3-small";
-const MEDIA_MODEL = "google/gemini-2.5-flash";
+// Reads audio, video, images and PDFs (google/gemini-2.5-flash was retired by OpenRouter).
+const MEDIA_MODEL = "google/gemini-3.1-flash-lite";
 const CREDITS_PER_USD = 1200;
 const MAX_TEXT = 500_000;
 const CHUNK_CHARS = 2_800;
@@ -174,7 +175,7 @@ async function openRouterMedia(instruction: string, part: unknown): Promise<{ te
   if (res?.status === 402) throw new FileRejected("provider_unavailable", false);
   if (!res?.ok) throw new FileRejected("extract_failed", false);
   const json = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { cost?: number; prompt_tokens?: number; completion_tokens?: number } };
-  const usd = json.usage?.cost ?? creditCost("Gemini 2.5 Flash", json.usage?.prompt_tokens ?? 0, json.usage?.completion_tokens ?? 0) / CREDITS_PER_USD;
+  const usd = json.usage?.cost ?? creditCost("Gemini 3.1 Flash Lite", json.usage?.prompt_tokens ?? 0, json.usage?.completion_tokens ?? 0) / CREDITS_PER_USD;
   return { text: (json.choices?.[0]?.message?.content ?? "").trim(), usd };
 }
 
@@ -375,7 +376,7 @@ export async function processFile(ownerId: string, fileId: string) {
     const credits = Math.max(1, Math.ceil((extracted.usd + embedUsd) * CREDITS_PER_USD));
     await settleCredits(reservation, credits);
     reservation = null;
-    await supabaseAdmin.from("usage_logs").insert({ owner_id: ownerId, model: extracted.usd > 0 ? "Gemini 2.5 Flash" : "Embeddings", input_tokens: Math.ceil(text.length / 4), output_tokens: 0, credits, latency_ms: 0 });
+    await supabaseAdmin.from("usage_logs").insert({ owner_id: ownerId, model: extracted.usd > 0 ? "Gemini 3.1 Flash Lite" : "Embeddings", input_tokens: Math.ceil(text.length / 4), output_tokens: 0, credits, latency_ms: 0 });
     // Admin consumption chart: the real OpenRouter cost of reading the file and of indexing it.
     const costRows = [
       ...(extracted.usd > 0 ? [{ owner_id: ownerId, mode: "files", engine: MEDIA_MODEL, input_tokens: Math.ceil(text.length / 4), output_tokens: 0, cost_usd: extracted.usd, credits: Math.ceil(extracted.usd * CREDITS_PER_USD) }] : []),

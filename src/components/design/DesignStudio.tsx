@@ -9,6 +9,7 @@ import { notifyCreditsChanged } from "@/components/dashboard/TopActions";
 import { PublishDialog } from "@/components/dashboard/PublishDialog";
 import { cn } from "@/lib/utils";
 import { PALETTES, fieldValues, templateById, type Palette } from "./designs";
+import { PagePager } from "./PagePager";
 import { DesignPreview, useDesignFonts } from "./DesignPreview";
 import { DesignEditor, readImage } from "./DesignEditor";
 import { SaveToProject } from "@/components/projects/SaveToProject";
@@ -55,9 +56,12 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
   }, []);
   const [saveOpen, setSaveOpen] = useState(false);
   const [savedRef, setSavedRef] = useState<{ id: string; projectId: string | null } | null>(null);
+  // Page shown in the preview (Contenu, Style, Exporter): « Précédent / Suivant » under it for multi-page designs.
+  const [previewPage, setPreviewPage] = useState(0);
 
   useEffect(() => {
     if (!template) return;
+    setPreviewPage(0);
     setValues(fieldValues(template.layout.fields)); setPalette(template.palette); setBrief(""); builtFrom.current = "";
     const fmt = formatById(template.format);
     // A blank page goes straight to the free editor with an empty page.
@@ -73,6 +77,8 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
   const fmt = formatById(template.format);
   const steps = [tx(lang, "Contenu", "Content"), tx(lang, "Style", "Style"), tx(lang, "Mise en forme", "Layout"), tx(lang, "Exporter et partager", "Export & share")];
   const title = (values["title"] || values["name"] || template[lang]).replace(/\n/g, " ");
+  const previewPages = step === 3 && doc ? doc.pages.length : template.layout.pages;
+  const shownPage = Math.min(previewPage, Math.max(0, previewPages - 1));
   const previewWidth = Math.max(80, Math.min(box.w - 32, ((box.h - 32) * fmt.w) / fmt.h));
   const set = (k: string, v: string) => setValues((x) => ({ ...x, [k]: v }));
   const textFields = template.layout.fields.filter((x) => x.kind !== "image");
@@ -211,9 +217,10 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
             <div className="order-first flex min-h-0 flex-col bg-secondary/40 md:order-none">
               <div ref={previewBox} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-5">
                 {step === 3 && doc
-                  ? <div className="shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]" style={{ width: previewWidth, height: previewWidth * doc.h / doc.w, overflow: "hidden" }}><div style={{ transform: `scale(${previewWidth / doc.w})`, transformOrigin: "top left" }}><DocPage doc={doc} page={0} /></div></div>
-                  : <div className="shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]"><DesignPreview template={template} values={values} palette={palette} width={previewWidth} /></div>}
+                  ? <div className="shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]" style={{ width: previewWidth, height: previewWidth * doc.h / doc.w, overflow: "hidden" }}><div style={{ transform: `scale(${previewWidth / doc.w})`, transformOrigin: "top left" }}><DocPage doc={doc} page={shownPage} /></div></div>
+                  : <div className="shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]"><DesignPreview template={template} values={values} palette={palette} page={shownPage} width={previewWidth} /></div>}
               </div>
+              {step !== 2 && previewPages > 1 && <div className="flex shrink-0 justify-center pb-2.5 sm:pb-3"><PagePager page={shownPage} count={previewPages} onChange={setPreviewPage} lang={lang} /></div>}
             </div>
           </div>}
       </div>

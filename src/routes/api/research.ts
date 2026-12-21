@@ -7,7 +7,7 @@ import { RESEARCH_MAX_CREDITS } from "@/lib/research";
 // The response streams progress lines prefixed with "§" (shown as status, not saved),
 // then the final Markdown report.
 
-const MODEL = "google/gemini-2.5-flash";
+const MODEL = "google/gemini-3-flash-preview"; // google/gemini-2.5-flash was retired by OpenRouter; billed at real cost
 
 const body = z.object({
   question: z.string().trim().min(3).max(4000),

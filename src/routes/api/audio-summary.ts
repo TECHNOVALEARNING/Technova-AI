@@ -3,12 +3,12 @@ import { z } from "zod";
 import { AUDIO_CHUNK_MINUTES, AUDIO_FOLDER, AUDIO_MAX_MINUTES, audioCredits, audioRules } from "@/lib/text-tools";
 
 // "Résumé d'audio": the browser uploaded the recording as mono 16 kHz MP3 pieces (32 kb/s, 15 minutes each).
-// 1. each piece is listened to by Gemini 2.5 Flash (in parallel) → detailed notes, or a clean transcript;
+// 1. each piece is listened to by Gemini 3.1 Flash Lite (in parallel; google/gemini-2.5-flash was retired by OpenRouter) → detailed notes, or a clean transcript;
 // 2. the notes become the summary type the user chose. Fixed price (4 credits a minute, reserved first),
 // nothing charged when nothing could be read. The response streams "§" status lines then the Markdown, like
 // Deep Research. The pieces are deleted at the end, whatever happens.
 
-const MODEL = "google/gemini-2.5-flash";
+const MODEL = "google/gemini-3.1-flash-lite";
 const BYTES_PER_SECOND = 4000; // 32 kb/s
 
 const body = z.object({

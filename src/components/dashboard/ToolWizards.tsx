@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AudioLines, FileAudio, Loader2, PenLine, Upload, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
@@ -73,7 +73,7 @@ export function HumanizeWizard({ open, onOpenChange, lang, onStart }: { open: bo
 type Loaded = { file: File; samples: Float32Array; seconds: number };
 const clock = (s: number) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60); return h ? `${h} h ${String(m).padStart(2, "0")} min` : `${m} min ${String(sec).padStart(2, "0")} s`; };
 
-export function AudioWizard({ open, onOpenChange, lang, onStart }: { open: boolean; onOpenChange: (o: boolean) => void; lang: Lang; onStart: (task: AudioTask, message: string, title: string) => void }) {
+export function AudioWizard({ open, onOpenChange, lang, onStart, initialFile }: { open: boolean; onOpenChange: (o: boolean) => void; lang: Lang; onStart: (task: AudioTask, message: string, title: string) => void; initialFile?: File | null }) {
   const fr = lang === "fr";
   const register = useServerFn(createAudioUpload);
   const input = useRef<HTMLInputElement>(null);
@@ -103,6 +103,9 @@ export function AudioWizard({ open, onOpenChange, lang, onStart }: { open: boole
         : (fr ? "Ce fichier ne peut pas être lu par votre navigateur. Essayez en MP3, M4A, WAV, OGG, OPUS, FLAC ou WEBM (les formats AMR et WMA ne sont pas lus)." : "Your browser cannot read this file. Try MP3, M4A, WAV, OGG, OPUS, FLAC or WEBM (AMR and WMA are not supported)."));
     } finally { setReading(false); }
   }
+
+  // A long recording attached in the chat box arrives here already chosen.
+  useEffect(() => { if (open && initialFile) void pickFile(initialFile); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open, initialFile]);
 
   function reset() { setLoaded(null); setProgress(null); setError(""); setContext(""); if (input.current) input.current.value = ""; }
 

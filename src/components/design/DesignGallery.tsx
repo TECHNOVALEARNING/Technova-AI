@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import { DESIGN_TEMPLATES, blankTemplate, fieldValues } from "./designs";
 import { DesignPreview, FittedPreview, useDesignFonts } from "./DesignPreview";
 import { DesignStudio, type SavedDesign } from "./DesignStudio";
+import { PptxSection } from "./PptxTemplates";
+import { PPTX_TEMPLATES } from "@/lib/pptx-templates";
 
 // Templates → « Présentation et Canva »: a mini design studio. Format chips (presentations, documents, social
 // posts, cards…), a blank page per format, and the original TechNova templates as live thumbnails; a click opens
@@ -64,6 +66,9 @@ export function DesignGallery({ lang }: { lang: Lang }) {
         {label} <span className="opacity-60">{n}</span>
       </button>)}
     </div>
+
+    {(format === "all" || format === "presentation") && <PptxSection lang={lang} query={q} />}
+    {(format === "all" || format === "presentation") && PPTX_TEMPLATES.length > 0 && <h3 className="text-[15px] font-semibold">{tx(lang, "Modèles TechNova modifiables", "Editable TechNova templates")}</h3>}
 
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {format !== "all" && <button type="button" onClick={() => setOpenId(`blank:${format}`)} className="group flex flex-col overflow-hidden rounded-2xl border border-dashed border-border bg-card text-left transition hover:border-foreground/40">

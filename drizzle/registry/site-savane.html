@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savane — Restaurant & traiteur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf6f0; --surface: #fffdf9; --ink: #221a14; --muted: #6f6257; --line: #e8dfd3;
+    --accent: #b4532a; --accent-ink: #8f3f1d; --accent-soft: #f6e4d8; --green: #3f5e45; --radius: 18px;
+    --shadow: 0 1px 2px rgba(34,26,20,.05), 0 18px 40px -24px rgba(34,26,20,.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Manrope", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spacing: -.02em; line-height: 1.08; }
+  .wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .eyebrow::before { content: ""; width: 22px; height: 1.5px; background: currentColor; }
+  section { padding: clamp(64px, 9vw, 112px) 0; }
+  .head { max-width: 640px; margin-bottom: 40px; }
+  .head h2 { font-size: clamp(30px, 4.4vw, 48px); margin-top: 12px; }
+  .head p { color: var(--muted); margin-top: 14px; font-size: 17px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 15px; border: 1px solid transparent; cursor: pointer; transition: transform .2s, background .2s, box-shadow .2s; white-space: nowrap; }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 10px 24px -12px rgba(180,83,42,.7); }
+  .btn-primary:hover { background: var(--accent-ink); transform: translateY(-1px); }
+  .btn-ghost { border-color: var(--line); background: var(--surface); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .ico { width: 18px; height: 18px; flex: none; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 40; background: rgba(250,246,240,.86); backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+  header.scrolled { border-color: var(--line); }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: "Fraunces", serif; font-size: 22px; font-weight: 700; white-space: nowrap; }
+  .logo-mark { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e0905f, var(--accent) 60%, #7a3216); display: grid; place-items: center; color: #fff; font-size: 15px; }
+  .links { display: flex; gap: 30px; font-size: 15px; font-weight: 600; color: var(--muted); }
+  .links a:hover { color: var(--ink); }
+  .nav-cta { display: flex; align-items: center; gap: 10px; }
+  .burger { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); place-items: center; cursor: pointer; }
+  .mobile { display: none; }
+  @media (max-width: 1023px) {
+    .links, .nav-cta .btn-ghost { display: none; }
+    .burger { display: grid; }
+    .mobile.open { display: block; position: absolute; inset: 72px 0 auto; background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 20px 24px; box-shadow: var(--shadow); }
+    .mobile a { display: block; padding: 14px 4px; font-size: 17px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 420px) { .nav-cta .btn-primary { padding: 0 16px; height: 42px; font-size: 14px; } .logo { font-size: 19px; } }
+  @media (max-width: 379px) { .nav-cta .btn-primary { display: none; } }
+
+  /* Hero */
+  .hero { padding: clamp(40px, 6vw, 72px) 0 clamp(56px, 8vw, 96px); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .hero h1 { font-size: clamp(42px, 6.6vw, 80px); margin: 18px 0 20px; }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p.lead { font-size: 18px; color: var(--muted); max-width: 520px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 38px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .hero-meta strong { display: block; font-family: "Fraunces", serif; font-size: 28px; }
+  .hero-meta span { font-size: 13px; color: var(--muted); }
+  .plate-stage { position: relative; aspect-ratio: 1; max-width: 520px; width: 100%; justify-self: center; }
+  .plate-stage .halo { position: absolute; inset: 6%; border-radius: 50%; background: var(--accent-soft); }
+  .plate { position: absolute; inset: 13%; border-radius: 50%; background: radial-gradient(circle, #fff 58%, #efe6da 59%, #fff 63%, #f3ebe0 100%); box-shadow: 0 40px 70px -30px rgba(34,26,20,.45); }
+  .rice { position: absolute; inset: 31% 30% 27% 26%; border-radius: 46% 54% 50% 50%; background: radial-gradient(circle at 30% 30%, #fff8e6, #f0d9a6 70%); }
+  .rice::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background-image: radial-gradient(#e9cf95 1.2px, transparent 1.6px); background-size: 9px 9px; opacity: .8; }
+  .fish { position: absolute; width: 44%; height: 20%; left: 36%; top: 30%; border-radius: 60% 40% 40% 60% / 50%; background: linear-gradient(160deg, #c8743c, #8a3f17); transform: rotate(-24deg); box-shadow: inset 0 -6px 12px rgba(0,0,0,.18); }
+  .fish::before { content: ""; position: absolute; right: -16%; top: 18%; border: 16px solid transparent; border-left: 26px solid #9a4a1f; border-right: 0; }
+  .veg { position: absolute; border-radius: 50%; }
+  .veg.a { width: 11%; height: 11%; left: 24%; top: 58%; background: radial-gradient(circle at 35% 35%, #f2694a, #b8321b); }
+  .veg.b { width: 9%; height: 9%; left: 58%; top: 62%; background: radial-gradient(circle at 35% 35%, #8fbf5a, #4f7d2c); }
+  .veg.c { width: 8%; height: 8%; left: 68%; top: 52%; background: radial-gradient(circle at 35% 35%, #ffd36b, #e59b1c); }
+  .veg.d { width: 14%; height: 6%; left: 30%; top: 30%; border-radius: 40%; background: linear-gradient(90deg, #6aa04a, #3f6b2a); transform: rotate(28deg); }
+  .tag { position: absolute; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); font-size: 13px; font-weight: 600; }
+  .tag b { display: block; font-size: 15px; }
+  .tag small { color: var(--muted); font-weight: 500; }
+  .tag.one { left: 0; top: 12%; } .tag.two { right: 0; bottom: 10%; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #2f9e5b; box-shadow: 0 0 0 4px rgba(47,158,91,.18); }
+
+  /* Info strip */
+  .strip { background: var(--ink); color: #f5ede4; }
+  .strip .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .strip div.i { padding: 26px 22px; border-left: 1px solid rgba(255,255,255,.1); display: flex; gap: 14px; align-items: flex-start; }
+  .strip div.i:first-child { border-left: 0; padding-left: 0; }
+  .strip small { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #c9b8a6; }
+  .strip strong { font-size: 15px; }
+  .strip .ico { color: #e8a27a; margin-top: 3px; }
+
+  /* Menu */
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 28px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 44px; }
+  .dish { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 18px 0; border-bottom: 1px dashed var(--line); }
+  .dish h3 { font-size: 20px; }
+  .dish p { grid-column: 1; color: var(--muted); font-size: 14.5px; }
+  .dish .price { grid-row: 1; grid-column: 2; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
+  .badges { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .badge { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+  .badge.v { background: #e3ecdf; color: var(--green); }
+  .menu-note { margin-top: 26px; font-size: 14px; color: var(--muted); }
+
+  /* Specials */
+  .specials { background: var(--surface); border-block: 1px solid var(--line); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; transition: transform .25s, box-shadow .25s; }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .art { aspect-ratio: 4 / 3; position: relative; overflow: hidden; }
+  .art.a { background: radial-gradient(circle at 50% 55%, #fff 0 34%, transparent 35%), linear-gradient(135deg, #e8c39e, #c9814f); }
+  .art.b { background: radial-gradient(circle at 50% 55%, #fff 0 34%, transparent 35%), linear-gradient(135deg, #a9c08d, #557a46); }
+  .art.c { background: radial-gradient(circle at 50% 55%, #fff 0 34%, transparent 35%), linear-gradient(135deg, #f2c58a, #d9822b); }
+  .art i { position: absolute; border-radius: 50%; }
+  .art.a i:nth-child(1) { inset: 33% 36% 30%; background: radial-gradient(circle at 40% 35%, #d77b3e, #8d3a15); }
+  .art.a i:nth-child(2) { width: 9%; aspect-ratio: 1; left: 58%; top: 40%; background: #4f7d2c; }
+  .art.b i:nth-child(1) { inset: 32% 34% 30%; background: radial-gradient(circle at 40% 35%, #f6e7b4, #d9b45d); }
+  .art.b i:nth-child(2) { width: 22%; height: 9%; left: 39%; top: 48%; border-radius: 40%; background: #9b3d22; }
+  .art.c i:nth-child(1) { inset: 34% 37% 31%; background: radial-gradient(circle at 40% 35%, #fbe3b0, #e3a54a); }
+  .art.c i:nth-child(2) { width: 8%; aspect-ratio: 1; left: 45%; top: 44%; background: #b8321b; }
+  .card-body { padding: 20px 22px 24px; }
+  .card-body h3 { font-size: 22px; }
+  .card-body p { color: var(--muted); font-size: 14.5px; margin: 8px 0 16px; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .card-foot strong { font-size: 18px; }
+  .chip-day { position: absolute; top: 14px; left: 14px; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: rgba(255,253,249,.92); }
+
+  /* Story */
+  .story-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .portrait { aspect-ratio: 4 / 5; border-radius: 28px; background: linear-gradient(160deg, #3f5e45, #23362a); position: relative; overflow: hidden; }
+  .portrait::before { content: ""; position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; left: 27%; top: 20%; background: #c58b62; }
+  .portrait::after { content: ""; position: absolute; width: 78%; height: 44%; left: 11%; bottom: -6%; border-radius: 48% 48% 0 0; background: #f5ede4; }
+  .portrait span { position: absolute; z-index: 1; left: 50%; top: 13%; width: 40%; height: 14%; transform: translateX(-50%); border-radius: 50% 50% 18% 18%; background: #fff; }
+  .quote { font-family: "Fraunces", serif; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 18px 0 22px; }
+  .sign { font-weight: 700; } .sign small { display: block; color: var(--muted); font-weight: 500; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 32px; }
+  .facts div { padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+  .facts strong { font-family: "Fraunces", serif; font-size: 28px; display: block; }
+  .facts span { font-size: 13px; color: var(--muted); }
+
+  /* Catering */
+  .catering { background: var(--green); color: #f1f4ee; }
+  .catering .eyebrow { color: #f0c3a4; }
+  .catering .head p { color: #cfdac9; }
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .plan { padding: 28px; border-radius: var(--radius); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); display: flex; flex-direction: column; }
+  .plan.featured { background: #fffdf9; color: var(--ink); border-color: transparent; }
+  .plan h3 { font-size: 24px; }
+  .plan .p { font-size: 32px; font-weight: 700; margin: 14px 0 4px; font-family: "Fraunces", serif; }
+  .plan .p small { font-family: "Manrope", sans-serif; font-size: 14px; font-weight: 600; opacity: .7; }
+  .plan ul { list-style: none; margin: 18px 0 24px; display: grid; gap: 10px; font-size: 14.5px; }
+  .plan li { display: flex; gap: 10px; }
+  .plan li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: rgba(240,195,164,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0c3a4' stroke-width='3'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 11px no-repeat; }
+  .plan.featured li::before { background-color: var(--accent-soft); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4532a' stroke-width='3'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E"); }
+  .plan .btn { margin-top: auto; }
+  .plan:not(.featured) .btn { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; }
+  .pop { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); margin-bottom: 12px; }
+
+  /* Reviews */
+  .reviews-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+  .rating { display: flex; align-items: center; gap: 14px; }
+  .rating strong { font-family: "Fraunces", serif; font-size: 44px; }
+  .stars { color: #d98a2b; letter-spacing: 2px; font-size: 18px; }
+  .slider { position: relative; overflow: hidden; }
+  .track { display: flex; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .review { flex: 0 0 calc((100% - 40px) / 3); margin-right: 20px; padding: 26px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+  .review p { margin: 12px 0 18px; font-size: 15.5px; }
+  .who { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .who i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; color: #fff; }
+  .who small { display: block; color: var(--muted); }
+  .arrows { display: flex; gap: 8px; }
+  .arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+  .arrow:disabled { opacity: .35; cursor: default; }
+
+  /* Booking */
+  .booking { background: var(--surface); border-block: 1px solid var(--line); }
+  .book-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .hours { margin-top: 26px; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; }
+  .hours div { display: flex; justify-content: space-between; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line); font-size: 15px; }
+  .hours div:first-child { border-top: 0; }
+  .hours .today { background: var(--accent-soft); font-weight: 700; }
+  form.book { padding: clamp(22px, 3vw, 32px); border-radius: 24px; background: var(--bg); border: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .field { display: grid; gap: 6px; font-size: 13px; font-weight: 700; min-width: 0; }
+  .field.full { grid-column: 1 / -1; }
+  .field input, .field select, .field textarea { width: 100%; min-width: 0; height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 500; font-size: 15px; outline: none; }
+  .field textarea { height: 96px; padding: 12px 14px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .guests { display: flex; align-items: center; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+  .guests button { width: 48px; height: 100%; border: 0; background: none; font-size: 20px; cursor: pointer; }
+  .guests output { flex: 1; text-align: center; font-weight: 700; font-size: 15px; }
+  .book .btn { grid-column: 1 / -1; height: 52px; }
+  .form-note { grid-column: 1 / -1; font-size: 13px; color: var(--muted); text-align: center; }
+  .done { grid-column: 1 / -1; display: none; padding: 14px 16px; border-radius: 12px; background: #e3ecdf; color: var(--green); font-weight: 600; font-size: 14px; }
+  .done.show { display: block; }
+
+  /* FAQ */
+  .faq { max-width: 820px; margin-inline: auto; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; position: relative; font-weight: 700; font-size: 17px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 12px; height: 12px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateY(-70%) rotate(45deg); transition: transform .25s; }
+  details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+  details p { padding: 0 0 22px; color: var(--muted); }
+
+  /* Footer */
+  footer { background: var(--ink); color: #d9cec2; padding: 64px 0 28px; }
+  .foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+  footer h4 { color: #fff; font-size: 14px; margin-bottom: 14px; letter-spacing: .04em; }
+  footer ul { list-style: none; display: grid; gap: 10px; font-size: 14.5px; }
+  footer a:hover { color: #fff; }
+  footer .logo { color: #fff; margin-bottom: 14px; }
+  .legal { margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.12); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: #a8998a; }
+  .wa-float { position: fixed; right: 18px; bottom: 18px; z-index: 30; width: 56px; height: 56px; border-radius: 50%; background: #1f8f4e; color: #fff; display: grid; place-items: center; box-shadow: 0 14px 30px -10px rgba(31,143,78,.6); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s, transform .7s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 1023px) {
+    .hero-grid, .story-grid, .book-grid { grid-template-columns: minmax(0, 1fr); }
+    .plate-stage { max-width: 440px; }
+    .strip .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .strip div.i:nth-child(3) { border-left: 0; padding-left: 0; }
+    .strip div.i { border-top: 1px solid rgba(255,255,255,.1); }
+    .cards, .plans { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+    .review { flex-basis: calc((100% - 20px) / 2); }
+    .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .menu-grid { grid-template-columns: minmax(0, 1fr); }
+    .strip .wrap { grid-template-columns: minmax(0, 1fr); }
+    .strip div.i { border-left: 0; padding-left: 0; }
+    .review { flex-basis: 100%; }
+    form.book { grid-template-columns: minmax(0, 1fr); }
+    .facts { grid-template-columns: minmax(0, 1fr); }
+    .foot { grid-template-columns: minmax(0, 1fr); }
+    .tag.one { left: -4px; } .tag.two { right: -4px; }
+    .tag { padding: 10px 12px; font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .track { transition: none; }
+    .card, .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="logo" href="#top"><span class="logo-mark">S</span>Savane</a>
+    <nav class="links" aria-label="Navigation principale">
+      <a href="#menu">La carte</a><a href="#specialites">Spécialités</a><a href="#traiteur">Traiteur</a><a href="#avis">Avis</a><a href="#reserver">Réserver</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="tel:+221330000000">33 000 00 00</a>
+      <a class="btn btn-primary" href="#reserver">Réserver une table</a>
+      <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile" id="mobile-menu" aria-label="Menu mobile">
+    <a href="#menu">La carte</a><a href="#specialites">Spécialités</a><a href="#traiteur">Traiteur</a><a href="#avis">Avis</a><a href="#reserver">Réserver</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="reveal">
+        <span class="eyebrow">Cuisine sénégalaise · Dakar Plateau</span>
+        <h1>Les saveurs de chez nous, <em>servies</em> avec soin.</h1>
+        <p class="lead">Thiéboudienne du jour, yassa au citron vert, grillades au feu de bois et jus de bissap maison. Sur place, à emporter ou livré chez vous en 45 minutes.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#reserver">Réserver une table</a>
+          <a class="btn btn-ghost" href="#menu">Voir la carte</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>4,8/5</strong><span>1 240 avis clients</span></div>
+          <div><strong>12 ans</strong><span>au service du quartier</span></div>
+          <div><strong>45 min</strong><span>livraison moyenne</span></div>
+        </div>
+      </div>
+      <div class="plate-stage reveal" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="plate"><div class="rice"></div><div class="fish"></div><i class="veg a"></i><i class="veg b"></i><i class="veg c"></i><i class="veg d"></i></div>
+        <div class="tag one"><span class="dot"></span><div><b>Ouvert maintenant</b><small>jusqu'à 23 h 30</small></div></div>
+        <div class="tag two"><div><b>Thiéboudienne</b><small>plat du jour · 4 500 FCFA</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="wrap">
+      <div class="i"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><small>Horaires</small><strong>Tous les jours, 11 h – 23 h 30</strong></div></div>
+      <div class="i"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><small>Adresse</small><strong>14 rue Carnot, Dakar Plateau</strong></div></div>
+      <div class="i"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><div><small>Livraison</small><strong>Gratuite dès 15 000 FCFA</strong></div></div>
+      <div class="i"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><div><small>Paiement</small><strong>Wave, Orange Money, carte</strong></div></div>
+    </div>
+  </div>
+
+  <section id="menu">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">La carte</span>
+        <h2>Cuisiné le matin, servi le jour même.</h2>
+        <p>Des produits du marché de Kermel, du poisson arrivé à Soumbédioune à l'aube et des recettes de famille.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Catégories de la carte">
+        <button class="tab" role="tab" aria-selected="true" data-cat="entrees">Entrées</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="plats">Plats</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="grillades">Grillades</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="desserts">Desserts</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="boissons">Boissons</button>
+      </div>
+      <div class="menu-grid" id="menu-list" role="tabpanel" aria-live="polite"></div>
+      <p class="menu-note">Prix en FCFA, service compris. Signalez-nous toute allergie : nous adaptons la plupart des plats.</p>
+    </div>
+  </section>
+
+  <section class="specials" id="specialites">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Spécialités de la semaine</span>
+        <h2>Trois plats qui font revenir nos clients.</h2>
+      </div>
+      <div class="cards">
+        <article class="card reveal">
+          <div class="art a" aria-hidden="true"><i></i><i></i><span class="chip-day">Lundi · Mercredi</span></div>
+          <div class="card-body"><h3>Yassa poulet</h3><p>Poulet fermier mariné 24 heures, oignons confits au citron vert, riz parfumé.</p><div class="card-foot"><strong>5 000 FCFA</strong><a class="btn btn-ghost" href="#reserver">Commander</a></div></div>
+        </article>
+        <article class="card reveal">
+          <div class="art b" aria-hidden="true"><i></i><i></i><span class="chip-day">Jeudi</span></div>
+          <div class="card-body"><h3>Mafé de bœuf</h3><p>Sauce arachide mijotée quatre heures, patate douce, carotte et chou.</p><div class="card-foot"><strong>5 500 FCFA</strong><a class="btn btn-ghost" href="#reserver">Commander</a></div></div>
+        </article>
+        <article class="card reveal">
+          <div class="art c" aria-hidden="true"><i></i><i></i><span class="chip-day">Vendredi</span></div>
+          <div class="card-body"><h3>Thiéboudienne royal</h3><p>Thiof entier, riz cassé au tomate, légumes du jour et sauce piment à part.</p><div class="card-foot"><strong>6 500 FCFA</strong><a class="btn btn-ghost" href="#reserver">Commander</a></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap story-grid">
+      <div class="portrait reveal" aria-hidden="true"><span></span></div>
+      <div class="reveal">
+        <span class="eyebrow">Notre histoire</span>
+        <p class="quote">« Je cuisine comme ma grand-mère à Saint-Louis : sans se presser, avec les produits du jour, et assez pour que chacun se resserve. »</p>
+        <p class="sign">Aminata Diop<small>Cheffe et fondatrice</small></p>
+        <div class="facts">
+          <div><strong>38</strong><span>plats à la carte</span></div>
+          <div><strong>120</strong><span>couverts par service</span></div>
+          <div><strong>9</strong><span>personnes en cuisine</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="catering" id="traiteur">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Service traiteur</span>
+        <h2>Baptêmes, mariages, séminaires : on s'occupe du repas.</h2>
+        <p>Livraison, mise en place et service sur place dans tout Dakar. Devis gratuit en 24 heures.</p>
+      </div>
+      <div class="plans">
+        <div class="plan reveal"><h3>Buffet famille</h3><div class="p">6 000 <small>FCFA / pers.</small></div><p>De 20 à 60 invités.</p><ul><li>2 plats au choix et riz</li><li>Salade et dessert</li><li>Jus bissap et gingembre</li></ul><a class="btn" href="#reserver">Demander un devis</a></div>
+        <div class="plan featured reveal"><span class="pop">Le plus demandé</span><h3>Cérémonie</h3><div class="p">9 500 <small>FCFA / pers.</small></div><p>De 60 à 300 invités.</p><ul><li>3 plats, grillades et accompagnements</li><li>Buffet de desserts</li><li>Service par notre équipe</li><li>Vaisselle et nappage inclus</li></ul><a class="btn btn-primary" href="#reserver">Demander un devis</a></div>
+        <div class="plan reveal"><h3>Entreprise</h3><div class="p">Sur devis</div><p>Séminaires et repas d'équipe.</p><ul><li>Plateaux-repas individuels</li><li>Pause-café et viennoiseries</li><li>Facture pour l'entreprise</li></ul><a class="btn" href="#reserver">Demander un devis</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="avis">
+    <div class="wrap">
+      <div class="reviews-top reveal">
+        <div class="head" style="margin:0"><span class="eyebrow">Ils en parlent</span><h2>Ce qu'en disent nos clients.</h2></div>
+        <div class="rating"><strong>4,8</strong><div><div class="stars" aria-label="5 étoiles sur 5">★★★★★</div><small style="color:var(--muted)">1 240 avis vérifiés</small></div></div>
+      </div>
+      <div class="slider">
+        <div class="track" id="track">
+          <article class="review"><div class="stars">★★★★★</div><p>Le meilleur thiéboudienne du Plateau, et le service est rapide même à midi. On y va chaque vendredi avec l'équipe.</p><div class="who"><i style="background:#b4532a">MS</i><div><b>Moussa S.</b><small>Client depuis 2019</small></div></div></article>
+          <article class="review"><div class="stars">★★★★★</div><p>Savane a fait le repas du baptême de notre fils pour 150 invités. Tout était chaud, bien présenté et à l'heure.</p><div class="who"><i style="background:#3f5e45">FN</i><div><b>Fatou N.</b><small>Service traiteur</small></div></div></article>
+          <article class="review"><div class="stars">★★★★☆</div><p>Le yassa est excellent et les portions généreuses. La livraison a mis 40 minutes un samedi soir, très correct.</p><div class="who"><i style="background:#8f3f1d">JK</i><div><b>Jean K.</b><small>Livraison</small></div></div></article>
+          <article class="review"><div class="stars">★★★★★</div><p>Terrasse agréable, jus de bissap maison et accueil très chaleureux. Pensez à réserver le week-end.</p><div class="who"><i style="background:#6f6257">AB</i><div><b>Awa B.</b><small>Sur place</small></div></div></article>
+          <article class="review"><div class="stars">★★★★★</div><p>Plateaux-repas commandés pour notre séminaire : facture en règle, équipe ponctuelle et tout le monde a adoré.</p><div class="who"><i style="background:#b4532a">OD</i><div><b>Ousmane D.</b><small>Entreprise</small></div></div></article>
+        </div>
+      </div>
+      <div class="arrows" style="margin-top:22px">
+        <button class="arrow" type="button" id="prev" aria-label="Avis précédents"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="arrow" type="button" id="next" aria-label="Avis suivants"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="booking" id="reserver">
+    <div class="wrap book-grid">
+      <div class="reveal">
+        <span class="eyebrow">Réservation</span>
+        <h2 style="font-size:clamp(30px,4.4vw,48px);margin-top:12px">Réservez en une minute.</h2>
+        <p style="color:var(--muted);margin-top:14px">Votre demande part sur notre WhatsApp : nous confirmons en moins de 15 minutes pendant les heures d'ouverture.</p>
+        <div class="hours" id="hours"></div>
+      </div>
+      <form class="book reveal" id="book" novalidate>
+        <label class="field">Nom<input name="name" autocomplete="name" placeholder="Votre nom" required></label>
+        <label class="field">Téléphone<input name="phone" type="tel" autocomplete="tel" placeholder="77 000 00 00" required></label>
+        <label class="field">Date<input name="date" type="date" required></label>
+        <label class="field">Heure<select name="time"><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>19:30</option><option selected>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option></select></label>
+        <div class="field">Couverts<div class="guests"><button type="button" data-step="-1" aria-label="Moins de couverts">−</button><output id="guests">2</output><button type="button" data-step="1" aria-label="Plus de couverts">+</button></div></div>
+        <label class="field">Occasion<select name="occasion"><option>Repas</option><option>Anniversaire</option><option>Repas d'affaires</option><option>Traiteur (devis)</option></select></label>
+        <label class="field full">Message<textarea name="note" placeholder="Allergies, terrasse, chaise bébé…"></textarea></label>
+        <button class="btn btn-primary" type="submit">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>
+          Envoyer sur WhatsApp
+        </button>
+        <p class="done" id="done" role="status"></p>
+        <p class="form-note">Aucun paiement à la réservation. Annulation gratuite jusqu'à 2 heures avant.</p>
+      </form>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head reveal" style="margin-inline:auto;text-align:center"><span class="eyebrow">Questions fréquentes</span><h2>Bon à savoir avant de venir.</h2></div>
+      <div class="faq">
+        <details><summary>Faut-il réserver ?</summary><p>Le midi en semaine, rarement. Le vendredi soir et le week-end, nous conseillons de réserver au moins la veille.</p></details>
+        <details><summary>Livrez-vous dans tout Dakar ?</summary><p>Oui, du Plateau aux Almadies et jusqu'à Pikine. La livraison est gratuite dès 15 000 FCFA, sinon 1 000 à 2 500 FCFA selon le quartier.</p></details>
+        <details><summary>Quels moyens de paiement acceptez-vous ?</summary><p>Espèces, Wave, Orange Money, Free Money et cartes Visa ou Mastercard.</p></details>
+        <details><summary>Avez-vous des plats végétariens ?</summary><p>Oui : thiéboudienne aux légumes, mafé de légumes, salade de niébé et accras. Ils sont marqués « Végétarien » sur la carte.</p></details>
+        <details><summary>Combien de temps à l'avance pour le traiteur ?</summary><p>Une semaine pour moins de 100 invités, trois semaines au-delà. Un acompte de 30 % confirme la date.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="logo" href="#top"><span class="logo-mark">S</span>Savane</a><p style="font-size:14.5px;max-width:300px">Restaurant sénégalais et traiteur au cœur du Plateau, depuis 2014.</p></div>
+      <div><h4>Le restaurant</h4><ul><li><a href="#menu">La carte</a></li><li><a href="#specialites">Spécialités</a></li><li><a href="#avis">Avis</a></li></ul></div>
+      <div><h4>Services</h4><ul><li><a href="#reserver">Réservation</a></li><li><a href="#traiteur">Traiteur</a></li><li><a href="#reserver">Livraison</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li>14 rue Carnot, Dakar</li><li><a href="tel:+221330000000">+221 33 000 00 00</a></li><li><a href="mailto:bonjour@savane.example">bonjour@savane.example</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2027 Savane. Tous droits réservés.</span><span>Modèle TechNova Registry</span></div>
+  </div>
+</footer>
+
+<a class="wa-float" href="#reserver" aria-label="Réserver par WhatsApp"><svg class="ico" style="width:26px;height:26px" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg></a>
+
+<script>
+  // Replace with the restaurant's WhatsApp number (international format, digits only).
+  const WHATSAPP = "221770000000";
+  const MENU = {
+    entrees: [["Accras de niébé", "Beignets croustillants, sauce tomate pimentée.", 2000, ["Végétarien"]], ["Fataya au poisson", "Chaussons dorés, oignons et persil.", 2500, []], ["Salade de niébé", "Haricots, tomate, concombre, vinaigrette citron.", 2500, ["Végétarien"]], ["Pastels au thon", "Six pièces, sauce maison.", 2500, []]],
+    plats: [["Thiéboudienne", "Plat du jour : poisson, riz cassé, légumes.", 4500, ["Signature"]], ["Yassa poulet", "Oignons confits au citron vert, riz blanc.", 5000, []], ["Mafé de bœuf", "Sauce arachide, patate douce, riz.", 5500, []], ["Thiéboudienne aux légumes", "La recette du jour sans poisson.", 4000, ["Végétarien"]], ["Soupou kandja", "Gombo, poisson fumé, huile de palme.", 5000, []], ["Domoda", "Sauce tomate et arachide, agneau.", 5500, []]],
+    grillades: [["Dibi d'agneau", "Grillé au feu de bois, oignons et moutarde.", 7000, ["Signature"]], ["Poulet braisé", "Demi-poulet, alloco et sauce oignon.", 6000, []], ["Brochettes de capitaine", "Poisson mariné, riz ou attiéké.", 6500, []], ["Thiof grillé", "Entier, selon arrivage.", 8500, []]],
+    desserts: [["Thiakry", "Semoule de mil, lait caillé vanillé.", 2000, ["Végétarien"]], ["Beignets à la banane", "Sucre et cannelle.", 1500, ["Végétarien"]], ["Salade de mangue", "Selon saison, citron vert et menthe.", 2000, ["Végétarien"]]],
+    boissons: [["Bissap maison", "Fleurs d'hibiscus, menthe, 50 cl.", 1000, []], ["Gingembre", "Pressé chaque matin, 50 cl.", 1000, []], ["Bouye", "Pain de singe et lait, 50 cl.", 1500, []], ["Café Touba", "Café au poivre de Guinée.", 500, []]],
+  };
+  const fcfa = (n) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " FCFA";
+  const list = document.getElementById("menu-list");
+  function showMenu(cat) {
+    list.innerHTML = MENU[cat].map(([name, desc, price, badges]) => `<div class="dish"><h3>${name}</h3><span class="price">${fcfa(price)}</span><p>${desc}</p>${badges.length ? `<div class="badges">${badges.map((b) => `<span class="badge${b === "Végétarien" ? " v" : ""}">${b}</span>`).join("")}</div>` : ""}</div>`).join("");
+  }
+  document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+    showMenu(tab.dataset.cat);
+  }));
+  showMenu("entrees");
+
+  // Header border and mobile menu
+  const header = document.querySelector("header");
+  addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 8), { passive: true });
+  const burger = document.querySelector(".burger"), mobile = document.getElementById("mobile-menu");
+  burger.addEventListener("click", () => { const open = mobile.classList.toggle("open"); burger.setAttribute("aria-expanded", String(open)); });
+  mobile.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { mobile.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); }));
+
+  // Reviews slider: one, two or three cards at a time depending on the width
+  const track = document.getElementById("track"), prev = document.getElementById("prev"), next = document.getElementById("next");
+  let index = 0;
+  const perView = () => (innerWidth <= 680 ? 1 : innerWidth <= 1023 ? 2 : 3);
+  function slide() {
+    const max = track.children.length - perView();
+    index = Math.max(0, Math.min(index, max));
+    const card = track.children[0];
+    const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(card).marginRight);
+    track.style.transform = `translateX(${-index * step}px)`;
+    prev.disabled = index === 0; next.disabled = index >= max;
+  }
+  prev.addEventListener("click", () => { index--; slide(); });
+  next.addEventListener("click", () => { index++; slide(); });
+  addEventListener("resize", slide);
+  slide();
+
+  // Opening hours with today highlighted
+  const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  const today = (new Date().getDay() + 6) % 7;
+  document.getElementById("hours").innerHTML = days.map((d, i) => `<div class="${i === today ? "today" : ""}"><span>${d}${i === today ? " · aujourd'hui" : ""}</span><span>${i === 6 ? "12 h – 22 h" : "11 h – 23 h 30"}</span></div>`).join("");
+
+  // Booking: guests counter, then a prefilled WhatsApp message
+  const form = document.getElementById("book"), out = document.getElementById("guests"), done = document.getElementById("done");
+  form.date.min = new Date().toISOString().slice(0, 10);
+  form.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => { out.value = String(Math.max(1, Math.min(40, Number(out.value) + Number(b.dataset.step)))); }));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const missing = ["name", "phone", "date"].filter((k) => !String(d.get(k) || "").trim());
+    if (missing.length) { done.textContent = "Merci d'indiquer votre nom, votre téléphone et la date."; done.style.background = "#f6e4d8"; done.style.color = "#8f3f1d"; done.classList.add("show"); return; }
+    const date = new Date(d.get("date") + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const text = `Bonjour Savane, je souhaite réserver une table.\nNom : ${d.get("name")}\nTéléphone : ${d.get("phone")}\nDate : ${date} à ${d.get("time")}\nCouverts : ${out.value}\nOccasion : ${d.get("occasion")}${String(d.get("note") || "").trim() ? `\nMessage : ${d.get("note")}` : ""}`;
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    done.textContent = `Demande prête pour ${out.value} personne(s), ${date} à ${d.get("time")}. Envoyez le message WhatsApp pour confirmer.`;
+    done.style.background = ""; done.style.color = ""; done.classList.add("show");
+  });
+
+  // Scroll reveal
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

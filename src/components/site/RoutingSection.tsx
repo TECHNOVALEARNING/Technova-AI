@@ -11,23 +11,23 @@ type Row = { name: string; logo?: string; icon?: typeof AudioLines; tone?: strin
 const rows: Row[] = [
   { name: "GPT-4o Mini", logo: "openai" },
   { name: "Claude Sonnet 5", logo: "anthropic" },
-  { name: "Gemini 2.5 Pro", logo: "googlegemini" },
+  { name: "Gemini 3.1 Pro Preview", logo: "googlegemini" },
   { name: "DeepSeek V3", logo: "deepseek" },
   { name: "Llama 3.3 70B", logo: "meta" },
-  { name: "Mistral Large", logo: "mistralai" },
+  { name: "Mistral Large 4", logo: "mistralai" },
   { name: "images", icon: Clapperboard, tone: "bg-violet-500" },
   { name: "music", icon: AudioLines, tone: "bg-pink-500" },
 ];
 
 const copy: Record<SiteLang, { tag: string; title: string; sub: string; app: string; hub: string; status: string; foot: string; images: string; music: string; credits: string; examples: [string, string][] }> = {
   fr: { tag: "TechNova Smart", title: "Une demande, le bon modèle.", sub: "TechNova Smart lit chaque demande et l'envoie au modèle le plus adapté et le moins cher. Vous ne payez que ce qui est utilisé.", app: "Votre demande", hub: "TechNova Smart", status: "Routage intelligent · Journalisé", foot: "Meilleur modèle · Coût optimisé · Facturation à l'usage", images: "Images & vidéos", music: "Musique", credits: "crédits",
-    examples: [["Corrige ce bug dans mon code React", "DeepSeek V3"], ["Crée une landing page pour mon restaurant", "Claude Sonnet 5"], ["Conçois l'architecture complète d'une plateforme SaaS", "Gemini 2.5 Pro"], ["Résume cet article en 5 points clés", "GPT-4o Mini"]] },
+    examples: [["Corrige ce bug dans mon code React", "DeepSeek V3"], ["Crée une landing page pour mon restaurant", "Claude Sonnet 5"], ["Conçois l'architecture complète d'une plateforme SaaS", "Gemini 3.1 Pro Preview"], ["Résume cet article en 5 points clés", "GPT-4o Mini"]] },
   en: { tag: "TechNova Smart", title: "One request, the right model.", sub: "TechNova Smart reads every request and sends it to the most suitable, cheapest model. You only pay for what is used.", app: "Your request", hub: "TechNova Smart", status: "Smart routing · Logged", foot: "Best model · Optimized cost · Pay per use", images: "Images & video", music: "Music", credits: "credits",
-    examples: [["Fix this bug in my React code", "DeepSeek V3"], ["Build a landing page for my restaurant", "Claude Sonnet 5"], ["Design the full architecture of a SaaS platform", "Gemini 2.5 Pro"], ["Summarize this article in 5 key points", "GPT-4o Mini"]] },
+    examples: [["Fix this bug in my React code", "DeepSeek V3"], ["Build a landing page for my restaurant", "Claude Sonnet 5"], ["Design the full architecture of a SaaS platform", "Gemini 3.1 Pro Preview"], ["Summarize this article in 5 key points", "GPT-4o Mini"]] },
   es: { tag: "TechNova Smart", title: "Una petición, el modelo adecuado.", sub: "TechNova Smart lee cada petición y la envía al modelo más adecuado y económico. Solo pagas lo que se usa.", app: "Tu petición", hub: "TechNova Smart", status: "Enrutamiento inteligente · Registrado", foot: "Mejor modelo · Coste optimizado · Pago por uso", images: "Imágenes y vídeo", music: "Música", credits: "créditos",
-    examples: [["Corrige este bug en mi código React", "DeepSeek V3"], ["Crea una landing page para mi restaurante", "Claude Sonnet 5"], ["Diseña la arquitectura completa de una plataforma SaaS", "Gemini 2.5 Pro"], ["Resume este artículo en 5 puntos clave", "GPT-4o Mini"]] },
+    examples: [["Corrige este bug en mi código React", "DeepSeek V3"], ["Crea una landing page para mi restaurante", "Claude Sonnet 5"], ["Diseña la arquitectura completa de una plataforma SaaS", "Gemini 3.1 Pro Preview"], ["Resume este artículo en 5 puntos clave", "GPT-4o Mini"]] },
   pt: { tag: "TechNova Smart", title: "Um pedido, o modelo certo.", sub: "O TechNova Smart lê cada pedido e o envia ao modelo mais adequado e mais barato. Você só paga o que é usado.", app: "Seu pedido", hub: "TechNova Smart", status: "Roteamento inteligente · Registrado", foot: "Melhor modelo · Custo otimizado · Pagamento por uso", images: "Imagens e vídeo", music: "Música", credits: "créditos",
-    examples: [["Corrija este bug no meu código React", "DeepSeek V3"], ["Crie uma landing page para o meu restaurante", "Claude Sonnet 5"], ["Projete a arquitetura completa de uma plataforma SaaS", "Gemini 2.5 Pro"], ["Resuma este artigo em 5 pontos-chave", "GPT-4o Mini"]] },
+    examples: [["Corrija este bug no meu código React", "DeepSeek V3"], ["Crie uma landing page para o meu restaurante", "Claude Sonnet 5"], ["Projete a arquitetura completa de uma plataforma SaaS", "Gemini 3.1 Pro Preview"], ["Resuma este artigo em 5 pontos-chave", "GPT-4o Mini"]] },
 };
 
 const cost = (name: string) => textModels.find((m) => m.name === name)?.perMessage;

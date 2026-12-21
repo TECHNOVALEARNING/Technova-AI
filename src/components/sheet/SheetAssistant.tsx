@@ -15,7 +15,7 @@ import { notifyCreditsChanged } from "@/components/dashboard/TopActions";
 
 type Lang = "fr" | "en";
 const tx = (lang: Lang, fr: string, en: string) => (lang === "fr" ? fr : en);
-type Msg = { role: "user" | "assistant"; content: string; cost?: number; actions?: SheetAction[]; state?: "pending" | "applied" | "ignored" };
+type Msg = { role: "user" | "assistant"; content: string; understood?: string; cost?: number; actions?: SheetAction[]; state?: "pending" | "applied" | "ignored" };
 
 export function SheetAssistant({ lang, wb, si, selection, ev, onApply, onClose }: { lang: Lang; wb: Workbook; si: number; selection: string; ev: Evaluator; onApply: (wb: Workbook) => void; onClose: () => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -43,14 +43,14 @@ export function SheetAssistant({ lang, wb, si, selection, ev, onApply, onClose }
         method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
         body: JSON.stringify({
           kind: "assist", lang, title: wb.title.slice(0, 120), sheet: sheet.name, sheets: wb.sheets.map((s) => s.name).slice(0, 30), selection,
-          context: sheetContext(wb, si, (c, r) => { const v = ev.value(si, c, r); return isErr(v) ? v.err : display(v, sheet.cells[addr(c, r)]?.s); }).slice(0, 40_000),
+          context: sheetContext(wb, si, (c, r) => { const v = ev.value(si, c, r); return isErr(v) ? v.err : display(v, sheet.cells[addr(c, r)]?.s); }, selection).slice(0, 40_000),
           history, message: m,
         }),
       });
       if (!res.ok) throw new Error(await res.text());
-      const json = await res.json() as { reply: string; actions: SheetAction[]; credits?: number };
+      const json = await res.json() as { reply: string; understood?: string; actions: SheetAction[]; credits?: number };
       notifyCreditsChanged();
-      setMsgs((l) => [...l, { role: "assistant", content: json.reply, ...(json.credits ? { cost: json.credits } : {}), ...(json.actions.length ? { actions: json.actions, state: "pending" as const } : {}) }]);
+      setMsgs((l) => [...l, { role: "assistant", content: json.reply, ...(json.understood ? { understood: json.understood } : {}), ...(json.credits ? { cost: json.credits } : {}), ...(json.actions.length ? { actions: json.actions, state: "pending" as const } : {}) }]);
     } catch (e) {
       const t = e instanceof Error && e.message && e.message.length < 300 ? e.message : tx(lang, "L'assistant n'a pas pu répondre.", "The assistant could not answer.");
       setMsgs((l) => [...l, { role: "assistant", content: t }]);
@@ -79,6 +79,7 @@ export function SheetAssistant({ lang, wb, si, selection, ev, onApply, onClose }
       </div>}
       {msgs.map((m, i) => <div key={i} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
         <div className={cn("max-w-[92%] rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed", m.role === "user" ? "bg-[#1f7a5a] text-white" : "bg-secondary text-foreground")}>
+          {m.understood && <p className="mb-1.5 border-b border-border/70 pb-1.5 text-[11.5px] italic text-muted-foreground"><span className="font-semibold not-italic">{tx(lang, "Compris : ", "Understood: ")}</span>{m.understood}</p>}
           <p className="whitespace-pre-wrap">{m.content}</p>
           {m.cost ? <p className="mt-1 text-[10.5px] text-muted-foreground">{tx(lang, `${m.cost} crédits utilisés`, `${m.cost} credits used`)}</p> : null}
           {m.actions && <div className="mt-2 rounded-xl border border-border bg-background p-2 text-foreground">

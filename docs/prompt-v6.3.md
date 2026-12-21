@@ -79,7 +79,7 @@ Tables :
    - Vérifie les crédits, choisit le modèle OpenRouter selon le mode et le forfait, puis appelle OpenRouter.
    - Débite les crédits, enregistre le résultat dans `user_projects` si c'est une app, et met à jour `user_memory`.
    - **« Ça ne marche pas ? »** relance en mode Expert gratuitement, une seule fois par app. La réparation est inscrite dans l'historique comme `reparation`, à 0 crédit.
-2. **Médias** (KIE) : image rapide 20, image HD 35, vidéo rapide 350, vidéo qualité 1 800, musique 130.
+2. **Médias** (KIE) : image HD 50 (toutes les images), retouche d’image 50, vidéo rapide 350, vidéo qualité 1 800, musique 130.
 3. **Webhook de paiement** : FeexPay et Nyole.
    - Vérifie la signature ou le secret.
    - Relit le statut chez le fournisseur avant de créditer, et ne crédite qu'une fois.

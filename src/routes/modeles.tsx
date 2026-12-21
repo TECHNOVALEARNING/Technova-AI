@@ -57,9 +57,9 @@ const ownCovers: Record<string, string> = {
   "Gemini 3.1 Pro Preview": "gemini-3",
   // Second set of pictures: one each, given to the models they suit best (logos cropped out).
   "GPT-4o": "gpt-4o", "GPT-4o Mini": "gpt-4o-mini", "GPT-5.6 Sol": "gpt-5-6", "GPT-6.1 Terra": "gpt-6-1-terra",
-  "Gemini 2.5 Flash Lite": "gemini-2-5-flash-lite", "Gemini 3.5 Flash Lite": "gemini-3-5-flash-lite", "Gemini 2.5 Flash": "gemini-2-5-flash",
-  "Gemini 2.5 Pro": "gemini-2-5-pro", "Gemini 3.6 Flash": "gemini-3-6-flash", "Gemma 3 12B": "gemma-3-12b",
-  "DeepSeek R1": "deepseek-r1", "DeepSeek V3": "deepseek-v3", "Qwen3 235B": "qwen3-235b", "Mistral Large": "mistral-large",
+  "Gemini 2.5 Flash Lite": "gemini-2-5-flash-lite", "Gemini 3.5 Flash Lite": "gemini-3-5-flash-lite", "Gemini 3 Flash Preview": "gemini-2-5-flash",
+  "Gemini 3.8 Flash": "gemini-2-5-pro", "Gemini 3.6 Flash": "gemini-3-6-flash", "Gemma 3 12B": "gemma-3-12b",
+  "DeepSeek R1": "deepseek-r1", "DeepSeek V3": "deepseek-v3", "Qwen3 235B": "qwen3-235b", "Mistral Large 4": "mistral-large",
   "Llama 3.3 70B": "llama-3-3-70b", "Llama 3.1 8B": "llama-3-1-8b", "Claude Opus 4.5": "claude-opus-4-5", "Claude Sonnet 4.5": "claude-sonnet-4-5",
   "Claude Fable 5.1": "claude-fable-5-1", "Grok 4.5": "grok-4-5", "Nemotron 3 Super": "nemotron-3-super",
 };

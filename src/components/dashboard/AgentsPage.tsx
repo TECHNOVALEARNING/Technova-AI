@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_AGENT_BUDGET, upgradeFeatureOf, upgradeSentence } from "@/lib/plans";
 import { usePlanTier } from "@/lib/plan-client";
 import type { Tables } from "@/integrations/supabase/types";
-import { openRouterModelIds } from "@/lib/chat-models";
+import { currentModelName, openRouterModelIds } from "@/lib/chat-models";
 import { useDashboard } from "./DashboardLayout";
 
 type Agent = Tables<"agents">;
@@ -30,6 +30,8 @@ const TOOLS = [
 
 const empty = { name: "", description: "", instructions: "", memory: "", model: "TechNova Smart", max_tokens: 1024, max_cost: 20, tools: [] as string[], knowledge_base_ids: [] as string[] };
 const models = ["TechNova Smart", ...Object.keys(openRouterModelIds)];
+// What an agent really runs: a model OpenRouter retired shows (and saves) as its successor, or TechNova Smart.
+const runModel = (name: string) => name === "TechNova Smart" ? name : (currentModelName(name) ?? "TechNova Smart");
 
 export function AgentsPage() {
   const { lang } = useDashboard();
@@ -77,10 +79,10 @@ export function AgentsPage() {
 
     {agents.length === 0 ? <div className="rounded-2xl border border-dashed border-border bg-card/80 p-10 text-center"><Bot className="mx-auto size-8 text-muted-foreground" /><p className="mt-3 text-sm text-muted-foreground">{tx(lang, "Aucun agent pour le moment.", "No agents yet.")}</p></div>
       : <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{agents.map(a => <article key={a.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card/90 p-4 backdrop-blur">
-        <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-primary/15 text-primary"><Bot className="size-5" /></span><div className="min-w-0"><h2 className="truncate font-medium">{a.name}</h2><p className="truncate text-xs text-muted-foreground">{a.model} · v{a.version}</p></div></div>
+        <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-primary/15 text-primary"><Bot className="size-5" /></span><div className="min-w-0"><h2 className="truncate font-medium">{a.name}</h2><p className="truncate text-xs text-muted-foreground">{runModel(a.model)} · v{a.version}</p></div></div>
         <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">{a.description || a.instructions}</p>
         <p className="text-xs text-muted-foreground">{tx(lang, "Budget", "Budget")} : {a.max_cost} {tx(lang, "crédits Technova / réponse", "Technova credits / reply")}</p>
-        <div className="flex gap-2"><Button size="sm" className="flex-1" onClick={() => chat(a)}><MessageCircle className="size-4" />{tx(lang, "Discuter", "Chat")}</Button><Button size="sm" variant="outline" aria-label={tx(lang, "Modifier", "Edit")} onClick={() => setForm({ id: a.id, name: a.name, description: a.description, instructions: a.instructions, memory: a.memory, model: a.model, max_tokens: a.max_tokens, max_cost: a.max_cost, tools: a.tools, knowledge_base_ids: a.knowledge_base_ids ?? [] })}><Pencil className="size-4" /></Button><Button size="sm" variant="outline" aria-label={tx(lang, "Supprimer", "Delete")} onClick={() => void remove(a)}><Trash2 className="size-4" /></Button></div>
+        <div className="flex gap-2"><Button size="sm" className="flex-1" onClick={() => chat(a)}><MessageCircle className="size-4" />{tx(lang, "Discuter", "Chat")}</Button><Button size="sm" variant="outline" aria-label={tx(lang, "Modifier", "Edit")} onClick={() => setForm({ id: a.id, name: a.name, description: a.description, instructions: a.instructions, memory: a.memory, model: runModel(a.model), max_tokens: a.max_tokens, max_cost: a.max_cost, tools: a.tools, knowledge_base_ids: a.knowledge_base_ids ?? [] })}><Pencil className="size-4" /></Button><Button size="sm" variant="outline" aria-label={tx(lang, "Supprimer", "Delete")} onClick={() => void remove(a)}><Trash2 className="size-4" /></Button></div>
       </article>)}</section>}
 
     {form && <Modal label={form.id ? tx(lang, "Modifier l’agent", "Edit agent") : tx(lang, "Nouvel agent", "New agent")} onClose={() => setForm(null)} closeOnBackdrop={false} showClose={false}>

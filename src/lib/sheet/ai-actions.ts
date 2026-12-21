@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type CellStyle, type Workbook, addr, colIndex, newSheet, parseAddr, parseLiteral, parseRange, uid, MAX_COLS, MAX_ROWS } from "./model";
+import { type CellStyle, type Workbook, addr, colIndex, colName, newSheet, parseAddr, parseLiteral, parseRange, uid, MAX_COLS, MAX_ROWS } from "./model";
 
 // Changes the TechNova Tableur assistant may propose. The server validates them with this schema; the browser
 // shows them as a list and applies them only when the user clicks « Appliquer » (like approving edits).
@@ -32,8 +32,79 @@ export const sheetActions = z.array(sheetAction).max(60);
 export const AI_CONTEXT_ROWS = 120;
 export const AI_CONTEXT_COLS = 20;
 
-/** The sheet as the assistant reads it: "A1=value" per filled cell (formulas as typed), rows capped. */
-export function sheetContext(wb: Workbook, si: number, results: (c: number, r: number) => string): string {
+type Kind = "number" | "date" | "text" | "formula" | "percent" | "money";
+
+/** A short map of a sheet so the assistant understands what the user points at: used range, the header row and
+ *  each column's name and kind, where the data stops, a probable total row and the first free row / column. */
+export function sheetOutline(wb: Workbook, si: number, selection?: string): string {
+  const sh = wb.sheets[si]!;
+  let r1 = Infinity, r2 = -1, c1 = Infinity, c2 = -1;
+  for (const [k, cell] of Object.entries(sh.cells)) {
+    if (!cell || cell.v === "") continue;
+    const p = parseAddr(k); if (!p) continue;
+    r1 = Math.min(r1, p.r); r2 = Math.max(r2, p.r); c1 = Math.min(c1, p.c); c2 = Math.max(c2, p.c);
+  }
+  if (r2 < 0) return "The sheet is empty.";
+  const at = (c: number, r: number) => sh.cells[addr(c, r)];
+  const kindOf = (c: number, r: number): Kind | null => {
+    const cell = at(c, r); if (!cell || cell.v === "") return null;
+    if (cell.v.startsWith("=")) return "formula";
+    const lit = parseLiteral(cell.v);
+    const fmt = cell.s?.fmt ?? lit.fmt;
+    if (fmt === "date") return "date";
+    if (fmt === "percent") return "percent";
+    if (fmt === "fcfa" || fmt === "eur" || fmt === "usd") return "money";
+    return typeof lit.value === "number" ? "number" : "text";
+  };
+  // Header: the first filled row whose cells are mostly text, followed by a filled row.
+  let header = -1;
+  for (let r = r1; r <= Math.min(r2 - 1, r1 + 6); r++) {
+    let text = 0, filled = 0;
+    for (let c = c1; c <= c2; c++) { const k = kindOf(c, r); if (k) { filled++; if (k === "text") text++; } }
+    if (filled >= 2 && text / filled >= 0.7) { header = r; break; }
+  }
+  const lines = [`Used range: ${addr(c1, r1)}:${addr(c2, r2)} (${r2 - r1 + 1} rows × ${c2 - c1 + 1} columns).`];
+  if (header >= 0) {
+    // Data rows: from under the header to the last filled row of the block (a fully empty row ends it).
+    let last = header;
+    for (let r = header + 1; r <= r2; r++) {
+      let any = false; for (let c = c1; c <= c2; c++) if (kindOf(c, r)) { any = true; break; }
+      if (!any) break; last = r;
+    }
+    const lastRow = at(c1, last)?.v ?? "";
+    let formulas = 0; for (let c = c1; c <= c2; c++) if (kindOf(c, last) === "formula") formulas++;
+    const totalRow = last > header + 1 && (/^(total|totaux|sous-total|somme|sum|grand total)/i.test(lastRow.trim()) || formulas >= 2) ? last : -1;
+    const dataEnd = totalRow >= 0 ? last - 1 : last;
+    const cols: string[] = [];
+    for (let c = c1; c <= c2; c++) {
+      const name = at(c, header)?.v?.trim();
+      const counts: Partial<Record<Kind, number>> = {};
+      for (let r = header + 1; r <= dataEnd; r++) { const k = kindOf(c, r); if (k) counts[k] = (counts[k] ?? 0) + 1; }
+      const main = (Object.entries(counts) as [Kind, number][]).sort((a, b) => b[1] - a[1])[0]?.[0];
+      cols.push(`${colName(c)} = "${name || "(no header)"}"${main ? ` (${main}${main === "formula" ? "s" : ""})` : " (empty)"}`);
+    }
+    lines.push(`Header row ${header + 1}. Columns: ${cols.join("; ")}.`);
+    lines.push(`Data rows: ${header + 2} to ${dataEnd + 1} (${Math.max(0, dataEnd - header)} rows).${totalRow >= 0 ? ` Row ${totalRow + 1} is a total row.` : " No total row yet."}`);
+    lines.push(`First empty row under this table: ${last + 2}. First empty column on its right: ${colName(c2 + 1)}.`);
+    if (r2 > last + 1) lines.push(`More content below the table, down to row ${r2 + 1} (another block: read the cells).`);
+  } else {
+    lines.push(`No clear header row. First empty row under the content: ${r2 + 2}. First empty column: ${colName(c2 + 1)}.`);
+  }
+  if (r2 >= AI_CONTEXT_ROWS || c2 >= AI_CONTEXT_COLS) lines.push(`Only rows 1-${AI_CONTEXT_ROWS} and columns A-${colName(AI_CONTEXT_COLS - 1)} are listed below; the sheet is larger, so use whole ranges (for example B2:B${r2 + 1}) in formulas.`);
+  if (selection) {
+    const sel = parseRange(selection);
+    if (sel && header >= 0) {
+      const names = [] as string[];
+      for (let c = sel.c1; c <= Math.min(sel.c2, sel.c1 + 8); c++) { const n = at(c, header)?.v?.trim(); if (n) names.push(`${colName(c)} "${n}"`); }
+      lines.push(`Selection ${selection}${names.length ? ` → column(s) ${names.join(", ")}` : ""}. "This", "here", "ça", "ici", "cette colonne / ces cellules" mean the selection.`);
+    } else lines.push(`Selection ${selection}. "This", "here", "ça", "ici" mean the selection.`);
+  }
+  return lines.join("\n");
+}
+
+/** The sheet as the assistant reads it: its outline, then "A1: value" per filled cell (formulas as typed with
+ *  their result), rows and columns capped. */
+export function sheetContext(wb: Workbook, si: number, results: (c: number, r: number) => string, selection?: string): string {
   const sh = wb.sheets[si]!;
   const lines: string[] = [];
   for (let r = 0; r < Math.min(sh.rows, AI_CONTEXT_ROWS); r++) {
@@ -42,11 +113,13 @@ export function sheetContext(wb: Workbook, si: number, results: (c: number, r: n
       const cell = sh.cells[addr(c, r)];
       if (!cell || cell.v === "") continue;
       const v = cell.v.length > 120 ? `${cell.v.slice(0, 120)}…` : cell.v;
-      parts.push(cell.v.startsWith("=") ? `${addr(c, r)}=${v} → ${results(c, r)}` : `${addr(c, r)}: ${v}`);
+      const fmt = cell.s?.fmt && cell.s.fmt !== "general" && !cell.v.startsWith("=") ? ` [${cell.s.fmt}]` : "";
+      parts.push(cell.v.startsWith("=") ? `${addr(c, r)}=${v} → ${results(c, r)}` : `${addr(c, r)}: ${v}${fmt}`);
     }
     if (parts.length) lines.push(parts.join(" | "));
   }
-  return lines.join("\n");
+  const others = wb.sheets.map((o, i) => (i === si ? "" : `- "${o.name}": ${sheetOutline(wb, i).split("\n").slice(0, 2).join(" ")}`)).filter(Boolean);
+  return `OUTLINE\n${sheetOutline(wb, si, selection)}${others.length ? `\nOther sheets (use 'Name'!A1 references):\n${others.join("\n")}` : ""}\n\nCELLS\n${lines.join("\n") || "(empty)"}`;
 }
 
 const target = (wb: Workbook, name: string | undefined, si: number) => {

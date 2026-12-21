@@ -14,6 +14,7 @@ import { CHART_KINDS, SHAPE_KINDS, ShapeSvg, iconPng, type ChartKind, type Shape
 import { DESIGN_ICONS } from "./design-icons";
 import { ChartDialog, TableDialog } from "./ElementDialogs";
 import { SlideShow } from "./SlideShow";
+import { PagePager } from "./PagePager";
 import { ProPanel, type BrandKit } from "./ProPanel";
 import type { DesignFormatId } from "@/lib/design-formats";
 
@@ -64,7 +65,9 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
   }, []);
   useEffect(() => { if (page >= doc.pages.length) setPage(Math.max(0, doc.pages.length - 1)); }, [doc.pages.length, page]);
   const pad = areaW < 600 ? 16 : 48;
-  const scale = Math.max(0.05, Math.min((areaW - pad) / doc.w, (areaH - pad) / doc.h, 1.2));
+  // Room under the page for « Précédent / Suivant » when the design has several pages.
+  const pagerRoom = doc.pages.length > 1 ? 44 : 0;
+  const scale = Math.max(0.05, Math.min((areaW - pad) / doc.w, (areaH - pad - pagerRoom) / doc.h, 1.2));
   const cur = doc.pages[page];
   const el = cur?.elements.find((x) => x.id === sel) ?? null;
 
@@ -184,6 +187,9 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
       if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
       if (e.key === "F5") { e.preventDefault(); setShow(e.shiftKey ? page : 0); return; }
       if (mod && e.key.toLowerCase() === "v" && clip.current) { e.preventDefault(); paste(); return; }
+      // Page Down / Page Up, or the arrows when nothing is selected, go to the next / previous page.
+      const turn = e.key === "PageDown" || (!el && e.key === "ArrowRight") ? 1 : e.key === "PageUp" || (!el && e.key === "ArrowLeft") ? -1 : 0;
+      if (turn) { const to = page + turn; if (to >= 0 && to < doc.pages.length) { e.preventDefault(); setPage(to); setSel(null); } return; }
       if (!el) return;
       if (mod && e.key.toLowerCase() === "c") { e.preventDefault(); clip.current = JSON.parse(JSON.stringify(el)) as DesignEl; toast.success(tx(lang, "Élément copié : Ctrl+V pour le coller, même sur une autre diapositive.", "Element copied: Ctrl+V to paste it, even on another slide.")); return; }
       if (mod && e.key.toLowerCase() === "d") { e.preventDefault(); duplicate(); return; }
@@ -353,7 +359,7 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
           <span className="text-[11.5px] text-muted-foreground max-md:hidden">{tx(lang, "Cliquez sur un élément pour le modifier, double-cliquez sur un texte pour l'écrire, glissez pour le déplacer, tirez le coin pour le redimensionner.", "Click an element to change it, double-click a text to type, drag to move, pull the corner to resize.")}</span>
         </>}
       </div>
-      <div ref={area} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-secondary/50" onPointerDown={() => { setSel(null); setEditing(null); }}>
+      <div ref={area} style={{ paddingBottom: pagerRoom }} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-secondary/50" onPointerDown={() => { setSel(null); setEditing(null); }}>
         <div style={{ width: doc.w * scale, height: doc.h * scale, position: "relative" }} className="shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]">
           <div style={{ width: doc.w, height: doc.h, transform: `scale(${scale})`, transformOrigin: "top left" }}>
             <DocPage doc={doc} page={page} selected={sel} editing={editing}
@@ -369,7 +375,8 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
           {el && editing !== el.id && <div aria-hidden onPointerDown={(e) => startDrag(e, el, "resize")} title={tx(lang, "Redimensionner", "Resize")}
             style={{ position: "absolute", left: (el.x + el.w) * scale - 7, top: (el.y + el.h) * scale - 7, width: 14, height: 14, borderRadius: 4, background: "#fff", border: "2px solid #6d5bd0", cursor: "nwse-resize", touchAction: "none" }} />}
         </div>
-        <span className="pointer-events-none absolute bottom-2 right-3 text-[11px] text-muted-foreground">{tx(lang, "Page", "Page")} {page + 1} / {doc.pages.length} · {Math.round(scale * 100)} %</span>
+        <PagePager page={page} count={doc.pages.length} onChange={(p) => { setPage(p); setSel(null); setEditing(null); }} lang={lang} className="absolute bottom-2 left-1/2 -translate-x-1/2" />
+        <span className="pointer-events-none absolute bottom-2 right-3 text-[11px] text-muted-foreground max-sm:hidden">{doc.pages.length < 2 ? `${tx(lang, "Page", "Page")} 1 / 1 · ` : ""}{Math.round(scale * 100)} %</span>
       </div>
     </div>
     {el?.type === "table" && <TableDialog open={dialog === "table"} lang={lang} rows={(el as TableEl).rows} onClose={() => setDialog(null)} onSave={(rows) => patch(el.id, { rows })} />}

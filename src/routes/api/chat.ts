@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { openRouterModelIds } from "@/lib/chat-models";
+import { currentModelName, openRouterModelIds } from "@/lib/chat-models";
 import { creditCost, estimateTokens } from "@/lib/model-pricing";
 import { chatTierCredits, chatTiers, EXPERT_MIN_TIER, PRO_TIER, smartTier, textSignals, type ChatTier } from "@/lib/chat-modes";
 import { FLAGSHIP_MIN_TIER, isFlagshipModel } from "@/lib/flagship-models";
@@ -100,10 +100,10 @@ function engineFor(tier: ChatTier, planTier: number, needsVision: boolean, needs
 const BACKUPS: Record<string, { any: string[]; text: string[] }> = {
   "google/gemini-2.5-flash-lite": { any: ["google/gemini-3.5-flash-lite"], text: ["mistralai/mistral-small-3.2-24b-instruct"] },
   "qwen/qwen3-235b-a22b-2507": { any: [], text: ["deepseek/deepseek-chat-v3-0324", "google/gemini-3.5-flash-lite"] },
-  "google/gemini-3.5-flash-lite": { any: ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"], text: [] },
+  "google/gemini-3.5-flash-lite": { any: ["google/gemini-3.1-flash-lite", "google/gemini-2.5-flash-lite"], text: [] },
   "anthropic/claude-sonnet-5": { any: ["google/gemini-3.5-flash"], text: [] },
   "anthropic/claude-opus-5": { any: ["anthropic/claude-sonnet-5", "google/gemini-3.5-flash"], text: [] },
-  "google/gemini-3.5-flash": { any: ["google/gemini-2.5-flash"], text: [] },
+  "google/gemini-3.5-flash": { any: ["google/gemini-3-flash-preview"], text: [] },
 };
 function backupEngines(id: string, needsVision: boolean, needsMedia: boolean): string[] {
   const b = BACKUPS[id];
@@ -126,8 +126,10 @@ function smartPick(text: string): string {
   if (s.analysis || s.long) return "Qwen3 235B";
   return "Gemini 2.5 Flash Lite";
 }
-const visionModels = new Set(["GPT-4o", "GPT-4o Mini", "Claude Sonnet 5", "Claude Opus 5", "Gemini 2.5 Flash Lite", "Gemini 3.5 Flash Lite", "Claude Haiku 4.5", "Gemini 2.5 Flash", "Gemini 2.5 Pro", "Mistral Large", "Gemma 3 12B"]);
-const mediaModels = new Set(["Gemini 2.5 Flash", "Gemini 2.5 Pro", "Gemini 2.5 Flash Lite", "Gemini 3.5 Flash Lite"]);
+const visionModels = new Set(["GPT-4o", "GPT-4o Mini", "Claude Sonnet 5", "Claude Opus 5", "Gemini 2.5 Flash Lite", "Gemini 3.5 Flash Lite", "Claude Haiku 4.5", "Gemini 3.1 Flash Lite", "Gemma 3 12B"]);
+const mediaModels = new Set(["Gemini 2.5 Flash Lite", "Gemini 3.5 Flash Lite", "Gemini 3.1 Flash Lite"]);
+// Reads the attachments (audio, video, images) a chosen model cannot: google/gemini-2.5-flash was retired by OpenRouter.
+const MEDIA_READER = "Gemini 3.1 Flash Lite";
 const reasoningModels = new Set(["DeepSeek R1"]);
 const audioFormats: Record<string, string> = { "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/flac": "flac" };
 
@@ -198,11 +200,12 @@ export const Route = createFileRoute("/api/chat")({
         let modelId: string;
         let engine: Engine | null = null;
         if (agent) {
-          const chosen = agent.model;
+          // A model OpenRouter retired runs as its successor, or as TechNova Smart when it has none.
+          const chosen = agent.model === "TechNova Smart" ? agent.model : (currentModelName(agent.model) ?? "TechNova Smart");
           if (tier < 1 && PREMIUM_CHAT_MODELS.has(chosen)) return planResponse(userId, "premium_models");
           const picked = chosen === "TechNova Smart" ? smartPick(lastUser) : chosen;
           const requested = tier < 1 ? (STARTER_SMART_FALLBACK[picked] ?? picked) : picked;
-          model = (needsMedia && !mediaModels.has(requested)) || (needsVision && !visionModels.has(requested)) ? "Gemini 2.5 Flash" : requested;
+          model = (needsMedia && !mediaModels.has(requested)) || (needsVision && !visionModels.has(requested)) ? MEDIA_READER : requested;
           const id = openRouterModelIds[model];
           if (!id) return new Response("Model not available for chat", { status: 400 });
           modelId = id;
@@ -214,7 +217,7 @@ export const Route = createFileRoute("/api/chat")({
         } else if (flagship) {
           // A model that cannot read the attachment (audio/video, or images for a text-only model) hands over to one that can.
           const sees = visionModels.has(flagship) || (extraModels.find((m) => m.name === flagship)?.caps.includes("vision") ?? false);
-          model = needsMedia || (needsVision && !sees) ? "Gemini 2.5 Flash" : flagship;
+          model = needsMedia || (needsVision && !sees) ? MEDIA_READER : flagship;
           const id = openRouterModelIds[model];
           if (!id) return new Response("Model not available for chat", { status: 400 });
           modelId = id;

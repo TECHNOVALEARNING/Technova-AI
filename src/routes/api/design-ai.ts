@@ -5,7 +5,7 @@ import { z } from "zod";
 // language, keeping each field short enough for its box. Fixed price (designAiCredits), reserved first and charged
 // only when usable text comes back; the real provider cost is logged for the admin consumption chart.
 
-const MODEL = "google/gemini-2.5-flash";
+const MODEL = "google/gemini-3.1-flash-lite"; // google/gemini-2.5-flash was retired by OpenRouter
 
 const body = z.object({
   format: z.string().max(40),

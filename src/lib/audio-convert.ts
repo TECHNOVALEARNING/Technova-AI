@@ -59,3 +59,19 @@ export async function encodePieces(samples: Float32Array, onProgress: (p: number
   onProgress(1);
   return pieces;
 }
+
+/** Audio attached in the chat (voice notes, short recordings): longer than this, « Résumé d'un audio » takes over. */
+export const CHAT_AUDIO_MAX_SECONDS = 10 * 60;
+const AUDIO_EXT = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm|mpeg|mpga|aif|aiff|caf|3gp|amr|wma)$/i;
+
+/** True for any recording, also when the browser gives no type (WhatsApp .opus files often have none). */
+export const isAudioFile = (file: File) => file.type.startsWith("audio/") || (!file.type && AUDIO_EXT.test(file.name)) || /\.(opus|oga|amr|caf)$/i.test(file.name);
+
+/** Any recording the browser can read → one light MP3 (mono 16 kHz) every model accepts, or null when it lasts
+ *  more than CHAT_AUDIO_MAX_SECONDS (then the full audio summary is the right tool). */
+export async function chatAudioMp3(file: File): Promise<{ blob: Blob | null; seconds: number }> {
+  const { samples, seconds } = await decodeRecording(file);
+  if (seconds > CHAT_AUDIO_MAX_SECONDS) return { blob: null, seconds };
+  const [blob] = await encodePieces(samples, () => {});
+  return { blob: blob ?? null, seconds };
+}

@@ -97,6 +97,15 @@
     .features, .pricing { grid-template-columns: 1fr; }
     .stats { grid-template-columns: 1fr 1fr; } .stats div:nth-child(2) { border-right: 0; } .stats div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   }
+  /* Phones: the glow stays inside the hero and the two cards and the balance fit the screen. */
+  .hero { overflow-x: clip; }
+  @media (max-width: 520px) {
+    .card-stack { height: 330px; }
+    .bank-card { width: 76%; height: auto; aspect-ratio: 340 / 214; padding: 16px; border-radius: 16px; }
+    .bank-card.one { right: 2%; top: 10px; } .bank-card.two { left: 2%; top: 100px; }
+    .bank-card .num { font-size: 11px; letter-spacing: .08em; } .bank-card .row { font-size: 10px; } .bank-card .chip { width: 30px; height: 22px; }
+    .widget { width: 62%; padding: 12px; } .widget strong { font-size: 20px; }
+  }
 </style>
 </head>
 <body>

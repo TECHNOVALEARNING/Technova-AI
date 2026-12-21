@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AlertTriangle, Clock, FileSpreadsheet, FolderKanban, FolderPlus, LayoutTemplate, MessageCircle, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
+import { AlertTriangle, Clock, Download, FileSpreadsheet, Loader2, FolderKanban, FolderPlus, LayoutTemplate, MessageCircle, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { confirmDialog, promptDialog } from "@/components/ConfirmHost";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { PROJECT_COLORS, RETENTION_DAYS, createProject, daysLeft, listProjects, saveErrorText, type Creation, type Project } from "@/lib/creations";
 import { useDashboard } from "@/components/dashboard/DashboardLayout";
+import { creationFormats, downloadCreation, type CreationFormat } from "./creation-download";
 
 // Projets: the account's projects with their conversations and saved files (TechNova Design presentations and
 // documents, TechNova Tableur workbooks). Saved files are deleted 14 days after creation (no renewal): each card shows the
@@ -56,6 +57,12 @@ export function ProjectsPage() {
   const moveFile = async (c: Omit<Creation, "data">, projectId: string | null) => {
     const { error } = await supabase.from("user_creations").update({ project_id: projectId }).eq("id", c.id);
     if (error) toast.error(saveErrorText("", fr)); else { toast.success(fr ? "Fichier déplacé." : "File moved."); void load(); }
+  };
+  const [dl, setDl] = useState<{ id: string; open: boolean; busy: CreationFormat | null } | null>(null);
+  const download = async (c: Omit<Creation, "data">, f: CreationFormat) => {
+    setDl({ id: c.id, open: true, busy: f });
+    try { await downloadCreation(c.id, f, fr); setDl(null); }
+    catch (e) { toast.error(e instanceof Error ? e.message : fr ? "Téléchargement impossible." : "Download failed."); setDl({ id: c.id, open: true, busy: null }); }
   };
   const openFile = (c: Omit<Creation, "data">) => void navigate({ to: "/dashboard/registry", search: { section: c.kind === "sheet" ? "sheet" : "design", creation: c.id } as never });
   const detachThread = async (id: string) => { await supabase.from("chat_threads").update({ project_id: null }).eq("id", id); void reload(); };
@@ -109,11 +116,19 @@ export function ProjectsPage() {
             </button>
             <div className="mt-3 flex items-center gap-2 text-[11.5px]">
               {proj && <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5"><span className="size-2 rounded-full" style={{ background: proj.color }} />{proj.name}</span>}
+              <button type="button" onClick={() => setDl(dl?.id === c.id && dl.open ? null : { id: c.id, open: true, busy: null })} aria-expanded={dl?.id === c.id}
+                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border px-2.5 font-medium hover:bg-secondary"><Download className="size-3.5" />{fr ? "Télécharger" : "Download"}</button>
               <span className={cn("ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium", left <= 3 ? "bg-red-500/10 text-red-600 dark:text-red-300" : "bg-secondary text-muted-foreground")}><Clock className="size-3" />{left <= 0 ? (fr ? "Supprimé aujourd'hui" : "Deleted today") : fr ? `Supprimé dans ${left} j` : `Deleted in ${left} d`}</span>
             </div>
+            {dl?.id === c.id && dl.open && <><div className="fixed inset-0 z-40" onClick={() => { if (!dl.busy) setDl(null); }} /><div className="absolute bottom-12 left-3 z-50 w-56 rounded-xl border border-border bg-popover p-1.5 text-[12.5px] shadow-xl">
+              <p className="px-2.5 pb-1 pt-1.5 text-[10.5px] uppercase tracking-wide text-muted-foreground">{fr ? "Télécharger en" : "Download as"}</p>
+              {creationFormats(c.kind, fr).map(([f, name, hint]) => <button key={f} type="button" disabled={!!dl.busy} onClick={() => void download(c, f)} className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-secondary disabled:opacity-60">
+                <span className="font-medium">{name}</span><span className="text-[11px] text-muted-foreground">{dl.busy === f ? <Loader2 className="size-3.5 animate-spin" /> : hint}</span></button>)}
+            </div></>}
             <button type="button" onClick={() => setMenu(menu === c.id ? null : c.id)} aria-label={fr ? "Options" : "Options"} className="absolute right-2 top-2 grid size-7 place-items-center rounded-lg opacity-60 hover:bg-secondary hover:opacity-100"><MoreHorizontal className="size-4" /></button>
             {menu === c.id && <><div className="fixed inset-0 z-40" onClick={() => setMenu(null)} /><div className="absolute right-2 top-9 z-50 w-56 rounded-xl border border-border bg-popover p-1.5 text-[12.5px] shadow-xl">
               <button type="button" onClick={() => { setMenu(null); openFile(c); }} className="w-full rounded-lg px-2.5 py-2 text-left hover:bg-secondary">{fr ? "Ouvrir et modifier" : "Open and edit"}</button>
+              <button type="button" onClick={() => { setMenu(null); setDl({ id: c.id, open: true, busy: null }); }} className="w-full rounded-lg px-2.5 py-2 text-left hover:bg-secondary">{fr ? "Télécharger…" : "Download…"}</button>
               <p className="px-2.5 pb-1 pt-2 text-[10.5px] uppercase tracking-wide text-muted-foreground">{fr ? "Déplacer vers" : "Move to"}</p>
               <button type="button" onClick={() => { setMenu(null); void moveFile(c, null); }} className="w-full rounded-lg px-2.5 py-1.5 text-left hover:bg-secondary">{fr ? "Sans projet" : "No project"}</button>
               {projects.map((p) => <button key={p.id} type="button" onClick={() => { setMenu(null); void moveFile(c, p.id); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-secondary"><span className="size-2 rounded-full" style={{ background: p.color }} />{p.name}</button>)}

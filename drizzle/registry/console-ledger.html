@@ -76,6 +76,14 @@
   .timeline small { display: block; color: var(--muted); font-size: 12px; }
   @media (max-width: 1080px) { .side { grid-template-columns: 1fr; } .drawer { position: static; } }
   @media (max-width: 760px) { .tabs { display: none; } .summary { grid-template-columns: 1fr 1fr; } .summary > div:nth-child(2) { border-right: 0; } .summary > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); } .panel { overflow-x: auto; } }
+  /* Phones: the invoice table and the filters scroll sideways inside their panel instead of being cut. */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 760px) {
+    .table-scroll table { min-width: 640px; }
+    .filters { overflow-x: auto; scrollbar-width: none; max-width: 100%; } .filters::-webkit-scrollbar { display: none; }
+    .filters button { flex: none; }
+  }
+  @media (max-width: 420px) { .summary { grid-template-columns: 1fr; } .summary > div { border-right: 0 !important; border-bottom: 1px solid var(--line); } }
 </style>
 </head>
 <body>
@@ -104,7 +112,7 @@
         <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="Rechercher un client, un numéro…" aria-label="Rechercher"></label>
         <div class="filters" role="group" aria-label="Filtrer par statut"><button class="on">Toutes</button><button>Payées</button><button>En attente</button><button>En retard</button><button>Brouillons</button></div>
       </div>
-      <table>
+      <div class="table-scroll"><table>
         <thead><tr><th><span class="check"></span></th><th>Client</th><th>Numéro</th><th>Émise le</th><th>Échéance</th><th>Statut</th><th style="text-align:right">Montant</th></tr></thead>
         <tbody>
           <tr><td><span class="check"></span></td><td><span class="cust"><span style="background:#e6f4f2;color:#0f766e">MB</span><span>Maison Baobab<small>compta@baobab.co</small></span></span></td><td class="mono">F-2026-0418</td><td>12 oct.</td><td>12 nov.</td><td><span class="badge paid">● Payée</span></td><td class="amt">6 400,00 €</td></tr>
@@ -114,7 +122,7 @@
           <tr><td><span class="check"></span></td><td><span class="cust"><span style="background:#f1f1ee;color:#71717a">OK</span><span>Okapi Café<small>hello@okapi.cafe</small></span></span></td><td class="mono">F-2026-0419</td><td>—</td><td>—</td><td><span class="badge draft">● Brouillon</span></td><td class="amt">420,00 €</td></tr>
           <tr><td><span class="check"></span></td><td><span class="cust"><span style="background:#e6f4f2;color:#0f766e">VG</span><span>Vega Group<small>billing@vega.group</small></span></span></td><td class="mono">F-2026-0412</td><td>2 oct.</td><td>2 nov.</td><td><span class="badge paid">● Payée</span></td><td class="amt">9 860,00 €</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <div class="foot"><span>6 factures sur 128</span><div class="pager"><button class="btn">Précédent</button><button class="btn">Suivant</button></div></div>
     </div>
 

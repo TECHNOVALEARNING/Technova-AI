@@ -90,6 +90,11 @@
     nav .wrap { grid-template-columns: auto 1fr; } .brand { order: -1; } .steps, .news { padding: 32px; }
   }
   @media (prefers-reduced-motion: reduce) { .marquee div { animation: none; } }
+  /* Phones: the newsletter form stacks, the block keeps a comfortable padding. */
+  @media (max-width: 600px) {
+    .news { padding: 32px 22px; border-radius: 22px; }
+    .news form { flex-direction: column; border-radius: 22px; } .news input { min-width: 0; height: 46px; } .news button { width: 100%; }
+  }
 </style>
 </head>
 <body>

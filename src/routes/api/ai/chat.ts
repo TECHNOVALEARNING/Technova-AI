@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { openRouterModelIds } from "@/lib/chat-models";
+import { currentModelName, openRouterModelIds } from "@/lib/chat-models";
 import { creditCost, estimateTokens } from "@/lib/model-pricing";
 
 // Public developer API: `Authorization: Bearer tn_live_…` (keys are created in the
@@ -49,7 +49,9 @@ export const Route = createFileRoute("/api/ai/chat")({
         if (!parsed.success) return fail(400, "invalid_request", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
         const d = parsed.data;
 
-        const name = Object.entries(openRouterModelIds).find(([n, id]) => id === d.model || n === d.model)?.[0];
+        // A name or id OpenRouter retired is served by its successor (retiredModels); the response's "model" field shows which.
+        const asked = Object.entries(openRouterModelIds).find(([n, id]) => id === d.model || n === d.model)?.[0] ?? d.model;
+        const name = currentModelName(asked);
         if (!name) return fail(400, "model_not_available", `Model not available. Use one of: ${Object.values(openRouterModelIds).join(", ")}`);
         const apiKey = process.env["OPENROUTER_API_KEY"];
         if (!apiKey) return fail(503, "not_configured", "The model provider is not configured.");

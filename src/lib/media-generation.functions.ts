@@ -47,7 +47,7 @@ async function kie(path: string, init?: RequestInit) {
 async function writeSongLyrics(ownerId: string, prompt: string, o: { style?: string | undefined; vocal?: "m" | "f" | undefined; title?: string | undefined } | undefined): Promise<{ title: string; style: string; lyrics: string } | null> {
   const { orComplete } = await import("@/lib/openrouter.server");
   const r = await orComplete({
-    model: "google/gemini-2.5-flash", maxTokens: 1800, temperature: 0.9, timeoutMs: 40_000,
+    model: "google/gemini-3.1-flash-lite", maxTokens: 1800, temperature: 0.9, timeoutMs: 40_000,
     messages: [
       { role: "system", content: "You are a professional songwriter. From the user's description, write an original, singable song. Reply ONLY with JSON: {\"title\": string (max 60 chars), \"style\": string (genre, mood, instruments, tempo, voice, in English, max 200 chars), \"lyrics\": string}. Lyrics: in the language of the description (French when unclear), 2 verses, a catchy chorus repeated twice, a short bridge, then the chorus; mark sections with [Verse 1], [Chorus], [Verse 2], [Bridge], [Outro]; short lines that rhyme, concrete images from the description, no hashtags, no emoji, between 900 and 2000 characters. Never copy existing songs." },
       { role: "user", content: `Description: ${prompt.slice(0, 2000)}${o?.style?.trim() ? `\nStyle wanted: ${o.style.trim().slice(0, 300)}` : ""}${o?.vocal ? `\nVoice: ${o.vocal === "f" ? "female" : "male"}` : ""}${o?.title?.trim() ? `\nTitle: ${o.title.trim().slice(0, 80)}` : ""}` },
@@ -59,7 +59,7 @@ async function writeSongLyrics(ownerId: string, prompt: string, o: { style?: str
   if (lyrics.length < 200) return null;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("chat_engine_costs").insert({ owner_id: ownerId, mode: "music_lyrics", engine: "google/gemini-2.5-flash", input_tokens: r.inputTokens, output_tokens: r.outputTokens, cost_usd: r.costUsd || null, credits: 0 });
+    await supabaseAdmin.from("chat_engine_costs").insert({ owner_id: ownerId, mode: "music_lyrics", engine: "google/gemini-3.1-flash-lite", input_tokens: r.inputTokens, output_tokens: r.outputTokens, cost_usd: r.costUsd || null, credits: 0 });
   } catch { /* cost log only */ }
   return {
     title: (typeof json.title === "string" && json.title.trim() ? json.title.trim() : "TechNova").slice(0, 80),

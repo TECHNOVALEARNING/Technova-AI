@@ -28,6 +28,7 @@ import {
 import { useDashboard, type Thread } from "./dashboard-context";
 import { chatWorkspaceText } from "@/lib/i18n";
 import { ACCEPT, INDEXED_FILE_TYPE, MAX_FILES, budgetFiles, indexedFileId, indexedFileUrl, isDirectAttachment, kindOf, mediaKey, pendingMedia, persistableParts, toFilePart, type ChatFilePart } from "@/lib/chat-attachments";
+import { isAudioFile } from "@/lib/audio-convert";
 import { ALL_ACCEPT, MAX_CHAT_DOCUMENTS, checkFile, formatsLabel } from "@/lib/file-types";
 import { fileErrorText, uploadAndIndex, type UploadPhase } from "@/lib/file-upload";
 import { chatTierIds, chatTiers, defaultChatChoice, EXPERT_MIN_TIER, isChatChoice, smartChoice, type ChatChoice } from "@/lib/chat-modes";
@@ -378,7 +379,7 @@ function ExportMenu({ text, lang }: { text: string; lang: "fr" | "en" }) {
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild>
       <button type="button" aria-label={fr ? "Télécharger la réponse" : "Download the reply"} title={fr ? "Télécharger la réponse" : "Download the reply"}
-        className="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><Download className="size-3.5" /></button>
+        className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><Download className="size-3.5" />{fr ? "Télécharger" : "Download"}</button>
     </PopoverTrigger>
     <PopoverContent side="top" align="start" className="w-56 rounded-2xl p-1.5">
       <p className="px-2.5 pb-1 pt-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">{fr ? "Télécharger en" : "Download as"}</p>
@@ -420,6 +421,7 @@ function ChatComposer({
   editing,
   onCancelEdit,
   onStop,
+  onLongAudio,
 }: {
   choice: ReturnType<typeof useWorkspaceChoice>;
   /** While a reply is being written: shows a stop button in place of send. */
@@ -430,6 +432,8 @@ function ChatComposer({
   /** A generated image chosen with "Modifier": the next message describes the change. */
   editing?: { url: string } | null;
   onCancelEdit?: () => void;
+  /** A recording longer than CHAT_AUDIO_MAX_SECONDS: opens « Résumé d'un audio » with it (chat home). */
+  onLongAudio?: ((file: File) => void) | undefined;
 }) {
   const { copy, mode } = choice;
   const { lang } = useDashboard();
@@ -483,7 +487,27 @@ function ChatComposer({
     const next = [...files];
     let docCount = docs.length;
     for (const file of Array.from(list)) {
-      // Small images, PDF, audio and video go straight to the model; every other file is indexed.
+      // Any recording (WhatsApp .opus, iPhone .m4a, WAV…) becomes a light MP3 the model really listens to;
+      // a long one goes to « Résumé d'un audio », made for it.
+      if (isAudioFile(file)) {
+        if (next.length >= MAX_FILES) { setFileError(lang === "fr" ? `${MAX_FILES} images ou médias maximum par message.` : `${MAX_FILES} images or media max per message.`); continue; }
+        try {
+          const { chatAudioMp3 } = await import("@/lib/audio-convert");
+          const { blob, seconds } = await chatAudioMp3(file);
+          if (!blob) {
+            const min = Math.round(seconds / 60);
+            if (onLongAudio) { onLongAudio(file); continue; }
+            setFileError(lang === "fr" ? `${file.name} dure ${min} min : utilisez « Résumé d'un audio » sous la zone de message de l'accueil (jusqu'à 2 h).` : `${file.name} lasts ${min} min: use “Audio summary” under the message box on the chat home (up to 2 h).`);
+            continue;
+          }
+          const url = await new Promise<string>((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => ko(r.error); r.readAsDataURL(blob); });
+          next.push({ type: "file", mediaType: "audio/mpeg", filename: file.name, url });
+        } catch {
+          setFileError(lang === "fr" ? `${file.name} : votre navigateur ne sait pas lire cet audio. Essayez en MP3, M4A, WAV, OGG ou OPUS.` : `${file.name}: your browser cannot read this audio. Try MP3, M4A, WAV, OGG or OPUS.`);
+        }
+        continue;
+      }
+      // Small images, PDF and video go straight to the model; every other file is indexed.
       if (isDirectAttachment(file)) {
         if (next.length >= MAX_FILES) { setFileError(lang === "fr" ? `${MAX_FILES} images ou médias maximum par message.` : `${MAX_FILES} images or media max per message.`); continue; }
         try { next.push(await toFilePart(file)); } catch { setFileError(lang === "fr" ? `Format non pris en charge : ${file.name}` : `Unsupported format: ${file.name}`); }
@@ -572,7 +596,7 @@ function ChatComposer({
         />
         <PromptInputFooter className="min-h-12 flex-wrap justify-between gap-2 px-3 pb-2.5">
           <div className="flex items-center gap-0.5">
-            <input ref={fileInput} data-chat-attach type="file" accept={`${ACCEPT},${ALL_ACCEPT}`} multiple className="hidden" onChange={(e) => void pick(e.target.files)} />
+            <input ref={fileInput} data-chat-attach type="file" accept={`${ACCEPT},${ALL_ACCEPT},.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.amr,.caf,.3gp`} multiple className="hidden" onChange={(e) => void pick(e.target.files)} />
             <button type="button" onClick={() => fileInput.current?.click()} disabled={disabled || reading} aria-label={attachLabel} title={attachLabel}
               className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground disabled:opacity-50">
               {reading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" strokeWidth={1.7} />}
@@ -765,6 +789,7 @@ export function ChatListPage() {
   const [videoOpen, setVideoOpen] = useState(false);
   const [humanizeOpen, setHumanizeOpen] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
+  const [audioFile, setAudioFile] = useState<File | null>(null);
   // Humanize / audio summary journeys: the first message carries the request; ThreadPage runs it.
   function startTool(part: { type: "data-tool-request"; data: HumanizeTask } | { type: "data-audio-request"; data: AudioTask }, message: string, title: string) {
     choice.chooseMode("chat");
@@ -824,7 +849,7 @@ export function ChatListPage() {
           </div>
           <ChatOrb />
           <div className="w-full max-w-[740px]">
-            <ChatComposer choice={choice} disabled={busy} onSubmit={start} inputRef={composerRef} />
+            <ChatComposer choice={choice} disabled={busy} onSubmit={start} inputRef={composerRef} onLongAudio={(file) => { setAudioFile(file); setAudioOpen(true); }} />
             {error && (
               <p role="alert" className="mt-3 text-center text-xs text-destructive">
                 {error}
@@ -832,7 +857,7 @@ export function ChatListPage() {
             )}
             <div className="mt-4"><StarterIdeas choice={choice} inputRef={composerRef} onSalesPage={() => setSalesOpen(true)} onMusic={() => setMusicOpen(true)} onVideo={() => setVideoOpen(true)} onHumanize={() => setHumanizeOpen(true)} onAudio={() => setAudioOpen(true)} /></div>
             <HumanizeWizard open={humanizeOpen} onOpenChange={setHumanizeOpen} lang={lang === "en" ? "en" : "fr"} onStart={(task, message, title) => startTool({ type: "data-tool-request", data: task }, message, title)} />
-            <AudioWizard open={audioOpen} onOpenChange={setAudioOpen} lang={lang === "en" ? "en" : "fr"} onStart={(task, message, title) => startTool({ type: "data-audio-request", data: task }, message, title)} />
+            <AudioWizard open={audioOpen} onOpenChange={(o) => { setAudioOpen(o); if (!o) setAudioFile(null); }} initialFile={audioFile} lang={lang === "en" ? "en" : "fr"} onStart={(task, message, title) => startTool({ type: "data-audio-request", data: task }, message, title)} />
             <MusicWizard open={musicOpen} onOpenChange={setMusicOpen} lang={lang === "en" ? "en" : "fr"} onCreate={createMedia} />
             <VideoWizard open={videoOpen} onOpenChange={setVideoOpen} lang={lang === "en" ? "en" : "fr"} onCreate={createMedia} />
             <SalesPageWizard open={salesOpen} onOpenChange={setSalesOpen} lang={lang === "en" ? "en" : "fr"} onBuild={(brief, product) => { choice.chooseMode("create"); void start(brief, [], `${lang === "en" ? "Sales page" : "Page de vente"} · ${product}`); }} />

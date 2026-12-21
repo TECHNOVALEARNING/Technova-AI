@@ -7,17 +7,19 @@ export const PLAN_UPGRADE = "PLAN_UPGRADE_REQUIRED";
 
 export type PlanFeature =
   | "premium_models" | "expert_mode" | "image_quota" | "video" | "site" | "site_limit" | "share" | "publish"
-  | "agents" | "agent_budget" | "api" | "github" | "supabase" | "usage_details" | "flagship_models" | "design_pro" | "sheet_advanced";
+  | "agents" | "agent_budget" | "api" | "github" | "supabase" | "usage_details" | "flagship_models" | "design_pro" | "sheet_advanced" | "pptx_templates";
 
 export const featureMinTier: Record<PlanFeature, Tier> = {
   premium_models: 1, expert_mode: 2, image_quota: 1, video: 2, site: 1, site_limit: 2, share: 1, publish: 2,
   agents: 2, agent_budget: 3, api: 3, github: 3, supabase: 3, usage_details: 3, flagship_models: 2, design_pro: 3, sheet_advanced: 3,
+  // PowerPoint templates (Templates → Présentation et Canva): every slide is visible to all, the .pptx file from Creator.
+  pptx_templates: 2,
 };
 
 /** Chat models outside the Starter plan ("Partiel"): the most expensive ones (extra catalogue: 6 000+ credits per million output tokens). */
-export const PREMIUM_CHAT_MODELS = new Set(["GPT-4o", "Claude Sonnet 5", "Claude Opus 5", "Gemini 2.5 Pro", "Mistral Large", "DeepSeek R1", ...extraModels.filter((m) => m.output >= 6000).map((m) => m.name)]);
+export const PREMIUM_CHAT_MODELS = new Set(["GPT-4o", "Claude Sonnet 5", "Claude Opus 5", "DeepSeek R1", ...extraModels.filter((m) => m.output >= 6000).map((m) => m.name)]);
 /** TechNova Smart stays available on Starter: premium picks fall back to the closest included model. */
-export const STARTER_SMART_FALLBACK: Record<string, string> = { "Gemini 2.5 Pro": "Gemini 2.5 Flash", "Claude Sonnet 5": "Claude Haiku 4.5", "Claude Opus 5": "Claude Haiku 4.5", "GPT-4o": "GPT-4o Mini" };
+export const STARTER_SMART_FALLBACK: Record<string, string> = { "Claude Sonnet 5": "Claude Haiku 4.5", "Claude Opus 5": "Claude Haiku 4.5", "GPT-4o": "GPT-4o Mini" };
 /** Starter image quota ("Quota" in the table): images per rolling 24 hours. */
 export const STARTER_DAILY_IMAGES = 10;
 /** Essential builds one Studio website ("1 site"); Creator and Pro are unlimited. */
@@ -51,6 +53,7 @@ export const featureText: Record<PlanFeature, { fr: string; en: string }> = {
   usage_details: { fr: "Le suivi détaillé de la consommation", en: "Detailed usage tracking" },
   flagship_models: { fr: "Le choix des modèles phares dans le chat", en: "Choosing flagship models in the chat" },
   design_pro: { fr: "Créativité Pro (arrière-plan, déclinaisons, kit de marque, QR code)", en: "Creativity Pro (background removal, resize, brand kit, QR code)" },
+  pptx_templates: { fr: "Le téléchargement des modèles PowerPoint (.pptx)", en: "Downloading PowerPoint templates (.pptx)" },
   sheet_advanced: { fr: "Le Tableur avancé (filtres, mise en forme conditionnelle, listes déroulantes, fusion, tableaux croisés dynamiques)", en: "The advanced Spreadsheet (filters, conditional formatting, dropdowns, merge, pivot tables)" },
 };
 

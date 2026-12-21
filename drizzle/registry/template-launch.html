@@ -51,6 +51,9 @@
   .point span { font-size: 14px; color: var(--muted); }
   footer { text-align: center; padding: 24px; font-size: 13px; color: var(--muted); }
   @media (max-width: 720px) { .points { grid-template-columns: 1fr; } }
+  /* The centred column never grows wider than the screen. */
+  main { grid-template-columns: minmax(0, 1fr); } main > * { min-width: 0; max-width: 100%; }
+  @media (max-width: 420px) { form { flex-direction: column; border-radius: 22px; } form button { width: 100%; } input { height: 44px; } .badge { font-size: 12px; } }
 </style>
 </head>
 <body>

@@ -40,3 +40,6 @@ dist-ssr
 # Local tooling
 .claude/
 supabase/.temp/
+
+# PowerPoint template sources (heavy): only catalog.json / README are kept, see templates-pptx/README.md
+templates-pptx/*.pptx

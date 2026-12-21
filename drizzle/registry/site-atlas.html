@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Immobilier — Acheter, louer, investir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #fff; --ink: #0f1a2a; --muted: #5d6878; --line: #e3e7ee;
+    --accent: #1d5bd8; --accent-ink: #1548ad; --accent-soft: #e8effc; --gold: #b7862f; --radius: 18px;
+    --shadow: 0 1px 2px rgba(15,26,42,.06), 0 22px 44px -26px rgba(15,26,42,.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Manrope", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; color: inherit; }
+  .wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+  .ico { width: 18px; height: 18px; flex: none; }
+  h1, h2, h3 { letter-spacing: -.03em; line-height: 1.1; }
+  section { padding: clamp(56px, 8vw, 104px) 0; }
+  .kicker { font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .head { max-width: 620px; margin-bottom: 34px; }
+  .head h2 { font-size: clamp(28px, 4vw, 44px); margin-top: 10px; }
+  .head p { color: var(--muted); margin-top: 12px; font-size: 16.5px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 12px; font-weight: 700; font-size: 15px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: background .2s; }
+  .btn-primary { background: var(--accent); color: #fff; } .btn-primary:hover { background: var(--accent-ink); }
+  .btn-line { background: var(--surface); border-color: var(--line); } .btn-line:hover { border-color: var(--ink); }
+
+  header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.9); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .nav { height: 72px; display: flex; align-items: center; gap: 18px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; white-space: nowrap; margin-right: auto; }
+  .logo i { width: 34px; height: 34px; border-radius: 10px; background: var(--ink); position: relative; }
+  .logo i::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: 8px; height: 12px; background: #fff; clip-path: polygon(0 40%, 50% 0, 100% 40%, 100% 100%, 0 100%); }
+  .links { display: flex; gap: 28px; font-weight: 600; font-size: 14.5px; color: var(--muted); }
+  .links a:hover { color: var(--ink); }
+  .burger { display: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: #fff; place-items: center; cursor: pointer; }
+  .mnav { display: none; }
+  @media (max-width: 1023px) {
+    .links, .nav .btn-line { display: none; } .burger { display: grid; }
+    .mnav.open { display: block; padding: 6px 20px 18px; border-top: 1px solid var(--line); background: #fff; }
+    .mnav a { display: block; padding: 13px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+  }
+  @media (max-width: 400px) { .nav .btn-primary { display: none; } }
+
+  /* Hero */
+  .hero { padding: clamp(28px, 5vw, 56px) 0 0; }
+  .hero-card { position: relative; border-radius: 28px; overflow: hidden; min-height: 560px; padding: clamp(28px, 5vw, 56px); display: flex; flex-direction: column; justify-content: flex-end; color: #fff; background: linear-gradient(180deg, #8fb3e8 0%, #cfe0f4 55%, #e9eef5 56%); }
+  .sky-sun { position: absolute; right: 12%; top: 10%; width: 90px; aspect-ratio: 1; border-radius: 50%; background: #ffe5a8; box-shadow: 0 0 80px 30px rgba(255,229,168,.6); }
+  .city { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; }
+  .b { position: absolute; bottom: 0; background: linear-gradient(#2a3d5c, #1b2a42); }
+  .b::after { content: ""; position: absolute; inset: 12px 10px 18px; background-image: linear-gradient(90deg, rgba(255,226,150,.85) 6px, transparent 6px), linear-gradient(rgba(255,226,150,.85) 8px, transparent 8px); background-size: 16px 22px; mix-blend-mode: screen; opacity: .55; mask: linear-gradient(90deg, #000 6px, transparent 6px) 0 0 / 16px 22px, linear-gradient(#000 8px, transparent 8px) 0 0 / 16px 22px; -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .b1 { left: 4%; width: 11%; height: 58%; } .b2 { left: 16%; width: 9%; height: 82%; background: linear-gradient(#34507a, #22365a); } .b3 { left: 26%; width: 13%; height: 44%; }
+  .b4 { left: 58%; width: 10%; height: 92%; background: linear-gradient(#3c5c8c, #243b61); } .b5 { left: 69%; width: 14%; height: 66%; } .b6 { left: 84%; width: 12%; height: 50%; background: linear-gradient(#34507a, #22365a); }
+  .hero-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,20,36,.88) 0%, rgba(10,20,36,.45) 42%, rgba(10,20,36,0) 70%); }
+  .hero-card > *:not(.city):not(.sky-sun) { position: relative; z-index: 2; }
+  .hero h1 { font-size: clamp(36px, 5.6vw, 66px); max-width: 720px; }
+  .hero p { color: #d6e2f3; max-width: 520px; margin: 14px 0 26px; font-size: 17px; }
+
+  form.search { background: #fff; color: var(--ink); border-radius: 18px; padding: 10px; display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto; gap: 8px; align-items: end; box-shadow: var(--shadow); max-width: 980px; }
+  .mode { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--bg); align-self: stretch; }
+  .mode button { border: 0; background: none; padding: 0 14px; border-radius: 9px; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--muted); }
+  .mode button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,26,42,.12); }
+  .f { display: grid; gap: 4px; min-width: 0; padding: 0 6px; }
+  .f span { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .f select { width: 100%; min-width: 0; height: 40px; border: 0; border-bottom: 1px solid var(--line); background: transparent; font-weight: 700; font-size: 15px; outline: none; }
+  .search .btn { height: 52px; }
+
+  .trust { display: flex; flex-wrap: wrap; gap: 14px 36px; justify-content: space-between; padding: 26px 4px; color: var(--muted); font-size: 14px; }
+  .trust b { display: block; font-size: 22px; color: var(--ink); }
+
+  /* Listings */
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .bar p { color: var(--muted); font-weight: 600; }
+  .listings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .home { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .25s, transform .25s; }
+  .home:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+  .pic { position: relative; aspect-ratio: 16 / 11; overflow: hidden; cursor: pointer; }
+  .pic .house { position: absolute; inset: 0; }
+  .pic .badge { position: absolute; top: 12px; left: 12px; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 8px; background: #fff; }
+  .pic .badge.new { background: var(--accent); color: #fff; }
+  .fav { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.95); display: grid; place-items: center; cursor: pointer; }
+  .fav[aria-pressed="true"] svg { fill: #d33a3a; stroke: #d33a3a; }
+  .info { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .info .price { font-size: 21px; font-weight: 800; }
+  .info .price small { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .info h3 { font-size: 16px; }
+  .info .place { color: var(--muted); font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .specs { display: flex; gap: 16px; flex-wrap: wrap; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 700; color: #33404f; }
+  .specs span { display: inline-flex; gap: 6px; align-items: center; }
+  .none { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); }
+
+  /* Services */
+  .services { background: var(--surface); border-block: 1px solid var(--line); }
+  .svc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .svc div { padding: 24px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg); }
+  .svc .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 16px; }
+  .svc h3 { font-size: 18px; margin-bottom: 8px; }
+  .svc p { color: var(--muted); font-size: 14.5px; }
+
+  /* Calculator */
+  .calc { display: grid; grid-template-columns: 1.1fr .9fr; gap: 0; border-radius: 26px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+  .calc-form { padding: clamp(24px, 4vw, 44px); display: grid; gap: 22px; }
+  .range { display: grid; gap: 10px; }
+  .range label { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; font-size: 14.5px; }
+  .range output { color: var(--accent); white-space: nowrap; }
+  input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
+  .calc-out { background: var(--ink); color: #fff; padding: clamp(24px, 4vw, 44px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .calc-out small { color: #a9b6c9; font-weight: 600; }
+  .calc-out .big { font-size: clamp(34px, 4.4vw, 48px); font-weight: 800; letter-spacing: -.03em; }
+  .calc-out .rows { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.14); font-size: 14.5px; }
+  .calc-out .rows div { display: flex; justify-content: space-between; gap: 12px; }
+  .calc-out .btn { margin-top: 10px; background: #fff; color: var(--ink); }
+  .bars { display: flex; height: 10px; border-radius: 999px; overflow: hidden; }
+  .bars i { display: block; }
+
+  /* Agents */
+  .agents { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .agent { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; text-align: center; }
+  .avatar { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; font-weight: 800; font-size: 26px; color: #fff; }
+  .agent h3 { font-size: 16.5px; } .agent p { color: var(--muted); font-size: 13.5px; margin: 4px 0 14px; }
+  .agent a { font-weight: 700; font-size: 14px; color: var(--accent); }
+
+  /* Testimonial + contact */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .quote { background: var(--accent); color: #fff; border-radius: 26px; padding: clamp(26px, 4vw, 44px); }
+  .quote p { font-size: clamp(19px, 2.2vw, 24px); font-weight: 600; line-height: 1.4; margin: 16px 0 22px; }
+  .quote small { color: #cbdaf6; }
+  form.contact { background: var(--surface); border: 1px solid var(--line); border-radius: 26px; padding: clamp(22px, 3.4vw, 36px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .contact h3 { grid-column: 1 / -1; font-size: 22px; }
+  .contact label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; min-width: 0; }
+  .contact .full { grid-column: 1 / -1; }
+  .contact input, .contact select, .contact textarea { width: 100%; min-width: 0; height: 46px; border-radius: 12px; border: 1px solid var(--line); padding: 0 14px; font: inherit; font-size: 15px; background: var(--bg); outline: none; }
+  .contact textarea { height: 96px; padding: 12px 14px; resize: vertical; }
+  .contact input:focus, .contact select:focus, .contact textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .contact .btn { grid-column: 1 / -1; }
+  .ok { grid-column: 1 / -1; display: none; padding: 12px 14px; border-radius: 12px; background: #e6f4ea; color: #1e6b3a; font-weight: 600; font-size: 14px; }
+  .ok.show { display: block; }
+
+  footer { background: var(--ink); color: #b8c3d3; padding: 56px 0 26px; }
+  .foot { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 28px; font-size: 14.5px; }
+  footer h4 { color: #fff; font-size: 14px; margin-bottom: 12px; }
+  footer ul { list-style: none; display: grid; gap: 9px; }
+  footer .logo { color: #fff; } footer .logo i { background: var(--accent); }
+  .legal { margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.12); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #8795a9; }
+
+  /* Property dialog */
+  .scrim { position: fixed; inset: 0; z-index: 60; background: rgba(10,20,36,.55); display: none; }
+  .scrim.show { display: block; }
+  .sheet { position: fixed; z-index: 70; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(920px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; background: #fff; border-radius: 24px; display: none; }
+  .sheet.show { display: block; }
+  .sheet .pic { aspect-ratio: 16 / 8; cursor: default; }
+  .sheet-body { padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; }
+  .sheet h3 { font-size: 26px; margin: 6px 0; }
+  .feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .feats span { padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 14px; font-weight: 600; }
+  .side { border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 12px; align-content: start; }
+  .x { position: absolute; top: 12px; right: 12px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow); }
+
+  @media (max-width: 1023px) {
+    form.search { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mode { grid-column: 1 / -1; justify-self: start; height: 42px; }
+    .search .btn { grid-column: 1 / -1; }
+    .listings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .svc, .agents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .calc, .split { grid-template-columns: minmax(0, 1fr); }
+    .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sheet-body { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 680px) {
+    .hero-card { min-height: 0; padding-top: 220px; }
+    form.search { grid-template-columns: minmax(0, 1fr); }
+    .f { padding: 0 4px; }
+    .listings, .svc { grid-template-columns: minmax(0, 1fr); }
+    .agents { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .agent { padding: 18px 12px; }
+    form.contact { grid-template-columns: minmax(0, 1fr); }
+    .foot { grid-template-columns: minmax(0, 1fr); }
+    .feats { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 380px) { .agents { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><i aria-hidden="true"></i>Atlas Immobilier</a>
+    <nav class="links" aria-label="Navigation principale"><a href="#biens">Acheter</a><a href="#biens" data-mode="louer">Louer</a><a href="#simulateur">Simuler un crédit</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
+    <a class="btn btn-line" href="#contact">Estimer mon bien</a>
+    <a class="btn btn-primary" href="#contact">Nous contacter</a>
+    <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mnav"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Menu mobile"><a href="#biens">Acheter</a><a href="#biens" data-mode="louer">Louer</a><a href="#simulateur">Simuler un crédit</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-card">
+        <span class="sky-sun" aria-hidden="true"></span>
+        <div class="city" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i><i class="b b5"></i><i class="b b6"></i></div>
+        <h1>Trouvez le logement qui vous ressemble, à Abidjan.</h1>
+        <p>Plus de 600 biens vérifiés par nos agents : titres fonciers contrôlés, visites accompagnées et frais annoncés dès le départ.</p>
+        <form class="search" id="search">
+          <div class="mode" role="group" aria-label="Type de recherche"><button type="button" data-m="acheter" aria-pressed="true">Acheter</button><button type="button" data-m="louer" aria-pressed="false">Louer</button></div>
+          <label class="f"><span>Quartier</span><select name="city"><option value="">Tous</option><option>Cocody</option><option>Riviera</option><option>Marcory</option><option>Plateau</option><option>Bingerville</option></select></label>
+          <label class="f"><span>Type</span><select name="type"><option value="">Tous</option><option>Appartement</option><option>Villa</option><option>Duplex</option><option>Terrain</option></select></label>
+          <label class="f"><span>Budget max</span><select name="max" id="max"></select></label>
+          <button class="btn btn-primary" type="submit"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Rechercher</button>
+        </form>
+      </div>
+      <div class="trust"><div><b>600+</b>biens disponibles</div><div><b>98 %</b>titres fonciers vérifiés</div><div><b>4,8/5</b>satisfaction clients</div><div><b>15 ans</b>d'expérience</div></div>
+    </div>
+  </section>
+
+  <section id="biens" style="padding-top:clamp(24px,4vw,48px)">
+    <div class="wrap">
+      <div class="head"><span class="kicker">Nos biens</span><h2>Sélectionnés et visités par notre équipe.</h2></div>
+      <div class="bar"><p id="found"></p><select id="order" class="btn btn-line" aria-label="Trier les biens" style="height:42px"><option value="new">Plus récents</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option><option value="size">Surface</option></select></div>
+      <div class="listings" id="listings"></div>
+    </div>
+  </section>
+
+  <section class="services" id="services">
+    <div class="wrap">
+      <div class="head"><span class="kicker">Services</span><h2>Un seul interlocuteur, du premier appel à la remise des clés.</h2></div>
+      <div class="svc">
+        <div><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Vérification juridique</h3><p>Titre foncier, ACD et permis contrôlés par notre notaire partenaire avant toute visite.</p></div>
+        <div><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg></span><h3>Estimation gratuite</h3><p>Prix de vente ou loyer conseillé sous 48 heures, comparé aux ventes récentes du quartier.</p></div>
+        <div><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><h3>Financement</h3><p>Dossier de crédit monté avec nos banques partenaires, réponse de principe en 10 jours.</p></div>
+        <div><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><h3>Gestion locative</h3><p>Recherche du locataire, état des lieux, encaissement des loyers et entretien.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulateur">
+    <div class="wrap">
+      <div class="head"><span class="kicker">Simulateur</span><h2>Combien coûtera votre crédit chaque mois ?</h2><p>Une estimation indicative : votre banque confirmera le taux et l'assurance selon votre dossier.</p></div>
+      <div class="calc">
+        <div class="calc-form">
+          <div class="range"><label for="price">Prix du bien<output id="o-price"></output></label><input id="price" type="range" min="10000000" max="300000000" step="1000000" value="65000000"></div>
+          <div class="range"><label for="down">Apport personnel<output id="o-down"></output></label><input id="down" type="range" min="0" max="50" step="1" value="20"></div>
+          <div class="range"><label for="years">Durée<output id="o-years"></output></label><input id="years" type="range" min="5" max="25" step="1" value="15"></div>
+          <div class="range"><label for="rate">Taux annuel<output id="o-rate"></output></label><input id="rate" type="range" min="5" max="11" step="0.1" value="7.5"></div>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <small>Mensualité estimée</small>
+          <div class="big" id="monthly"></div>
+          <div class="bars" aria-hidden="true"><i id="bar-capital" style="background:#6f9bf0"></i><i id="bar-interest" style="background:#e0b35c"></i></div>
+          <div class="rows">
+            <div><span>Montant emprunté</span><b id="loan"></b></div>
+            <div><span>Coût total des intérêts</span><b id="interest"></b></div>
+            <div><span>Revenu mensuel conseillé</span><b id="income"></b></div>
+          </div>
+          <a class="btn" href="#contact">Être rappelé par un conseiller</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="head"><span class="kicker">L'équipe</span><h2>Des agents qui connaissent chaque rue.</h2></div>
+      <div class="agents">
+        <div class="agent"><div class="avatar" style="background:#1d5bd8">KA</div><h3>Kouadio Assi</h3><p>Cocody · Riviera</p><a href="#contact">Écrire</a></div>
+        <div class="agent"><div class="avatar" style="background:#b7862f">ND</div><h3>Nadia Diabaté</h3><p>Marcory · Zone 4</p><a href="#contact">Écrire</a></div>
+        <div class="agent"><div class="avatar" style="background:#0f1a2a">SK</div><h3>Serge Koné</h3><p>Plateau · bureaux</p><a href="#contact">Écrire</a></div>
+        <div class="agent"><div class="avatar" style="background:#2f8f6b">AT</div><h3>Aïcha Touré</h3><p>Bingerville · terrains</p><a href="#contact">Écrire</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0" id="contact">
+    <div class="wrap split">
+      <div class="quote">
+        <span class="kicker" style="color:#cbdaf6">Témoignage</span>
+        <p>« Atlas a vérifié le titre foncier avant même la première visite. Nous avons acheté notre villa à Bingerville sereinement, en trois mois. »</p>
+        <b>Famille Yao</b><br><small>Villa 4 pièces, Bingerville</small>
+      </div>
+      <form class="contact" id="contact-form" novalidate>
+        <h3>Parlons de votre projet</h3>
+        <label>Nom<input name="name" autocomplete="name" required></label>
+        <label>Téléphone<input name="phone" type="tel" autocomplete="tel" required></label>
+        <label>Projet<select name="project" id="project"><option>Acheter</option><option>Louer</option><option>Vendre / estimer</option><option>Mettre en gestion</option></select></label>
+        <label>Budget<select name="budget"><option>Moins de 50 M FCFA</option><option>50 à 120 M FCFA</option><option>Plus de 120 M FCFA</option><option>Location</option></select></label>
+        <label class="full">Message<textarea name="msg" id="msg" placeholder="Quartier souhaité, nombre de pièces, date…"></textarea></label>
+        <button class="btn btn-primary" type="submit">Envoyer ma demande</button>
+        <p class="ok" id="ok" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="logo" href="#"><i aria-hidden="true"></i>Atlas Immobilier</a><p style="margin-top:12px;max-width:300px">Agence immobilière à Abidjan depuis 2012. Carte professionnelle n° 000/0000.</p></div>
+      <div><h4>Biens</h4><ul><li><a href="#biens">Acheter</a></li><li><a href="#biens">Louer</a></li><li><a href="#biens">Terrains</a></li></ul></div>
+      <div><h4>Services</h4><ul><li><a href="#services">Estimation</a></li><li><a href="#simulateur">Financement</a></li><li><a href="#services">Gestion locative</a></li></ul></div>
+      <div><h4>Agence</h4><ul><li>Rue des Jardins, Cocody</li><li>+225 27 00 00 00 00</li><li>contact@atlas.example</li></ul></div>
+    </div>
+    <div class="legal"><span>© 2027 Atlas Immobilier.</span><span>Modèle TechNova Registry</span></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
+  <button class="x" type="button" id="s-close" aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pic" id="s-pic"></div>
+  <div class="sheet-body">
+    <div><span class="kicker" id="s-kind"></span><h3 id="s-title"></h3><p class="place" id="s-place" style="color:var(--muted)"></p><p id="s-desc" style="margin-top:14px"></p><div class="feats" id="s-feats"></div></div>
+    <div class="side"><div class="price" id="s-price" style="font-size:26px;font-weight:800"></div><p style="color:var(--muted);font-size:14px">Frais d'agence annoncés à l'avance, sans surprise.</p><a class="btn btn-primary" href="#contact" id="s-visit">Demander une visite</a><a class="btn btn-line" href="#simulateur" id="s-sim">Simuler le crédit</a></div>
+  </div>
+</div>
+
+<script>
+  // Listings: [title, type, area, mode, price (FCFA, monthly rent for rentals), m², rooms, baths, days online, palette]
+  const HOMES = [
+    ["Villa contemporaine avec piscine", "Villa", "Cocody", "acheter", 185000000, 320, 5, 4, 2, ["#e9d8bf", "#c98b4f", "#2f6f8f"]],
+    ["Appartement lumineux 3 pièces", "Appartement", "Riviera", "acheter", 62000000, 110, 3, 2, 5, ["#dfe8f3", "#7b9cc4", "#3d5a80"]],
+    ["Duplex neuf, résidence sécurisée", "Duplex", "Riviera", "acheter", 98000000, 190, 4, 3, 1, ["#efe3d3", "#a7754a", "#556b2f"]],
+    ["Terrain 600 m² avec ACD", "Terrain", "Bingerville", "acheter", 36000000, 600, 0, 0, 9, ["#e6efd9", "#8fb36a", "#4f7d2c"]],
+    ["Studio meublé proche Plateau", "Appartement", "Plateau", "louer", 350000, 38, 1, 1, 3, ["#eae6f3", "#8e7cc3", "#4b3f72"]],
+    ["Appartement 4 pièces, vue lagune", "Appartement", "Marcory", "louer", 650000, 140, 4, 2, 4, ["#dff0ef", "#5fa8a1", "#2b6f6a"]],
+    ["Villa familiale avec jardin", "Villa", "Bingerville", "acheter", 120000000, 260, 5, 3, 7, ["#f2e5d5", "#c47a3c", "#7a4a1f"]],
+    ["Duplex meublé, gardien 24 h", "Duplex", "Cocody", "louer", 1200000, 220, 5, 4, 2, ["#e3ebf3", "#5b7fa6", "#2f5476"]],
+    ["Appartement 2 pièces rénové", "Appartement", "Marcory", "acheter", 41000000, 72, 2, 1, 12, ["#f3e8e3", "#c8826b", "#8f4b3a"]],
+  ].map(([title, type, area, mode, price, m2, rooms, baths, days, pal], id) => ({ id, title, type, area, mode, price, m2, rooms, baths, days, pal }));
+
+  const $ = (s) => document.querySelector(s);
+  const fcfa = (n) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " FCFA";
+  const short = (n) => n >= 1e6 ? `${(n / 1e6).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} M FCFA` : fcfa(n);
+  let mode = "acheter";
+  const filters = { city: "", type: "", max: 0 };
+
+  function houseArt(h) {
+    const [wall, roof, accent] = h.pal;
+    if (h.type === "Terrain") return `<svg class="house" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="220" fill="#cfe3f3"/><rect y="120" width="320" height="100" fill="${roof}"/><path d="M0 150 Q160 120 320 150 V220 H0z" fill="${accent}"/><path d="M40 210 L120 140 M120 210 L200 140 M200 210 L280 140" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="8 8"/><circle cx="260" cy="50" r="22" fill="#ffe5a8"/></svg>`;
+    const tall = h.type === "Appartement";
+    return `<svg class="house" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="320" height="220" fill="#d6e6f5"/><circle cx="262" cy="46" r="20" fill="#ffe5a8"/>
+      <rect y="176" width="320" height="44" fill="#9fc48a"/><rect y="186" width="320" height="34" fill="#86b06f"/>
+      ${tall ? `<rect x="90" y="40" width="140" height="146" rx="4" fill="${wall}"/>${[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => `<rect x="${104 + c * 42}" y="${54 + r * 30}" width="28" height="18" rx="2" fill="${accent}" opacity=".85"/>`).join("")).join("")}<rect x="146" y="160" width="28" height="26" fill="${roof}"/>`
+      : `<rect x="70" y="${h.type === "Duplex" ? 70 : 100}" width="180" height="${h.type === "Duplex" ? 116 : 86}" rx="4" fill="${wall}"/><path d="M54 ${h.type === "Duplex" ? 74 : 104} L160 ${h.type === "Duplex" ? 26 : 56} L266 ${h.type === "Duplex" ? 74 : 104}z" fill="${roof}"/>
+         <rect x="92" y="${h.type === "Duplex" ? 92 : 122}" width="36" height="26" rx="2" fill="${accent}" opacity=".85"/><rect x="192" y="${h.type === "Duplex" ? 92 : 122}" width="36" height="26" rx="2" fill="${accent}" opacity=".85"/>
+         ${h.type === "Duplex" ? `<rect x="92" y="136" width="36" height="26" rx="2" fill="${accent}" opacity=".85"/><rect x="192" y="136" width="36" height="26" rx="2" fill="${accent}" opacity=".85"/>` : ""}
+         <rect x="146" y="${h.type === "Duplex" ? 140 : 140}" width="28" height="46" rx="2" fill="${roof}"/>
+         ${h.type === "Villa" && h.price > 150000000 ? `<rect x="230" y="190" width="70" height="20" rx="6" fill="#5fb3d9"/>` : ""}`}
+      <circle cx="40" cy="166" r="22" fill="#4f7d2c"/><rect x="38" y="170" width="4" height="18" fill="#6b4a2b"/>
+      <circle cx="288" cy="160" r="18" fill="#5c8f3a"/><rect x="286" y="164" width="4" height="22" fill="#6b4a2b"/>
+    </svg>`;
+  }
+
+  // Budget options follow the search mode (sale prices or monthly rents).
+  function fillBudgets() {
+    const opts = mode === "acheter" ? [0, 50e6, 100e6, 150e6, 250e6] : [0, 400e3, 800e3, 1.5e6];
+    $("#max").innerHTML = opts.map((v) => `<option value="${v}">${v ? `Jusqu'à ${short(v)}` : "Sans limite"}</option>`).join("");
+    filters.max = 0;
+  }
+  function setMode(m) { mode = m; document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === m))); fillBudgets(); render(); }
+  document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.m)));
+  document.querySelectorAll("[data-mode]").forEach((a) => a.addEventListener("click", () => { setMode(a.dataset.mode); $("#mnav").classList.remove("open"); }));
+  $("#search").addEventListener("submit", (e) => { e.preventDefault(); const d = new FormData(e.target); filters.city = d.get("city"); filters.type = d.get("type"); filters.max = Number(d.get("max")); render(); $("#biens").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+  $("#order").addEventListener("change", render);
+
+  const favs = new Set();
+  function render() {
+    const order = $("#order").value;
+    const list = HOMES.filter((h) => h.mode === mode && (!filters.city || h.area === filters.city) && (!filters.type || h.type === filters.type) && (!filters.max || h.price <= filters.max))
+      .sort((a, b) => order === "asc" ? a.price - b.price : order === "desc" ? b.price - a.price : order === "size" ? b.m2 - a.m2 : a.days - b.days);
+    $("#found").textContent = `${list.length} bien${list.length > 1 ? "s" : ""} ${mode === "acheter" ? "à vendre" : "à louer"}${filters.city ? ` à ${filters.city}` : ""}`;
+    $("#listings").innerHTML = list.length ? list.map((h) => `<article class="home">
+      <div class="pic" data-id="${h.id}">${houseArt(h)}<span class="badge ${h.days <= 2 ? "new" : ""}">${h.days <= 2 ? "Nouveau" : h.type}</span>
+        <button class="fav" type="button" data-fav="${h.id}" aria-pressed="${favs.has(h.id)}" aria-label="Ajouter aux favoris"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div>
+      <div class="info"><div class="price">${h.mode === "louer" ? `${fcfa(h.price)} <small>/ mois</small>` : short(h.price)}</div><h3>${h.title}</h3>
+        <p class="place"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${h.area}, Abidjan</p>
+        <div class="specs"><span>${h.m2} m²</span>${h.rooms ? `<span>${h.rooms} pièces</span><span>${h.baths} sdb</span>` : "<span>Titre foncier</span>"}</div></div>
+    </article>`).join("") : `<p class="none">Aucun bien ne correspond pour l'instant. Élargissez le budget ou le quartier, ou <a href="#contact" style="color:var(--accent);font-weight:700">confiez-nous votre recherche</a>.</p>`;
+  }
+  $("#listings").addEventListener("click", (e) => {
+    const f = e.target.closest("[data-fav]");
+    if (f) { const id = Number(f.dataset.fav); favs.has(id) ? favs.delete(id) : favs.add(id); f.setAttribute("aria-pressed", String(favs.has(id))); return; }
+    const p = e.target.closest("[data-id]"); if (p) openSheet(HOMES[Number(p.dataset.id)]);
+  });
+
+  function openSheet(h) {
+    $("#s-pic").innerHTML = houseArt(h);
+    $("#s-kind").textContent = `${h.type} · ${h.mode === "acheter" ? "à vendre" : "à louer"}`;
+    $("#s-title").textContent = h.title; $("#s-place").textContent = `${h.area}, Abidjan`;
+    $("#s-price").innerHTML = h.mode === "louer" ? `${fcfa(h.price)} <small style="font-size:14px;color:var(--muted)">/ mois</small>` : fcfa(h.price);
+    $("#s-desc").textContent = h.type === "Terrain" ? "Terrain plat et viabilisé (eau, électricité) dans un lotissement approuvé, accès goudronné. ACD disponible et vérifié." : "Bien visité et photographié par notre agent. Documents vérifiés, charges et frais communiqués avant la visite.";
+    $("#s-feats").innerHTML = [`${h.m2} m²`, ...(h.rooms ? [`${h.rooms} pièces`, `${h.baths} salle(s) de bain`, "Parking", "Gardiennage"] : ["Viabilisé", "Accès goudronné"]), "Documents vérifiés"].map((x) => `<span>${x}</span>`).join("");
+    $("#s-sim").style.display = h.mode === "acheter" ? "" : "none";
+    $("#s-visit").onclick = () => { closeSheet(); $("#project").value = h.mode === "acheter" ? "Acheter" : "Louer"; $("#msg").value = `Je souhaite visiter : ${h.title} (${h.area}).`; };
+    $("#s-sim").onclick = () => { closeSheet(); $("#price").value = String(Math.min(300000000, h.price)); calc(); };
+    $("#scrim").classList.add("show"); $("#sheet").classList.add("show"); document.body.style.overflow = "hidden"; $("#s-close").focus();
+  }
+  function closeSheet() { $("#scrim").classList.remove("show"); $("#sheet").classList.remove("show"); document.body.style.overflow = ""; }
+  $("#s-close").addEventListener("click", closeSheet); $("#scrim").addEventListener("click", closeSheet);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+  // Loan simulator: fixed-rate monthly payment
+  function calc() {
+    const price = Number($("#price").value), down = Number($("#down").value), years = Number($("#years").value), rate = Number($("#rate").value);
+    const loan = price * (1 - down / 100), n = years * 12, r = rate / 100 / 12;
+    const monthly = r ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n, interest = monthly * n - loan;
+    $("#o-price").textContent = short(price); $("#o-down").textContent = `${down} % · ${short(price * down / 100)}`; $("#o-years").textContent = `${years} ans`; $("#o-rate").textContent = `${rate.toLocaleString("fr-FR")} %`;
+    $("#monthly").textContent = fcfa(Math.round(monthly / 100) * 100); $("#loan").textContent = short(loan); $("#interest").textContent = short(interest);
+    $("#income").textContent = fcfa(Math.round(monthly / 0.33 / 1000) * 1000);
+    const total = loan + interest; $("#bar-capital").style.width = `${(loan / total) * 100}%`; $("#bar-interest").style.width = `${(interest / total) * 100}%`;
+  }
+  ["price", "down", "years", "rate"].forEach((id) => $("#" + id).addEventListener("input", calc));
+
+  $("#contact-form").addEventListener("submit", (e) => {
+    e.preventDefault(); const d = new FormData(e.target), ok = $("#ok");
+    if (!String(d.get("name")).trim() || !String(d.get("phone")).trim()) { ok.textContent = "Indiquez votre nom et votre téléphone pour être rappelé."; ok.style.background = "#fdecec"; ok.style.color = "#a12a2a"; ok.classList.add("show"); return; }
+    ok.textContent = `Merci ${d.get("name")} ! Un conseiller vous rappelle sous 24 heures ouvrées.`; ok.style.background = ""; ok.style.color = ""; ok.classList.add("show"); e.target.reset();
+  });
+  const burger = document.querySelector(".burger"), mnav = $("#mnav");
+  burger.addEventListener("click", () => { const o = mnav.classList.toggle("open"); burger.setAttribute("aria-expanded", String(o)); });
+  mnav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => mnav.classList.remove("open")));
+
+  fillBudgets(); render(); calc();
+</script>
+</body>
+</html>

@@ -43,7 +43,7 @@ export const codeSamples: { label: string; code: string }[] = [
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    model: "Gemini 2.5 Flash",
+    model: "Gemini 3.1 Flash Lite",
     messages: [{ role: "user", content: "Résume ce devis." }],
     idempotency_key: crypto.randomUUID(),
   }),

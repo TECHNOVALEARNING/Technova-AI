@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kora — Boutique de mode et maison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff; --soft: #f5f5f3; --ink: #141414; --muted: #6b6b66; --line: #e7e6e2;
+    --accent: #1f4d3f; --accent-soft: #e5efe9; --sale: #b3261e; --radius: 16px;
+    --shadow: 0 1px 2px rgba(20,20,20,.05), 0 24px 48px -28px rgba(20,20,20,.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; color: inherit; }
+  .wrap { width: min(1200px, 100% - 40px); margin-inline: auto; }
+  .ico { width: 20px; height: 20px; flex: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 15px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: background .2s, transform .2s; }
+  .btn-dark { background: var(--ink); color: #fff; } .btn-dark:hover { background: #2c2c2a; }
+  .btn-accent { background: var(--accent); color: #fff; } .btn-accent:hover { background: #173b30; }
+  .btn-line { border-color: var(--line); background: #fff; } .btn-line:hover { border-color: var(--ink); }
+  section { padding: clamp(56px, 8vw, 96px) 0; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 38px); letter-spacing: -.03em; line-height: 1.1; }
+  .sec-head p { color: var(--muted); margin-top: 8px; }
+
+  .promo { background: var(--accent); color: #eaf3ee; font-size: 13.5px; font-weight: 600; text-align: center; padding: 9px 16px; }
+  header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .nav { display: flex; align-items: center; gap: 20px; height: 70px; }
+  .logo { font-weight: 800; font-size: 24px; letter-spacing: -.04em; white-space: nowrap; }
+  .logo span { color: var(--accent); }
+  .links { display: flex; gap: 26px; font-size: 14.5px; font-weight: 600; color: var(--muted); margin-left: 18px; }
+  .links a:hover { color: var(--ink); }
+  .search { margin-left: auto; position: relative; width: min(280px, 100%); }
+  .search input { width: 100%; height: 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); padding: 0 16px 0 40px; font-size: 14px; outline: none; }
+  .search input:focus { border-color: var(--ink); background: #fff; }
+  .search .ico { position: absolute; left: 13px; top: 11px; width: 18px; height: 18px; color: var(--muted); }
+  .icon-btn { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .count { position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--sale); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  .count:empty { display: none; }
+  .burger { display: none; }
+  .mobile-links { display: none; }
+  @media (max-width: 1023px) {
+    .links { display: none; }
+    .burger { display: grid; }
+    .search { width: auto; flex: 1; }
+    .mobile-links.open { display: flex; flex-direction: column; padding: 8px 20px 18px; border-top: 1px solid var(--line); }
+    .mobile-links a { padding: 13px 0; font-weight: 600; border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) { .nav { gap: 10px; } .search { display: none; } .logo { margin-right: auto; } }
+
+  /* Hero */
+  .hero { padding: 20px 0 0; }
+  .hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  .banner { position: relative; overflow: hidden; border-radius: 24px; min-height: 460px; padding: clamp(28px, 4vw, 52px); display: flex; flex-direction: column; justify-content: flex-end; color: #fff; background: linear-gradient(140deg, #23493d, #10261f); }
+  .banner h1 { font-size: clamp(34px, 5vw, 60px); letter-spacing: -.04em; line-height: 1.02; max-width: 560px; position: relative; }
+  .banner p { max-width: 440px; margin: 14px 0 24px; color: #cfe3d9; position: relative; }
+  .banner .btn { align-self: flex-start; background: #fff; color: var(--ink); position: relative; }
+  .banner .kicker { position: relative; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9fd1b8; margin-bottom: 12px; }
+  .banner::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(16,38,31,.92) 0%, rgba(16,38,31,.7) 45%, rgba(16,38,31,0) 75%); }
+  .banner > * { z-index: 2; }
+  .banner > .fabric { z-index: 0; }
+  .fabric { position: absolute; right: -90px; top: -70px; width: 58%; aspect-ratio: 1; border-radius: 50%; background: repeating-linear-gradient(45deg, #d98f3a 0 14px, #b5622a 14px 28px, #f1d3a2 28px 34px, #2d6b55 34px 48px); opacity: .9; }
+  .fabric::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: #1b3d32; }
+  .side { display: grid; gap: 16px; }
+  .tile { position: relative; overflow: hidden; border-radius: 24px; padding: 26px; min-height: 222px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .tile h2 { font-size: 24px; letter-spacing: -.03em; position: relative; }
+  .tile p { font-size: 14px; color: var(--muted); margin-top: 4px; position: relative; }
+  .tile a { position: relative; font-weight: 700; font-size: 14px; margin-top: 12px; display: inline-flex; gap: 6px; align-items: center; }
+  .tile.sand { background: #f2e6d6; } .tile.sky { background: #e3ebf3; }
+  .tile .shape { position: absolute; right: 18px; top: 18px; width: 120px; height: 120px; }
+  .bag { border-radius: 18px 18px 26px 26px; background: #c47a3c; } .bag::before { content: ""; position: absolute; left: 30%; top: -26px; width: 40%; height: 36px; border: 6px solid #9b5a26; border-bottom: 0; border-radius: 30px 30px 0 0; }
+  .vase { border-radius: 40% 40% 30% 30% / 30% 30% 45% 45%; background: linear-gradient(#5b7fa6, #2f5476); width: 92px !important; } .vase::before { content: ""; position: absolute; left: 30%; top: -18px; width: 40%; height: 26px; border-radius: 8px 8px 0 0; background: #2f5476; }
+
+  .usp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+  .usp > div { display: flex; gap: 12px; align-items: center; padding: 16px 18px; border-radius: var(--radius); background: var(--soft); font-size: 14px; }
+  .usp b { display: block; font-size: 14.5px; }
+  .usp small { color: var(--muted); }
+  .usp .ico { color: var(--accent); }
+
+  /* Categories */
+  .cats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+  .cat { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 14px; text-align: center; font-weight: 700; font-size: 14px; cursor: pointer; background: #fff; transition: border-color .2s, transform .2s; }
+  .cat:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .cat i { display: block; width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 50%; }
+
+  /* Shop */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 22px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .toolbar select { height: 38px; border-radius: 999px; border: 1px solid var(--line); padding: 0 14px; font-weight: 600; font-size: 13.5px; background: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 18px; }
+  .product { position: relative; }
+  .ph { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: var(--soft); cursor: pointer; }
+  .ph .art { position: absolute; inset: 12% 14%; transition: transform .4s; filter: drop-shadow(0 18px 18px rgba(20,20,20,.18)); }
+  .art-in { position: absolute; inset: 0; }
+  .product:hover .art { transform: scale(1.05); }
+  .ph .flag { position: absolute; top: 12px; left: 12px; font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #fff; }
+  .ph .flag.sale { background: var(--sale); color: #fff; }
+  .quick { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 42px; border-radius: 999px; border: 0; background: rgba(255,255,255,.95); font-weight: 700; font-size: 13.5px; cursor: pointer; opacity: 0; transform: translateY(8px); transition: .25s; }
+  .product:hover .quick, .quick:focus-visible { opacity: 1; transform: none; }
+  @media (hover: none) { .quick { opacity: 1; transform: none; } }
+  .p-info { padding: 12px 2px 0; }
+  .p-info small { color: var(--muted); font-size: 12.5px; }
+  .p-info h3 { font-size: 15px; font-weight: 700; margin: 2px 0 6px; }
+  .price { display: flex; gap: 8px; align-items: baseline; font-weight: 800; }
+  .price s { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .swatches { display: flex; gap: 6px; margin-top: 8px; }
+  .swatches i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+  .empty { grid-column: 1 / -1; text-align: center; padding: 40px 0; color: var(--muted); }
+
+  /* Story banner */
+  .story { border-radius: 28px; background: var(--soft); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .story .txt { padding: clamp(28px, 5vw, 64px); }
+  .story h2 { font-size: clamp(28px, 3.8vw, 42px); letter-spacing: -.03em; line-height: 1.08; }
+  .story p { color: var(--muted); margin: 16px 0 24px; }
+  .weave { min-height: 320px; background: conic-gradient(from 45deg at 50% 50%, #d98f3a 0 25%, #1f4d3f 0 50%, #f1d3a2 0 75%, #b5622a 0) 0 0 / 80px 80px; position: relative; }
+  .weave::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--soft), transparent 30%); }
+  .stats { display: flex; gap: 32px; flex-wrap: wrap; }
+  .stats strong { font-size: 30px; letter-spacing: -.03em; display: block; }
+  .stats span { font-size: 13px; color: var(--muted); }
+
+  /* Reviews */
+  .reviews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .review { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); }
+  .review .stars { color: #e0a21b; letter-spacing: 2px; }
+  .review p { margin: 10px 0 16px; font-size: 15px; }
+  .review b { font-size: 14px; } .review small { color: var(--muted); display: block; }
+
+  /* Newsletter + footer */
+  .news { border-radius: 28px; background: var(--ink); color: #fff; padding: clamp(28px, 5vw, 56px); display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  .news h2 { font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -.03em; line-height: 1.1; }
+  .news p { color: #b9b9b4; margin-top: 10px; }
+  .news form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .news input { flex: 1 1 200px; min-width: 0; height: 50px; border-radius: 999px; border: 1px solid #3a3a37; background: #1f1f1d; color: #fff; padding: 0 18px; outline: none; }
+  .news .btn { background: #fff; color: var(--ink); height: 50px; flex: 0 0 auto; }
+  footer { padding: 56px 0 28px; border-top: 1px solid var(--line); margin-top: clamp(56px, 8vw, 96px); }
+  .foot { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 28px; font-size: 14.5px; }
+  .foot h4 { font-size: 14px; margin-bottom: 12px; }
+  .foot ul { list-style: none; display: grid; gap: 9px; color: var(--muted); }
+  .pay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pay span { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); }
+  .legal { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); }
+
+  /* Drawer + modal */
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(20,20,20,.45); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(420px, 100%); background: #fff; display: flex; flex-direction: column; transform: translateX(100%); transition: transform .3s cubic-bezier(.2,.7,.2,1); visibility: hidden; }
+  .drawer.show { transform: none; visibility: visible; }
+  .d-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+  .d-head h3 { font-size: 18px; }
+  .d-body { flex: 1; overflow-y: auto; padding: 8px 22px; }
+  .line { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .line .mini { width: 64px; height: 76px; border-radius: 12px; background: var(--soft); position: relative; overflow: hidden; }
+  .line .mini i { position: absolute; inset: 12% 14%; }
+  .line b { font-size: 14px; display: block; } .line small { color: var(--muted); font-size: 12.5px; }
+  .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; margin-top: 6px; }
+  .qty button { width: 30px; height: 30px; border: 0; background: none; cursor: pointer; font-size: 16px; }
+  .qty span { min-width: 22px; text-align: center; font-weight: 700; font-size: 13px; }
+  .remove { border: 0; background: none; color: var(--muted); font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .d-foot { padding: 18px 22px 22px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+  .row { display: flex; justify-content: space-between; font-size: 14.5px; }
+  .row.total { font-size: 18px; font-weight: 800; }
+  .ship-bar { height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+  .ship-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+  .ship-note { font-size: 13px; color: var(--muted); }
+  .pay-choice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pay-choice label { border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .pay-choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .pay-choice label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .modal { position: fixed; z-index: 70; left: 50%; top: 50%; width: min(860px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; background: #fff; border-radius: 24px; transform: translate(-50%, -46%); opacity: 0; pointer-events: none; transition: .25s; display: grid; grid-template-columns: 1fr 1fr; }
+  .modal.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
+  .m-ph { background: var(--soft); position: relative; min-height: 360px; }
+  .m-ph i { position: absolute; inset: 14% 18%; filter: drop-shadow(0 20px 20px rgba(20,20,20,.18)); }
+  .m-info { padding: 32px 28px; }
+  .m-info h3 { font-size: 24px; letter-spacing: -.02em; margin: 4px 0 10px; }
+  .m-info p { color: var(--muted); font-size: 14.5px; margin: 14px 0; }
+  .opt-label { font-size: 13px; font-weight: 700; margin: 16px 0 8px; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sizes button { min-width: 46px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; }
+  .sizes button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .close { position: absolute; top: 14px; right: 14px; z-index: 2; }
+  .toast { position: fixed; left: 50%; bottom: 22px; z-index: 80; transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; transition: .25s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 1023px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .usp { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .reviews { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+    .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .news { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .banner { min-height: 400px; }
+    .side { grid-template-columns: minmax(0, 1fr); }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+    .story { grid-template-columns: minmax(0, 1fr); } .weave { min-height: 180px; order: -1; } .weave::after { background: linear-gradient(0deg, var(--soft), transparent 40%); }
+    .modal { grid-template-columns: minmax(0, 1fr); } .m-ph { min-height: 240px; }
+    .foot { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .usp { grid-template-columns: minmax(0, 1fr); }
+    .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .p-info h3 { font-size: 14px; }
+    .pay-choice { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="promo">Livraison offerte dès 30 000 FCFA à Abidjan · Retours gratuits sous 14 jours</div>
+<header>
+  <div class="wrap nav">
+    <button class="icon-btn burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-links"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="logo" href="#">kora<span>.</span></a>
+    <nav class="links" aria-label="Rayons"><a href="#boutique">Nouveautés</a><a href="#boutique" data-go="mode">Mode</a><a href="#boutique" data-go="maison">Maison</a><a href="#boutique" data-go="beaute">Beauté</a><a href="#histoire">Notre histoire</a></nav>
+    <label class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Rechercher un article" aria-label="Rechercher un article"></label>
+    <button class="icon-btn" type="button" id="open-cart" aria-label="Ouvrir le panier"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="count" id="count"></span></button>
+  </div>
+  <nav class="mobile-links" id="mobile-links" aria-label="Rayons"><a href="#boutique">Nouveautés</a><a href="#boutique" data-go="mode">Mode</a><a href="#boutique" data-go="maison">Maison</a><a href="#boutique" data-go="beaute">Beauté</a><a href="#histoire">Notre histoire</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="banner">
+          <div class="fabric" aria-hidden="true"></div>
+          <span class="kicker">Collection Harmattan</span>
+          <h1>Le pagne, version de tous les jours.</h1>
+          <p>Chemises, robes et accessoires taillés dans des wax choisis à Treichville, cousus par nos ateliers de Cocody.</p>
+          <a class="btn" href="#boutique">Découvrir la collection</a>
+        </div>
+        <div class="side">
+          <div class="tile sand"><span class="shape bag" aria-hidden="true"></span><h2>Sacs & cabas</h2><p>Raphia et cuir tanné à Bouaké</p><a href="#boutique" data-go="accessoires">Voir les sacs →</a></div>
+          <div class="tile sky"><span class="shape vase" aria-hidden="true"></span><h2>Maison</h2><p>Céramiques et textiles tissés main</p><a href="#boutique" data-go="maison">Voir la maison →</a></div>
+        </div>
+      </div>
+      <div class="usp">
+        <div><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><div><b>Livraison 24 h</b><small>Abidjan, 72 h ailleurs</small></div></div>
+        <div><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><div><b>Mobile Money</b><small>Wave, Orange, MTN, Moov</small></div></div>
+        <div><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg><div><b>Retours gratuits</b><small>sous 14 jours</small></div></div>
+        <div><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg><div><b>Paiement à la livraison</b><small>possible à Abidjan</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:clamp(40px,6vw,64px)">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>Acheter par rayon</h2></div></div>
+      <div class="cats">
+        <button class="cat" data-go="mode"><i style="background:repeating-linear-gradient(45deg,#d98f3a 0 6px,#2d6b55 6px 12px)"></i>Mode</button>
+        <button class="cat" data-go="accessoires"><i style="background:#c47a3c"></i>Accessoires</button>
+        <button class="cat" data-go="maison"><i style="background:#5b7fa6"></i>Maison</button>
+        <button class="cat" data-go="beaute"><i style="background:#e9c7b4"></i>Beauté</button>
+        <button class="cat" data-go="enfant"><i style="background:#f1d3a2"></i>Enfant</button>
+        <button class="cat" data-go="all"><i style="background:var(--ink)"></i>Tout voir</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="boutique" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>La boutique</h2><p id="result-count">24 articles</p></div></div>
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label="Filtrer par rayon" id="chips"></div>
+        <select id="sort" aria-label="Trier"><option value="pop">Les plus aimés</option><option value="new">Nouveautés</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option></select>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="histoire" style="padding-top:0">
+    <div class="wrap story">
+      <div class="txt">
+        <h2>Fabriqué ici, par des artisans que nous connaissons.</h2>
+        <p>Chaque pièce Kora est cousue dans l'un de nos quatre ateliers partenaires. Nous payons les artisans au juste prix, et nous l'écrivons sur chaque étiquette.</p>
+        <div class="stats"><div><strong>4</strong><span>ateliers partenaires</span></div><div><strong>36</strong><span>artisans payés au juste prix</span></div><div><strong>12 000</strong><span>clientes servies</span></div></div>
+      </div>
+      <div class="weave" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>Elles portent Kora</h2><p>4,9/5 sur 2 140 avis vérifiés</p></div></div>
+      <div class="reviews">
+        <article class="review"><div class="stars">★★★★★</div><p>La robe Assinie tombe parfaitement, le tissu est épais et les couleurs n'ont pas bougé au lavage.</p><b>Mariam K.</b><small>Cocody · robe Assinie</small></article>
+        <article class="review"><div class="stars">★★★★★</div><p>Commandé le matin, livré le soir à Marcory. J'ai payé avec Wave à la livraison, très pratique.</p><b>Esther A.</b><small>Marcory · cabas Lagune</small></article>
+        <article class="review"><div class="stars">★★★★☆</div><p>Très belle chemise, j'ai échangé contre la taille au-dessus sans frais. Service client réactif sur WhatsApp.</p><b>Yao K.</b><small>Yamoussoukro · chemise Bassam</small></article>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0">
+    <div class="wrap news">
+      <div><h2>−10 % sur votre première commande</h2><p>Nouveautés, ventes privées et coulisses des ateliers, une fois par mois.</p></div>
+      <form id="news"><input type="email" required placeholder="Votre adresse e-mail" aria-label="Adresse e-mail"><button class="btn" type="submit">Recevoir mon code</button></form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="logo" href="#">kora<span>.</span></a><p style="color:var(--muted);margin-top:10px;max-width:300px">Mode et maison faites en Côte d'Ivoire, livrées dans toute l'Afrique de l'Ouest.</p><div class="pay"><span>Wave</span><span>Orange Money</span><span>MTN MoMo</span><span>Moov Money</span><span>Visa</span></div></div>
+      <div><h4>Boutique</h4><ul><li><a href="#boutique">Nouveautés</a></li><li><a href="#boutique">Mode</a></li><li><a href="#boutique">Maison</a></li></ul></div>
+      <div><h4>Aide</h4><ul><li>Livraison et retours</li><li>Guide des tailles</li><li>Suivre ma commande</li></ul></div>
+      <div><h4>Contact</h4><ul><li>WhatsApp : +225 07 00 00 00 00</li><li>bonjour@kora.example</li><li>Showroom : Cocody Danga</li></ul></div>
+    </div>
+    <div class="legal"><span>© 2027 Kora. Tous droits réservés.</span><span>Modèle TechNova Registry</span></div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Panier" aria-hidden="true">
+  <div class="d-head"><h3>Votre panier</h3><button class="icon-btn" type="button" data-close aria-label="Fermer le panier"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="d-body" id="lines"></div>
+  <div class="d-foot" id="cart-foot">
+    <div class="ship-bar"><i id="ship-bar"></i></div>
+    <p class="ship-note" id="ship-note"></p>
+    <div class="row"><span>Sous-total</span><span id="subtotal"></span></div>
+    <div class="row"><span>Livraison</span><span id="shipping"></span></div>
+    <div class="row total"><span>Total</span><span id="total"></span></div>
+    <div class="pay-choice" role="radiogroup" aria-label="Moyen de paiement">
+      <label><input type="radio" name="pay" value="Mobile Money" checked>Mobile Money</label>
+      <label><input type="radio" name="pay" value="Carte bancaire">Carte</label>
+      <label><input type="radio" name="pay" value="Paiement à la livraison">À la livraison</label>
+    </div>
+    <button class="btn btn-accent" type="button" id="checkout">Commander sur WhatsApp</button>
+  </div>
+</aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" aria-hidden="true">
+  <button class="icon-btn close" type="button" data-close aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="m-ph"><i id="m-art"></i></div>
+  <div class="m-info">
+    <small id="m-cat" style="color:var(--muted)"></small>
+    <h3 id="m-title"></h3>
+    <div class="price" id="m-price"></div>
+    <p id="m-desc"></p>
+    <div id="m-sizes-wrap"><p class="opt-label">Taille</p><div class="sizes" id="m-sizes"></div></div>
+    <button class="btn btn-dark" type="button" id="m-add" style="width:100%;margin-top:22px">Ajouter au panier</button>
+    <p style="font-size:13px;color:var(--muted);margin-top:12px">Livraison en 24 h à Abidjan · retours gratuits sous 14 jours.</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  // Replace with the shop's WhatsApp number (international format, digits only) and the delivery rules.
+  const WHATSAPP = "2250700000000", FREE_SHIPPING = 30000, SHIPPING = 2000;
+  const CATS = { mode: "Mode", accessoires: "Accessoires", maison: "Maison", beaute: "Beauté", enfant: "Enfant" };
+  // Product silhouettes drawn with clip-path (replace them with your own photos).
+  const SHAPES = {
+    dress: "polygon(36% 0,64% 0,66% 20%,60% 30%,96% 100%,4% 100%,40% 30%,34% 20%)",
+    shirt: "polygon(32% 0,68% 0,100% 16%,90% 36%,80% 30%,80% 100%,20% 100%,20% 30%,10% 36%,0 16%)",
+    kimono: "polygon(30% 0,70% 0,100% 10%,100% 46%,78% 46%,78% 100%,22% 100%,22% 46%,0 46%,0 10%)",
+    pants: "polygon(18% 0,82% 0,90% 100%,58% 100%,50% 34%,42% 100%,10% 100%)",
+    bag: "polygon(30% 6%,36% 6%,36% 26%,64% 26%,64% 6%,70% 6%,70% 26%,94% 26%,100% 100%,0 100%,6% 26%,30% 26%)",
+    scarf: "polygon(0 8%,100% 8%,50% 92%)",
+    ring: "circle(42% at 50% 50%)",
+    vase: "polygon(38% 0,62% 0,62% 14%,80% 34%,86% 62%,74% 100%,26% 100%,14% 62%,20% 34%,38% 14%)",
+    cushion: "inset(14% 4% round 22px)",
+    plaid: "inset(4% 10% round 10px)",
+    bowl: "ellipse(48% 30% at 50% 66%)",
+    jar: "polygon(28% 14%,72% 14%,72% 26%,86% 32%,86% 100%,14% 100%,14% 32%,28% 26%)",
+    soap: "inset(30% 6% 22% 6% round 18px)",
+    bottle: "polygon(42% 0,58% 0,58% 22%,74% 34%,74% 100%,26% 100%,26% 34%,42% 22%)",
+  };
+  const SHAPE_OF = {"Robe Assinie": "dress", "Chemise Bassam": "shirt", "Ensemble Lagune": "dress", "Kimono Akwaba": "kimono", "Pantalon Plateau": "pants", "Cabas Lagune": "bag", "Sac raphia Grand-Bassam": "bag", "Foulard wax": "scarf", "Boucles laiton": "ring", "Vase Yamoussoukro": "vase", "Coussin kita": "cushion", "Plaid tissé": "plaid", "Bol terre cuite": "bowl", "Beurre de karité pur": "jar", "Savon noir": "soap", "Huile de coco vierge": "bottle", "Robe fillette Soleil": "dress", "Chemisette garçon": "shirt"};
+  const P = [
+    ["Robe Assinie", "mode", 24500, 29000, "repeating-linear-gradient(45deg,#d98f3a 0 12px,#2d6b55 12px 24px)", ["S", "M", "L", "XL"], 98, 3],
+    ["Chemise Bassam", "mode", 18000, 0, "repeating-linear-gradient(90deg,#1f4d3f 0 10px,#f1d3a2 10px 16px)", ["S", "M", "L", "XL", "XXL"], 91, 6],
+    ["Ensemble Lagune", "mode", 32000, 0, "repeating-radial-gradient(circle at 30% 30%,#b5622a 0 8px,#f1d3a2 8px 16px)", ["S", "M", "L"], 87, 1],
+    ["Kimono Akwaba", "mode", 21000, 26000, "repeating-linear-gradient(135deg,#2f5476 0 9px,#e9c7b4 9px 18px)", ["Unique"], 80, 8],
+    ["Pantalon Plateau", "mode", 16500, 0, "linear-gradient(#3b3b38,#1f1f1d)", ["S", "M", "L", "XL"], 74, 11],
+    ["Cabas Lagune", "accessoires", 14000, 0, "linear-gradient(#c47a3c,#9b5a26)", [], 95, 2],
+    ["Sac raphia Grand-Bassam", "accessoires", 19500, 0, "repeating-linear-gradient(0deg,#e2c08d 0 4px,#c9a46c 4px 8px)", [], 89, 5],
+    ["Foulard wax", "accessoires", 6500, 8000, "repeating-linear-gradient(45deg,#b3261e 0 8px,#f1d3a2 8px 16px)", [], 85, 9],
+    ["Boucles laiton", "accessoires", 8500, 0, "radial-gradient(circle,#e0b45a 0 30%,#b38832 31% 60%,transparent 61%)", [], 70, 13],
+    ["Vase Yamoussoukro", "maison", 12500, 0, "linear-gradient(#5b7fa6,#2f5476)", [], 82, 4],
+    ["Coussin kita", "maison", 9500, 0, "repeating-linear-gradient(90deg,#e0a21b 0 10px,#1f4d3f 10px 20px,#b3261e 20px 30px)", [], 88, 7],
+    ["Plaid tissé", "maison", 27000, 32000, "repeating-linear-gradient(0deg,#f1d3a2 0 12px,#c47a3c 12px 14px)", [], 76, 10],
+    ["Bol terre cuite", "maison", 5500, 0, "radial-gradient(circle at 50% 30%,#d98f3a,#8f4b1e)", [], 68, 14],
+    ["Beurre de karité pur", "beaute", 4500, 0, "linear-gradient(#f7ecd6,#e7d2a8)", [], 97, 12],
+    ["Savon noir", "beaute", 3000, 0, "linear-gradient(#3b2f25,#1d1611)", [], 90, 15],
+    ["Huile de coco vierge", "beaute", 5500, 0, "linear-gradient(#fbf6ea,#e9dfc6)", [], 84, 16],
+    ["Robe fillette Soleil", "enfant", 11000, 0, "repeating-linear-gradient(45deg,#e0a21b 0 10px,#fff 10px 16px)", ["2 ans", "4 ans", "6 ans", "8 ans"], 86, 17],
+    ["Chemisette garçon", "enfant", 9000, 11000, "repeating-linear-gradient(90deg,#2f5476 0 8px,#e3ebf3 8px 14px)", ["2 ans", "4 ans", "6 ans", "8 ans"], 79, 18],
+  ].map(([name, cat, price, was, art, sizes, pop, age], id) => ({ id, name, cat, price, was, art, sizes, pop, age, shape: SHAPE_OF[name] ?? "cushion" }));
+
+  const $ = (s) => document.querySelector(s);
+  const fcfa = (n) => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " FCFA";
+  let cat = "all", query = "", sort = "pop";
+  // The cart lives in memory (a real shop would keep it on the server or in the browser).
+  const cart = new Map();
+
+  const chips = $("#chips");
+  chips.innerHTML = [["all", "Tout"], ...Object.entries(CATS)].map(([k, v]) => `<button class="chip" data-cat="${k}" aria-pressed="${k === "all"}">${v}</button>`).join("");
+  chips.addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) setCat(b.dataset.cat); });
+  function setCat(c) { cat = c; chips.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === c))); render(); }
+  document.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => { setCat(el.dataset.go); $("#mobile-links").classList.remove("open"); $("#boutique").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
+  $("#q").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); render(); });
+  $("#sort").addEventListener("change", (e) => { sort = e.target.value; render(); });
+
+  function render() {
+    let list = P.filter((p) => (cat === "all" || p.cat === cat) && (!query || `${p.name} ${CATS[p.cat]}`.toLowerCase().includes(query)));
+    list = list.sort((a, b) => sort === "asc" ? a.price - b.price : sort === "desc" ? b.price - a.price : sort === "new" ? a.age - b.age : b.pop - a.pop);
+    $("#result-count").textContent = `${list.length} article${list.length > 1 ? "s" : ""}`;
+    $("#grid").innerHTML = list.length ? list.map((p) => `<article class="product">
+      <div class="ph" data-open="${p.id}"><div class="art"><div class="art-in" style="background:${p.art};clip-path:${SHAPES[p.shape]}"></div></div>${p.was ? `<span class="flag sale">−${Math.round((1 - p.price / p.was) * 100)} %</span>` : p.age <= 4 ? `<span class="flag">Nouveau</span>` : ""}<button class="quick" type="button" data-open="${p.id}">Aperçu rapide</button></div>
+      <div class="p-info"><small>${CATS[p.cat]}</small><h3>${p.name}</h3><div class="price">${fcfa(p.price)}${p.was ? `<s>${fcfa(p.was)}</s>` : ""}</div></div>
+    </article>`).join("") : `<p class="empty">Aucun article ne correspond. Essayez un autre mot ou un autre rayon.</p>`;
+  }
+  $("#grid").addEventListener("click", (e) => { const t = e.target.closest("[data-open]"); if (t) openModal(Number(t.dataset.open)); });
+
+  // Quick view
+  let current = null, size = null;
+  function openModal(id) {
+    const p = P[id]; current = p; size = p.sizes.length === 1 ? p.sizes[0] : null;
+    $("#m-art").style.background = p.art; $("#m-art").style.clipPath = SHAPES[p.shape]; $("#m-cat").textContent = CATS[p.cat]; $("#m-title").textContent = p.name;
+    $("#m-price").innerHTML = fcfa(p.price) + (p.was ? ` <s>${fcfa(p.was)}</s>` : "");
+    $("#m-desc").textContent = p.cat === "mode" || p.cat === "enfant" ? "Coton wax 100 %, teint à cœur. Coupe droite, finitions surpiquées. Lavage à 30 °C, à l'envers." : p.cat === "beaute" ? "Produit artisanal, sans parfum ajouté, conditionné dans notre atelier d'Abidjan." : "Pièce artisanale : chaque exemplaire est unique et peut légèrement varier.";
+    $("#m-sizes-wrap").style.display = p.sizes.length ? "" : "none";
+    $("#m-sizes").innerHTML = p.sizes.map((s) => `<button type="button" aria-pressed="${s === size}">${s}</button>`).join("");
+    show("#modal");
+  }
+  $("#m-sizes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; size = b.textContent; $("#m-sizes").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+  $("#m-add").addEventListener("click", () => {
+    if (current.sizes.length && !size) { toast("Choisissez une taille."); return; }
+    const key = `${current.id}|${size ?? ""}`;
+    cart.set(key, { p: current, size, qty: (cart.get(key)?.qty ?? 0) + 1 });
+    hide(); updateCart(); toast(`${current.name} ajouté au panier`);
+  });
+
+  // Cart
+  function updateCart() {
+    const items = [...cart.values()], n = items.reduce((s, i) => s + i.qty, 0), sub = items.reduce((s, i) => s + i.qty * i.p.price, 0);
+    const ship = sub === 0 || sub >= FREE_SHIPPING ? 0 : SHIPPING;
+    $("#count").textContent = n ? String(n) : "";
+    $("#lines").innerHTML = items.length ? [...cart.entries()].map(([k, i]) => `<div class="line"><div class="mini"><i style="background:${i.p.art};clip-path:${SHAPES[i.p.shape]}"></i></div><div><b>${i.p.name}</b><small>${i.size ? `Taille ${i.size} · ` : ""}${fcfa(i.p.price)}</small><div class="qty"><button type="button" data-k="${k}" data-d="-1" aria-label="Retirer un">−</button><span>${i.qty}</span><button type="button" data-k="${k}" data-d="1" aria-label="Ajouter un">+</button></div></div><button class="remove" type="button" data-k="${k}" data-d="x">Retirer</button></div>`).join("") : `<p class="empty">Votre panier est vide.</p>`;
+    $("#cart-foot").style.display = items.length ? "" : "none";
+    $("#subtotal").textContent = fcfa(sub); $("#shipping").textContent = ship ? fcfa(ship) : "Offerte"; $("#total").textContent = fcfa(sub + ship);
+    $("#ship-bar").style.width = `${Math.min(100, (sub / FREE_SHIPPING) * 100)}%`;
+    $("#ship-note").textContent = sub >= FREE_SHIPPING ? "La livraison est offerte." : `Plus que ${fcfa(FREE_SHIPPING - sub)} pour la livraison offerte.`;
+  }
+  $("#lines").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-k]"); if (!b) return;
+    const i = cart.get(b.dataset.k); if (!i) return;
+    if (b.dataset.d === "x") cart.delete(b.dataset.k); else { i.qty += Number(b.dataset.d); if (i.qty <= 0) cart.delete(b.dataset.k); }
+    updateCart();
+  });
+  $("#checkout").addEventListener("click", () => {
+    const items = [...cart.values()], sub = items.reduce((s, i) => s + i.qty * i.p.price, 0), ship = sub >= FREE_SHIPPING ? 0 : SHIPPING;
+    const pay = document.querySelector("input[name=pay]:checked").value;
+    const text = `Bonjour Kora, je souhaite commander :\n${items.map((i) => `• ${i.qty} × ${i.p.name}${i.size ? ` (${i.size})` : ""} : ${fcfa(i.qty * i.p.price)}`).join("\n")}\nLivraison : ${ship ? fcfa(ship) : "offerte"}\nTotal : ${fcfa(sub + ship)}\nPaiement : ${pay}`;
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  });
+
+  // Panels
+  const overlay = $("#overlay");
+  function show(sel) { const el = $(sel); el.classList.add("show"); el.setAttribute("aria-hidden", "false"); overlay.classList.add("show"); document.body.style.overflow = "hidden"; el.querySelector("[data-close]")?.focus(); }
+  function hide() { document.querySelectorAll(".drawer, .modal").forEach((el) => { el.classList.remove("show"); el.setAttribute("aria-hidden", "true"); }); overlay.classList.remove("show"); document.body.style.overflow = ""; }
+  $("#open-cart").addEventListener("click", () => show("#drawer"));
+  overlay.addEventListener("click", hide);
+  document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", hide));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+  const burger = document.querySelector(".burger"), links = $("#mobile-links");
+  burger.addEventListener("click", () => { const open = links.classList.toggle("open"); burger.setAttribute("aria-expanded", String(open)); });
+  links.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => links.classList.remove("open")));
+
+  let timer;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(timer); timer = setTimeout(() => t.classList.remove("show"), 2200); }
+  $("#news").addEventListener("submit", (e) => { e.preventDefault(); e.target.reset(); toast("Merci ! Votre code de bienvenue arrive par e-mail."); });
+
+  render(); updateCart();
+</script>
+</body>
+</html>
