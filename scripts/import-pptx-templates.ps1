@@ -42,6 +42,19 @@ foreach ($f in (New-Object System.Drawing.Text.InstalledFontCollection).Families
 $files = @(Get-ChildItem -Path $Source -Filter *.pptx -File | Where-Object { -not $_.Name.StartsWith("~$") })
 if ($files.Count -eq 0) { Write-Host "Aucun fichier .pptx dans $Source"; }
 
+# Previews of decks no longer in templates-pptx/ are removed, so old and new templates never mix.
+$keep = @($files | ForEach-Object {
+  $f = $_
+  $e = $catalog | Where-Object { $_.file -eq $f.Name } | Select-Object -First 1
+  if ($e -and $e.slug) { [string]$e.slug } else { Get-Slug ([IO.Path]::GetFileNameWithoutExtension($f.Name)) }
+})
+if (Test-Path $Out) {
+  Get-ChildItem $Out -Directory | Where-Object { $keep -notcontains $_.Name } | ForEach-Object {
+    Remove-Item $_.FullName -Recurse -Force
+    Write-Host "✗ aperçu retiré : $($_.Name)"
+  }
+}
+
 $app = $null
 $result = @()
 $problems = @()

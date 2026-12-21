@@ -41,3 +41,5 @@ Ce dossier sert à intégrer des modèles PowerPoint dans TechNova (Templates �
 ## Droits
 
 N'importez que des modèles que vous avez créés, ou dont la licence autorise la redistribution. Les modèles Canva ou SlidesCarnival, par exemple, ne peuvent pas être revendus ni redistribués comme modèles.
+
+> Les deux scripts retirent aussi les aperçus et les fichiers stockés des présentations qui ne sont plus dans `templates-pptx/` : anciens et nouveaux modèles ne se mélangent jamais.

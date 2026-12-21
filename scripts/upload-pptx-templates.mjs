@@ -4,7 +4,8 @@
 //   node --env-file=.env scripts/upload-pptx-templates.mjs   (or SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node …)
 //
 // (in PowerShell: $env:SUPABASE_URL="…"; $env:SUPABASE_SERVICE_ROLE_KEY="…"; node scripts/upload-pptx-templates.mjs)
-// The service role key stays on your computer; files already uploaded are replaced.
+// The service role key stays on your computer; files already uploaded are replaced, and files of decks no longer
+// listed in the manifest are deleted from the bucket (with an empty manifest, the bucket is emptied).
 import { readFileSync, readdirSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
@@ -31,3 +32,14 @@ for (const t of manifest) {
   done++; console.log(`✓ ${t.slug}.pptx (${(body.length / 1024 / 1024).toFixed(1)} Mo)`);
 }
 console.log(`${done} / ${manifest.length} fichier(s) envoyé(s).`);
+
+// Files of decks no longer in the catalogue are deleted, so old and new templates never mix.
+const keep = new Set(manifest.map((t) => `${t.slug}.pptx`));
+const { data: stored, error: listError } = await bucket.list("", { limit: 1000 });
+if (listError) { console.error(`Liste du stockage impossible : ${listError.message}`); process.exit(1); }
+const stale = (stored ?? []).map((o) => o.name).filter((n) => n.endsWith(".pptx") && !keep.has(n));
+if (stale.length) {
+  const { error } = await bucket.remove(stale);
+  if (error) console.error(`✗ suppression : ${error.message}`);
+  else { stale.forEach((n) => console.log(`✗ retiré du stockage : ${n}`)); console.log(`${stale.length} ancien(s) fichier(s) supprimé(s).`); }
+}
