@@ -4,7 +4,7 @@ import { loadCreation } from "@/lib/creations";
 import { FilePlus2, Search, Sparkles } from "lucide-react";
 import { DESIGN_FORMATS, type DesignFormatId } from "@/lib/design-formats";
 import { cn } from "@/lib/utils";
-import { DESIGN_TEMPLATES, blankTemplate, fieldValues } from "./designs";
+import { DESIGN_TEMPLATES, blankTemplate, fieldValues, templateById } from "./designs";
 import { DesignPreview, FittedPreview, useDesignFonts } from "./DesignPreview";
 import { DesignStudio, type SavedDesign } from "./DesignStudio";
 import { PptxSection } from "./PptxTemplates";
@@ -25,6 +25,9 @@ export function DesignGallery({ lang }: { lang: Lang }) {
   const [saved, setSaved] = useState<{ id: string; projectId: string | null; data: SavedDesign } | null>(null);
   // Opened from Projects: /dashboard/registry?section=design&creation=ID
   useEffect(() => {
+    // Opened from a chat file card (« Modifier dans Créativité »): the deck travels in the history state, not stored.
+    const preset = (window.history.state as { designPreset?: SavedDesign } | null)?.designPreset;
+    if (preset && templateById(preset.templateId)) { window.history.replaceState({ ...(window.history.state as object), designPreset: undefined }, ""); setSaved({ id: "", projectId: null, data: preset }); setOpenId(preset.templateId); return; }
     const id = new URLSearchParams(window.location.search).get("creation");
     if (!id) return;
     void loadCreation(id).then((c) => {

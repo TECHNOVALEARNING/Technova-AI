@@ -91,7 +91,7 @@ export const getOrganizationDashboard = createServerFn({ method: "POST" })
     const use = new Map(((usage ?? []) as { user_id: string; credits: number; requests: number; last_at: string | null }[]).map((r) => [r.user_id, r]));
     // Usage by feature: chat modes and Studio stages from chat_engine_costs, media from media_generations.
     const feature = (mode: string) =>
-      mode.startsWith("studio") ? "studio" : mode === "design" ? "design" : mode === "sheet" ? "sheet" : mode === "research" ? "research"
+      mode.startsWith("studio") ? "studio" : mode === "design" || mode === "doc_gen" ? "design" : mode === "sheet" ? "sheet" : mode === "research" ? "research"
         : mode === "api" ? "api" : mode === "files" ? "files" : mode.startsWith("audio") ? "audio" : mode === "music_lyrics" ? null : "chat";
     const byFeature = new Map<string, number>();
     for (const r of (engine ?? []) as { mode: string; credits: number }[]) { const k = feature(r.mode); if (k) byFeature.set(k, (byFeature.get(k) ?? 0) + (r.credits ?? 0)); }

@@ -10,7 +10,7 @@ const FCFA_PER_CREDIT = 0.85;
 const FCFA_PER_USD = 600;
 const MODE_LABELS: Record<string, string> = {
   eclair: "Chat · Éclair", equilibre: "Chat · Équilibré", expert: "Chat · Expert", smart: "Chat · Smart", studio_build: "Studio · construction", studio_plan: "Studio · plan",
-  studio_questions: "Studio · questions", studio_intent: "Studio · tri", design: "Créativité · rédaction IA", sheet: "Tableur · assistant IA", api: "API publique", files: "Fichiers et connaissances", research: "Recherche approfondie",
+  studio_questions: "Studio · questions", studio_intent: "Studio · tri", design: "Créativité · rédaction IA", sheet: "Tableur · assistant IA", doc_gen: "Chat · fichiers Office", api: "API publique", files: "Fichiers et connaissances", research: "Recherche approfondie",
 };
 
 export function AdminGrowth({ fr }: { fr: boolean }) {

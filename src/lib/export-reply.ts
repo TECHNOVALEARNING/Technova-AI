@@ -6,9 +6,9 @@ import type { Token, Tokens } from "marked";
 export type ExportFormat = "docx" | "xlsx" | "pptx" | "pdf" | "md" | "html" | "csv";
 
 const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "").replace(/^(\d{8})(\d{4})$/, "$1-$2");
-const fileName = (title: string, ext: string) => `${(title || "technova-reponse").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "technova-reponse"}-${stamp()}.${ext}`;
+export const fileName = (title: string, ext: string) => `${(title || "technova-reponse").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "technova-reponse"}-${stamp()}.${ext}`;
 
-function save(blob: Blob, name: string) {
+export function save(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { confirmDialog } from "@/components/ConfirmHost";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -47,6 +47,9 @@ import type { AudioTask, HumanizeTask } from "@/lib/text-tools";
 import { slashCommands, type SlashCommand } from "@/lib/plugins";
 import { useInstalledPlugins } from "@/lib/plugins-client";
 import { ArtifactPanel, StudioPlan, StudioQuestions, StudioTimeline } from "./Studio";
+import { DOC_KIND_LABEL, docRequestKind, type DocGenData, type DocKind } from "@/lib/doc-gen";
+// The file card pulls in the Créativité designs: loaded only when a conversation shows one.
+const DocCard = lazy(() => import("./DocCard").then((m) => ({ default: m.DocCard })));
 import { parseBuild, type StudioBuild, type StudioData, type StudioPlanData } from "@/lib/studio";
 import { featureMinTier, packSlugs, upgradeFeatureOf, upgradeSentence, type PlanFeature } from "@/lib/plans";
 import { savePref } from "@/lib/consent";
@@ -1367,6 +1370,10 @@ export function ThreadPage({ threadId }: { threadId: string }) {
       finally { setThinking(false); }
       return;
     }
+    // « Fais-moi un PowerPoint / un Word / un Excel… »: a file in a TechNova design (checked before images, so
+    // « un PowerPoint avec des images » stays a deck).
+    const docKind = choice.mode === "chat" && !humanizeTask && last?.role === "user" && request ? docRequestKind(request) : null;
+    if (docKind && last) { await makeDoc(docKind, request, history, last); return; }
     // A text to humanize may mention "créer une image": it is still a rewrite, never a media creation.
     const mediaRequest = choice.mode === "chat" && !humanizeTask && /(?:^|[^\p{L}])(?:g[ée]n[éèe]r\p{L}*|cr[ée]+\p{L}*|fai[st]\p{L}*|faire|fabriqu\p{L}*|dessin\p{L}*|produi[rst]\p{L}*|r[ée]alis\p{L}*|compos\p{L}*|imagin\p{L}*|generat\p{L}*|create|make|draw|design)(?![\p{L}])[\s\S]{0,110}?(?:^|[^\p{L}])(?:image|images|photo|photos|illustration|visuel|portrait|affiche|logo|picture|vid[ée]o|vid[ée]os|clip|animation|musique|chanson|morceau|jingle|beat|music|song|track)(?![\p{L}])/iu.test(request);
     if (last?.role === "user" && mediaRequest) {
@@ -1405,6 +1412,40 @@ export function ThreadPage({ threadId }: { threadId: string }) {
       await askQuestions(request); return;
     }
     await chatReply(history);
+  }
+  /** Asks /api/doc-gen for the file, then shows and saves its card (the file itself is built at download). */
+  async function makeDoc(kind: DocKind, request: string, history: UIMessage[], last: UIMessage) {
+    const textOf = (m: UIMessage) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
+    const context = history.slice(-7, -1).map((m) => `${m.role === "user" ? "User" : "TechNova"}: ${textOf(m)}`).filter((l) => !l.endsWith(": ")).join("\n\n").slice(-16_000);
+    const files = (last.parts as unknown as Array<{ type: string } & Partial<ChatFilePart>>).map((p, i) => ({ p, i })).filter(({ p }) => p.type === "file");
+    const fileIds = files.flatMap(({ p }) => { const id = indexedFileId(p.url); return id ? [id] : []; });
+    const pdfPart = files.find(({ p }) => p.mediaType === "application/pdf" && !indexedFileId(p.url));
+    const pdfUrl = pdfPart ? (pdfPart.p.url?.startsWith("data:") ? pdfPart.p.url : pendingMedia.get(mediaKey(last.id, pdfPart.i))) : undefined;
+    setThinking(true);
+    setResearchStatus(lang === "fr" ? `Création du fichier ${DOC_KIND_LABEL[kind].fr} dans un design TechNova…` : `Making the ${DOC_KIND_LABEL[kind].en} file in a TechNova design…`);
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      const ac = new AbortController(); abortRef.current = ac; setStreaming(true);
+      const res = await fetch("/api/doc-gen", {
+        signal: ac.signal,
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.session?.access_token ?? ""}` },
+        body: JSON.stringify({ kind, lang: lang === "en" ? "en" : "fr", request, context, fileIds, ...(pdfUrl && pdfUrl.length < 4_200_000 ? { pdf: { name: pdfPart?.p.filename ?? "document.pdf", url: pdfUrl } } : {}) }),
+      });
+      if (!res.ok) { await failWith(await res.text().catch(() => "")); return; }
+      const data = (await res.json()) as DocGenData;
+      const id = crypto.randomUUID();
+      const parts = [{ type: "data-doc", data }];
+      setMessages((prev) => [...prev, { id, role: "assistant", parts: parts as unknown as UIMessage["parts"] }]);
+      await supabase.from("chat_messages").insert({ thread_id: threadId, sdk_id: id, role: "assistant", parts: parts as unknown as Json });
+      notifyCreditsChanged();
+    } catch {
+      if (!abortRef.current?.signal.aborted) setError(t.actionError);
+    } finally {
+      setThinking(false);
+      setResearchStatus("");
+      setStreaming(false); abortRef.current = null;
+    }
   }
   function renderStudio(msgId: string, data: StudioData) {
     if (data.kind === "questions") return <StudioQuestions data={data} lang={lang} disabled={busy} onSubmit={(a) => void answerQuestions(msgId, data, a)} />;
@@ -1699,6 +1740,8 @@ export function ThreadPage({ threadId }: { threadId: string }) {
                       part.text ? (message.role === "assistant" && hasLearnBlocks(part.text) ? <LearnReply key={index} text={part.text} lang={lang === "en" ? "en" : "fr"} /> : <MessageResponse key={index}>{part.text}</MessageResponse>) : null
                     ) : (part.type as string) === "data-studio" ? (
                       <div key={index} className="w-full">{renderStudio(message.id, (part as unknown as { data: StudioData }).data)}</div>
+                    ) : (part.type as string) === "data-doc" ? (
+                      <Suspense key={index} fallback={<div className="h-40 w-full max-w-[600px] animate-pulse rounded-2xl bg-secondary" />}><DocCard data={(part as unknown as { data: DocGenData }).data} lang={lang === "en" ? "en" : "fr"} /></Suspense>
                     ) : (part.type as string) === "data-media" ? (
                       <ChatMedia key={index} data={(part as unknown as { data: ChatMediaData }).data} lang={lang} onBroken={reloadMedia} onEdit={startEdit} />
                     ) : part.type === "file" ? (

@@ -5,6 +5,7 @@ import { DESIGN_FORMATS, designAiCredits } from "@/lib/design-formats";
 import { DESIGN_FONTS } from "@/lib/design-fonts";
 import { FUNCTION_MENU } from "@/lib/sheet/formula";
 import { SHEET_AI_CREDITS, SHEET_AI_PER_10_MIN, SHEET_AI_PER_DAY, SHEET_PDF_CREDITS } from "@/lib/sheet/limits";
+import { DOC_GEN_CREDITS, DOC_GEN_RESERVE } from "@/lib/doc-gen";
 import { VIDEO_DURATION_CHOICES, VIDEO_MAX_SECONDS, VIDEO_MIN_SECONDS, mediaTiers, videoCredits } from "@/lib/media-models";
 
 // Feature guides, part 5 (documentation 1.6): Créativité (TechNova Design), TechNova Tableur, image / music / video
@@ -17,7 +18,7 @@ const sheetTemplates = 14;
 type Guide5 = {
   design: { title: string; intro: string; steps: [string, string][]; toolsTitle: string; tools: [string, string][]; formatsTitle: string; shareTitle: string; share: string[]; invite: string; storage: string; price: string; legal: string };
   sheet: { title: string; intro: string; start: string[]; featuresTitle: string; features: [string, string][]; fnTitle: string; fnNote: string; aiTitle: string; ai: string[]; ioTitle: string; io: [string, string][]; keysTitle: string; keys: [string, string][]; storage: string };
-  media: { title: string; intro: string; table: [string, string][]; videoTitle: string; video: string; note: string };
+  media: { title: string; intro: string; table: [string, string][]; videoTitle: string; video: string; note: string; officeTitle: string; office: string; officeList: string[]; officePrice: string };
   news: { title: string; intro: string; items: [string, string][] };
   ill: { add: string; emojis: string; pages: string; share: string; publish: string; formula: string; assistant: string; apply: string; aiMsg: string; product: string; qty: string; total: string; chart: string };
 };
@@ -64,6 +65,10 @@ const g5: Record<SiteLang, Guide5> = {
       videoTitle: "La durée des vidéos",
       video: `Une vidéo dure de ${VIDEO_MIN_SECONDS} à ${VIDEO_MAX_SECONDS} secondes. Indiquez-la dans votre demande (« une vidéo de 8 secondes ») ou choisissez-la dans le parcours vidéo (5, 8, 10 ou 15 s) ; sans précision, elle dure 5 secondes. Le prix suit la durée, seconde par seconde.`,
       note: "La vidéo est réservée aux forfaits qui l'incluent : le verrou s'affiche avant le moindre clic.",
+      officeTitle: "Fichiers PowerPoint, Word et Excel depuis le chat",
+      office: "Demandez simplement dans le chat « fais-moi un PowerPoint… », « rédige un rapport Word… » ou « crée un tableau Excel… ». TechNova choisit le design de présentation qui convient le mieux à votre sujet parmi ses propres modèles (pitch, rapport, formation, agence…) et une palette, puis rédige tout le contenu ; vous pouvez joindre un document (PDF, Word, Excel…) pour qu'il en parte.",
+      officeList: ["Une carte montre l'aperçu (diapositives, page Word ou tableau) avec un bouton « Télécharger » : .pptx, .docx ou .xlsx modifiables dans PowerPoint, Word, Excel, Google ou LibreOffice.","Les présentations s'ouvrent aussi dans Créativité (« Modifier dans Créativité ») pour changer textes, couleurs et images avant export.","Les tableaux Excel gardent de vraies formules (totaux, SOMME.SI…), des formats FCFA, dates et pourcentages, une ligne d'en-tête figée et des filtres.","Ce que l'IA ne peut pas savoir (votre nom, vos chiffres, vos contacts) est laissé entre crochets à compléter, jamais inventé."],
+      officePrice: `Prix : ${DOC_GEN_CREDITS} crédits par fichier, ou le coût réel s'il est plus élevé (${DOC_GEN_RESERVE} au plus). Rien n'est facturé si la création échoue.`,
     },
     news: {
       title: "Nouveautés de la version 1.6",
@@ -110,6 +115,10 @@ const g5: Record<SiteLang, Guide5> = {
       videoTitle: "Video length",
       video: `A video lasts ${VIDEO_MIN_SECONDS} to ${VIDEO_MAX_SECONDS} seconds. Say it in your request ("an 8-second video") or choose it in the video journey (5, 8, 10 or 15 s); otherwise it lasts 5 seconds. The price follows the length, second by second.`,
       note: "Video is reserved to the plans that include it: the lock shows before any click.",
+      officeTitle: "PowerPoint, Word and Excel files from the chat",
+      office: "Just ask in the chat: “make me a PowerPoint…”, “write a Word report…” or “create an Excel sheet…”. TechNova picks the presentation design that best fits your subject among its own templates (pitch, report, training, agency…) and a palette, then writes all the content; you can attach a document (PDF, Word, Excel…) for it to work from.",
+      officeList: ["A card shows the preview (slides, Word page or table) with a “Download” button: .pptx, .docx or .xlsx files you can edit in PowerPoint, Word, Excel, Google or LibreOffice.","Presentations also open in Creativity (“Edit in Creativity”) to change texts, colours and pictures before exporting.","Excel sheets keep real formulas (totals, SUMIF…), FCFA, date and percent formats, a frozen header row and filters.","What the AI cannot know (your name, your figures, your contacts) is left in brackets for you to fill in, never invented."],
+      officePrice: `Price: ${DOC_GEN_CREDITS} credits per file, or the real cost when higher (${DOC_GEN_RESERVE} at most). Nothing is charged if the creation fails.`,
     },
     news: {
       title: "What's new in version 1.6",
@@ -156,6 +165,10 @@ const g5: Record<SiteLang, Guide5> = {
       videoTitle: "Duración de los vídeos",
       video: `Un vídeo dura de ${VIDEO_MIN_SECONDS} a ${VIDEO_MAX_SECONDS} segundos. Indíquelo en su solicitud o elíjalo en el recorrido (5, 8, 10 o 15 s); sin precisión dura 5 segundos. El precio sigue la duración, segundo a segundo.`,
       note: "El vídeo está reservado a los planes que lo incluyen: el candado aparece antes de cualquier clic.",
+      officeTitle: "Archivos PowerPoint, Word y Excel desde el chat",
+      office: "Pida simplemente en el chat «hazme un PowerPoint…», «redacta un informe Word…» o «crea una tabla Excel…». TechNova elige el diseño de presentación que mejor encaja con su tema entre sus propias plantillas (pitch, informe, formación, agencia…) y una paleta, y redacta todo el contenido; puede adjuntar un documento (PDF, Word, Excel…) como base.",
+      officeList: ["Una tarjeta muestra la vista previa (diapositivas, página Word o tabla) con un botón «Descargar»: archivos .pptx, .docx o .xlsx editables en PowerPoint, Word, Excel, Google o LibreOffice.","Las presentaciones también se abren en Creatividad («Editar en Creatividad») para cambiar textos, colores e imágenes antes de exportar.","Las hojas Excel conservan fórmulas reales (totales, SUMAR.SI…), formatos FCFA, fechas y porcentajes, una fila de encabezado fija y filtros.","Lo que la IA no puede saber (su nombre, sus cifras, sus contactos) queda entre corchetes para completar, nunca inventado."],
+      officePrice: `Precio: ${DOC_GEN_CREDITS} créditos por archivo, o el coste real si es mayor (${DOC_GEN_RESERVE} como máximo). No se cobra nada si la creación falla.`,
     },
     news: {
       title: "Novedades de la versión 1.6",
@@ -202,6 +215,10 @@ const g5: Record<SiteLang, Guide5> = {
       videoTitle: "Duração dos vídeos",
       video: `Um vídeo dura de ${VIDEO_MIN_SECONDS} a ${VIDEO_MAX_SECONDS} segundos. Diga no seu pedido ou escolha no percurso (5, 8, 10 ou 15 s); sem precisar, dura 5 segundos. O preço acompanha a duração, segundo a segundo.`,
       note: "O vídeo é reservado aos planos que o incluem: o cadeado aparece antes de qualquer clique.",
+      officeTitle: "Arquivos PowerPoint, Word e Excel a partir do chat",
+      office: "Peça simplesmente no chat «faz-me um PowerPoint…», «redige um relatório Word…» ou «cria uma tabela Excel…». O TechNova escolhe o design de apresentação que melhor combina com o seu tema entre os seus próprios modelos (pitch, relatório, formação, agência…) e uma paleta, e redige todo o conteúdo; pode anexar um documento (PDF, Word, Excel…) como base.",
+      officeList: ["Um cartão mostra a pré-visualização (diapositivos, página Word ou tabela) com um botão «Baixar»: arquivos .pptx, .docx ou .xlsx editáveis no PowerPoint, Word, Excel, Google ou LibreOffice.","As apresentações também abrem na Criatividade («Editar na Criatividade») para mudar textos, cores e imagens antes de exportar.","As folhas Excel mantêm fórmulas reais (totais, SOMASE…), formatos FCFA, datas e percentagens, uma linha de cabeçalho fixa e filtros.","O que a IA não pode saber (o seu nome, os seus números, os seus contactos) fica entre colchetes para completar, nunca inventado."],
+      officePrice: `Preço: ${DOC_GEN_CREDITS} créditos por arquivo, ou o custo real se for maior (${DOC_GEN_RESERVE} no máximo). Nada é cobrado se a criação falhar.`,
     },
     news: {
       title: "Novidades da versão 1.6",
@@ -363,6 +380,11 @@ export function featureGuideBlocks5(lang: SiteLang): { id: string; title: string
           <tbody>{(["video_fast", "video_quality"] as const).map((tier) => <tr key={tier} className="border-t border-border"><td className="px-3 py-2 text-left font-medium">{mediaTiers[tier][ui]}</td>{VIDEO_DURATION_CHOICES.map((sec) => <td key={sec} className="px-3 py-2 tabular-nums">{videoCredits(tier, sec)}</td>)}</tr>)}</tbody></table>
       </div>
       <Note icon={ShieldCheck} tint="#6b7280">{m.note}</Note>
+      <h3 id="fichiers-office" className={sub}>{m.officeTitle}</h3>
+      <p className={p}>{m.office}</p>
+      <div className="mt-4 grid gap-2 sm:grid-cols-3">{([["PowerPoint", ".pptx", "#c43e1c"], ["Word", ".docx", "#185abd"], ["Excel", ".xlsx", "#107c41"]] as const).map(([n, e, c]) => <div key={n} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm"><span className="grid size-10 place-items-center rounded-xl text-sm font-bold text-white" style={{ background: c }}>{n[0]}</span><div><p className="text-sm font-semibold">{n}</p><p className="text-xs text-muted-foreground">{e}</p></div></div>)}</div>
+      <ul className="mt-4 space-y-2">{m.officeList.map((x) => <li key={x} className="flex gap-2 text-sm"><Check className="mt-0.5 size-4 shrink-0 text-[#16a34a]" /><span>{x}</span></li>)}</ul>
+      <Note icon={Coins} tint="#ca8a04">{m.officePrice}</Note>
     </> },
   ];
 }

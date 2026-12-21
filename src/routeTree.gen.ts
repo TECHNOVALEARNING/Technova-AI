@@ -32,6 +32,7 @@ import { Route as ApiAudioSummaryRouteImport } from './routes/api/audio-summary'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDesignAiRouteImport } from './routes/api/design-ai'
 import { Route as ApiDesignToolsRouteImport } from './routes/api/design-tools'
+import { Route as ApiDocGenRouteImport } from './routes/api/doc-gen'
 import { Route as ApiResearchRouteImport } from './routes/api/research'
 import { Route as ApiSheetAiRouteImport } from './routes/api/sheet-ai'
 import { Route as ApiStudioRouteImport } from './routes/api/studio'
@@ -189,6 +190,11 @@ const ApiDesignAiRoute = ApiDesignAiRouteImport.update({
 const ApiDesignToolsRoute = ApiDesignToolsRouteImport.update({
   id: '/api/design-tools',
   path: '/api/design-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDocGenRoute = ApiDocGenRouteImport.update({
+  id: '/api/doc-gen',
+  path: '/api/doc-gen',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiResearchRoute = ApiResearchRouteImport.update({
@@ -459,6 +465,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/api/design-ai': typeof ApiDesignAiRoute
   '/api/design-tools': typeof ApiDesignToolsRoute
+  '/api/doc-gen': typeof ApiDocGenRoute
   '/api/research': typeof ApiResearchRoute
   '/api/sheet-ai': typeof ApiSheetAiRoute
   '/api/studio': typeof ApiStudioRoute
@@ -526,6 +533,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/api/design-ai': typeof ApiDesignAiRoute
   '/api/design-tools': typeof ApiDesignToolsRoute
+  '/api/doc-gen': typeof ApiDocGenRoute
   '/api/research': typeof ApiResearchRoute
   '/api/sheet-ai': typeof ApiSheetAiRoute
   '/api/studio': typeof ApiStudioRoute
@@ -596,6 +604,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/api/design-ai': typeof ApiDesignAiRoute
   '/api/design-tools': typeof ApiDesignToolsRoute
+  '/api/doc-gen': typeof ApiDocGenRoute
   '/api/research': typeof ApiResearchRoute
   '/api/sheet-ai': typeof ApiSheetAiRoute
   '/api/studio': typeof ApiStudioRoute
@@ -666,6 +675,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/design-ai'
     | '/api/design-tools'
+    | '/api/doc-gen'
     | '/api/research'
     | '/api/sheet-ai'
     | '/api/studio'
@@ -733,6 +743,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/design-ai'
     | '/api/design-tools'
+    | '/api/doc-gen'
     | '/api/research'
     | '/api/sheet-ai'
     | '/api/studio'
@@ -802,6 +813,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/design-ai'
     | '/api/design-tools'
+    | '/api/doc-gen'
     | '/api/research'
     | '/api/sheet-ai'
     | '/api/studio'
@@ -870,6 +882,7 @@ export interface RootRouteChildren {
   ApiChatRoute: typeof ApiChatRoute
   ApiDesignAiRoute: typeof ApiDesignAiRoute
   ApiDesignToolsRoute: typeof ApiDesignToolsRoute
+  ApiDocGenRoute: typeof ApiDocGenRoute
   ApiResearchRoute: typeof ApiResearchRoute
   ApiSheetAiRoute: typeof ApiSheetAiRoute
   ApiStudioRoute: typeof ApiStudioRoute
@@ -1056,6 +1069,13 @@ declare module '@tanstack/react-router' {
       path: '/api/design-tools'
       fullPath: '/api/design-tools'
       preLoaderRoute: typeof ApiDesignToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/doc-gen': {
+      id: '/api/doc-gen'
+      path: '/api/doc-gen'
+      fullPath: '/api/doc-gen'
+      preLoaderRoute: typeof ApiDocGenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/research': {
@@ -1462,6 +1482,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiChatRoute: ApiChatRoute,
   ApiDesignAiRoute: ApiDesignAiRoute,
   ApiDesignToolsRoute: ApiDesignToolsRoute,
+  ApiDocGenRoute: ApiDocGenRoute,
   ApiResearchRoute: ApiResearchRoute,
   ApiSheetAiRoute: ApiSheetAiRoute,
   ApiStudioRoute: ApiStudioRoute,
