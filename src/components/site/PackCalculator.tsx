@@ -13,7 +13,7 @@ const studioSite = STUDIO_COST.questions + STUDIO_COST.plan + STUDIO_COST.build;
 const uses = [
   { key: "eclair", icon: MessageCircle, credits: chatTierCredits("eclair", false, 0), minTier: 0 },
   { key: "equilibre", icon: Sparkles, credits: chatTierCredits("equilibre", false, 0), minTier: 0 },
-  { key: "image", icon: ImageIcon, credits: mediaTiers.image_rapide.credits, minTier: 0 },
+  { key: "image", icon: ImageIcon, credits: mediaTiers.image_hd.credits, minTier: 0 },
   { key: "music", icon: Music2, credits: mediaTiers.musique.credits, minTier: 0 },
   { key: "video", icon: Clapperboard, credits: mediaTiers.video_fast.credits, minTier: 2 },
   { key: "site", icon: Globe, credits: studioSite, minTier: 1 },

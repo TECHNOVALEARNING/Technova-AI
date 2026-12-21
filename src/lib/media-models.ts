@@ -17,6 +17,8 @@ export type MediaModel = {
   durations?: number[];
   extra?: Record<string, unknown>;
   cheap?: boolean;
+  /** kie.ai model actually called when it differs from id (the edit choice runs the HD engine). */
+  engine?: string;
 };
 
 const all5: MediaRatio[] = ["1:1", "16:9", "9:16", "4:3", "3:4"];
@@ -97,9 +99,8 @@ const kieEngines: MediaModel[] = [
 ];
 
 /** The media choices sold in TechNova, at a fixed price (docs/prompt-v6.3.md §3). Engines are never shown. */
-export type MediaTier = "image_rapide" | "image_hd" | "video_fast" | "video_quality" | "musique";
+export type MediaTier = "image_hd" | "video_fast" | "video_quality" | "musique";
 export const mediaTiers: Record<MediaTier, { engine: string; credits: number; fr: string; en: string }> = {
-  image_rapide: { engine: "seedream/5-flash-text-to-image", credits: 35, fr: "Image rapide", en: "Quick image" },
   image_hd: { engine: "nano-banana-2", credits: 50, fr: "Image HD", en: "HD image" },
   video_fast: { engine: "bytedance/seedance-2-fast", credits: 350, fr: "Vidéo rapide", en: "Quick video" },
   video_quality: { engine: "kling-3.0-omni/text-to-video", credits: 1800, fr: "Vidéo qualité", en: "Quality video" },
@@ -113,21 +114,25 @@ export const videoCredits = (tier: "video_fast" | "video_quality", seconds: numb
 
 export const mediaModels: MediaModel[] = (Object.keys(mediaTiers) as MediaTier[]).map((tier) => {
   const engine = kieEngines.find((m) => m.id === mediaTiers[tier].engine)!;
-  return { ...engine, label: mediaTiers[tier].fr, provider: "TechNova", cheap: tier === "image_rapide" || tier === "video_fast" };
+  return { ...engine, label: mediaTiers[tier].fr, provider: "TechNova", cheap: tier === "video_fast" };
 });
 
-/** Edits an existing image ("Modifier" on a generated image), priced like a quick image. */
-export const imageEditModel: MediaModel = { id: "google/nano-banana-edit", label: "Retouche d’image", provider: "TechNova", kind: "image", size: "aspect_ratio", ratios: all5 };
-const IMAGE_EDIT_CREDITS = 35;
+/** Edits an existing image ("Modifier" on a generated image) with the HD engine, so text stays sharp; priced like an
+ *  HD image (kie.ai bills nano-banana-2 the same for editing). Its own id keeps edits apart in labels and cost reports. */
+export const imageEditModel: MediaModel = { id: "nano-banana-2-edit", engine: mediaTiers.image_hd.engine, label: "Retouche d’image", provider: "TechNova", kind: "image", size: "aspect_ratio", ratios: all5, extra: { resolution: "1K" } };
+const IMAGE_EDIT_CREDITS = mediaTiers.image_hd.credits;
+/** Older edits, made with the previous edit engine, keep their label. */
+const LEGACY_EDIT_IDS = ["google/nano-banana-edit"];
 
 /** Name shown for a generation: its choice, or a plain kind for creations made before the fixed prices. */
 export function mediaLabel(modelId: string, kind: string): string {
-  const found = mediaModels.find((m) => m.id === modelId) ?? (modelId === imageEditModel.id ? imageEditModel : undefined);
+  const found = mediaModels.find((m) => m.id === modelId) ?? (modelId === imageEditModel.id || LEGACY_EDIT_IDS.includes(modelId) ? imageEditModel : undefined);
   if (found) return found.label;
   return kind === "video" ? "Vidéo" : kind === "music" ? "Musique" : "Image";
 }
 
-export const defaultImageModel = mediaTiers.image_rapide.engine;
+/** Every image is made with the HD engine: text, diagrams and posters stay readable. */
+export const defaultImageModel = mediaTiers.image_hd.engine;
 export const defaultVideoModel = mediaTiers.video_fast.engine;
 export const qualityImageModel = mediaTiers.image_hd.engine;
 export const qualityVideoModel = mediaTiers.video_quality.engine;

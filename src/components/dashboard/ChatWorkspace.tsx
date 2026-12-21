@@ -54,7 +54,7 @@ import { PENDING_PACK_KEY } from "@/lib/public-pricing";
 import { useOrgDisabled } from "@/lib/org-client";
 import { RESEARCH_MAX_CREDITS, splitResearchStream } from "@/lib/research";
 import { DESIGN_DRAFT_KEY } from "@/lib/design-library";
-import { defaultImageModel, defaultMusicModel, defaultVideoModel, imageEditModel, MEDIA_VIDEO_SECONDS, mediaLabel, qualityImageModel, qualityVideoModel, videoSecondsFrom, type MediaKind } from "@/lib/media-models";
+import { defaultImageModel, defaultMusicModel, defaultVideoModel, imageEditModel, MEDIA_VIDEO_SECONDS, mediaLabel, qualityVideoModel, videoSecondsFrom, type MediaKind } from "@/lib/media-models";
 import { ChatMedia, type ChatMediaData } from "./ChatMedia";
 
 type Mode = "chat" | "create";
@@ -1347,7 +1347,7 @@ export function ThreadPage({ threadId }: { threadId: string }) {
     if (last?.role === "user" && mediaRequest) {
       const kind: MediaKind = /\b(?:musique|chanson|morceau|jingle|beat|music|song|track)\b/i.test(request) ? "music" : /\b(?:vid[ée]o|video|clip|animation)\b/i.test(request) ? "video" : "image";
       const quality = /\b(?:hd|haute (?:qualit[ée]|d[ée]finition)|qualit[ée]|4k|high quality|quality|detailed|d[ée]taill[ée]e?)\b/i.test(request);
-      const mediaModel = kind === "image" ? (quality ? qualityImageModel : defaultImageModel) : kind === "video" ? (quality ? qualityVideoModel : defaultVideoModel) : defaultMusicModel;
+      const mediaModel = kind === "image" ? defaultImageModel : kind === "video" ? (quality ? qualityVideoModel : defaultVideoModel) : defaultMusicModel;
       const aspectRatio = /\b(?:9:16|portrait|vertical|story|reel)\b/i.test(request) ? "9:16" : /\b(?:1:1|carr[ée]|square)\b/i.test(request) ? "1:1" : "16:9";
       setThinking(true);
       try {

@@ -60,7 +60,7 @@ const g5: Record<SiteLang, Guide5> = {
     media: {
       title: "Créer des images, de la musique et des vidéos",
       intro: "Sous la zone de message, « Création de musique » et « Création de vidéo » ouvrent un parcours guidé ; une image se demande simplement dans le chat (« génère une image de… »). Les créations sont gardées 14 jours : téléchargez-les. Une création qui échoue est remboursée.",
-      table: [[mediaTiers.image_rapide.fr, `${mediaTiers.image_rapide.credits} crédits`], [mediaTiers.image_hd.fr, `${mediaTiers.image_hd.credits} crédits`], [mediaTiers.musique.fr, `${mediaTiers.musique.credits} crédits`], [mediaTiers.video_fast.fr, `${mediaTiers.video_fast.credits} crédits pour 5 secondes`], [mediaTiers.video_quality.fr, `${mediaTiers.video_quality.credits} crédits pour 5 secondes`]],
+      table: [[mediaTiers.image_hd.fr, `${mediaTiers.image_hd.credits} crédits (toutes les images, textes lisibles)`], ["Retouche d'image", `${mediaTiers.image_hd.credits} crédits`], [mediaTiers.musique.fr, `${mediaTiers.musique.credits} crédits`], [mediaTiers.video_fast.fr, `${mediaTiers.video_fast.credits} crédits pour 5 secondes`], [mediaTiers.video_quality.fr, `${mediaTiers.video_quality.credits} crédits pour 5 secondes`]],
       videoTitle: "La durée des vidéos",
       video: `Une vidéo dure de ${VIDEO_MIN_SECONDS} à ${VIDEO_MAX_SECONDS} secondes. Indiquez-la dans votre demande (« une vidéo de 8 secondes ») ou choisissez-la dans le parcours vidéo (5, 8, 10 ou 15 s) ; sans précision, elle dure 5 secondes. Le prix suit la durée, seconde par seconde.`,
       note: "La vidéo est réservée aux forfaits qui l'incluent : le verrou s'affiche avant le moindre clic.",
@@ -106,7 +106,7 @@ const g5: Record<SiteLang, Guide5> = {
     media: {
       title: "Create pictures, music and videos",
       intro: "Under the message box, \"Create a song\" and \"Create a video\" open a guided journey; for a picture, just ask in the chat (\"generate a picture of…\"). Creations are kept 14 days: download them. A failed creation is refunded.",
-      table: [[mediaTiers.image_rapide.en, `${mediaTiers.image_rapide.credits} credits`], [mediaTiers.image_hd.en, `${mediaTiers.image_hd.credits} credits`], [mediaTiers.musique.en, `${mediaTiers.musique.credits} credits`], [mediaTiers.video_fast.en, `${mediaTiers.video_fast.credits} credits for 5 seconds`], [mediaTiers.video_quality.en, `${mediaTiers.video_quality.credits} credits for 5 seconds`]],
+      table: [[mediaTiers.image_hd.en, `${mediaTiers.image_hd.credits} credits (every image, readable text)`], ["Image edit", `${mediaTiers.image_hd.credits} credits`], [mediaTiers.musique.en, `${mediaTiers.musique.credits} credits`], [mediaTiers.video_fast.en, `${mediaTiers.video_fast.credits} credits for 5 seconds`], [mediaTiers.video_quality.en, `${mediaTiers.video_quality.credits} credits for 5 seconds`]],
       videoTitle: "Video length",
       video: `A video lasts ${VIDEO_MIN_SECONDS} to ${VIDEO_MAX_SECONDS} seconds. Say it in your request ("an 8-second video") or choose it in the video journey (5, 8, 10 or 15 s); otherwise it lasts 5 seconds. The price follows the length, second by second.`,
       note: "Video is reserved to the plans that include it: the lock shows before any click.",
@@ -152,7 +152,7 @@ const g5: Record<SiteLang, Guide5> = {
     media: {
       title: "Crear imágenes, música y vídeos",
       intro: "Bajo el cuadro de mensaje, «Crear música» y «Crear vídeo» abren un recorrido guiado; una imagen se pide en el chat. Las creaciones se guardan 14 días: descárguelas. Una creación fallida se reembolsa.",
-      table: [[mediaTiers.image_rapide.en, `${mediaTiers.image_rapide.credits} créditos`], [mediaTiers.image_hd.en, `${mediaTiers.image_hd.credits} créditos`], [mediaTiers.musique.en, `${mediaTiers.musique.credits} créditos`], [mediaTiers.video_fast.en, `${mediaTiers.video_fast.credits} créditos por 5 segundos`], [mediaTiers.video_quality.en, `${mediaTiers.video_quality.credits} créditos por 5 segundos`]],
+      table: [[mediaTiers.image_hd.en, `${mediaTiers.image_hd.credits} créditos (todas las imágenes, texto legible)`], ["Retoque de imagen", `${mediaTiers.image_hd.credits} créditos`], [mediaTiers.musique.en, `${mediaTiers.musique.credits} créditos`], [mediaTiers.video_fast.en, `${mediaTiers.video_fast.credits} créditos por 5 segundos`], [mediaTiers.video_quality.en, `${mediaTiers.video_quality.credits} créditos por 5 segundos`]],
       videoTitle: "Duración de los vídeos",
       video: `Un vídeo dura de ${VIDEO_MIN_SECONDS} a ${VIDEO_MAX_SECONDS} segundos. Indíquelo en su solicitud o elíjalo en el recorrido (5, 8, 10 o 15 s); sin precisión dura 5 segundos. El precio sigue la duración, segundo a segundo.`,
       note: "El vídeo está reservado a los planes que lo incluyen: el candado aparece antes de cualquier clic.",
@@ -198,7 +198,7 @@ const g5: Record<SiteLang, Guide5> = {
     media: {
       title: "Criar imagens, música e vídeos",
       intro: "Sob a área de mensagem, «Criar música» e «Criar vídeo» abrem um percurso guiado; uma imagem se pede no chat. As criações ficam 14 dias: baixe-as. Uma criação que falha é reembolsada.",
-      table: [[mediaTiers.image_rapide.en, `${mediaTiers.image_rapide.credits} créditos`], [mediaTiers.image_hd.en, `${mediaTiers.image_hd.credits} créditos`], [mediaTiers.musique.en, `${mediaTiers.musique.credits} créditos`], [mediaTiers.video_fast.en, `${mediaTiers.video_fast.credits} créditos por 5 segundos`], [mediaTiers.video_quality.en, `${mediaTiers.video_quality.credits} créditos por 5 segundos`]],
+      table: [[mediaTiers.image_hd.en, `${mediaTiers.image_hd.credits} créditos (todas as imagens, texto legível)`], ["Edição de imagem", `${mediaTiers.image_hd.credits} créditos`], [mediaTiers.musique.en, `${mediaTiers.musique.credits} créditos`], [mediaTiers.video_fast.en, `${mediaTiers.video_fast.credits} créditos por 5 segundos`], [mediaTiers.video_quality.en, `${mediaTiers.video_quality.credits} créditos por 5 segundos`]],
       videoTitle: "Duração dos vídeos",
       video: `Um vídeo dura de ${VIDEO_MIN_SECONDS} a ${VIDEO_MAX_SECONDS} segundos. Diga no seu pedido ou escolha no percurso (5, 8, 10 ou 15 s); sem precisar, dura 5 segundos. O preço acompanha a duração, segundo a segundo.`,
       note: "O vídeo é reservado aos planos que o incluem: o cadeado aparece antes de qualquer clique.",

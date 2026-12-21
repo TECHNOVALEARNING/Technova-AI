@@ -45,8 +45,8 @@ Autres coûts :
 
 | Action | Crédits |
 |---|---|
-| Image rapide | 35 |
-| Image HD | 50 |
+| Image HD (toutes les images) | 50 |
+| Retouche d'image (moteur HD) | 50 |
 | Vidéo rapide | 350 |
 | Vidéo qualité | 1 800 |
 | Musique | 130 |

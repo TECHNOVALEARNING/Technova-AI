@@ -149,7 +149,7 @@ export const createMediaGeneration = createServerFn({ method: "POST" })
       const original = Array.isArray(source.result_urls) ? (source.result_urls as unknown[]).filter((u): u is string => typeof u === "string") : [];
       const urls = expired ? [] : (await signedMediaUrls(source)) ?? original;
       if (!urls.length) throw new Error("Cette image n’est plus disponible (conservation 14 jours).");
-      built.input["image_urls"] = [urls[0]];
+      built.input["image_input"] = [urls[0]];
       built.input["output_format"] = "png";
       if (["1:1", "16:9", "9:16", "4:3", "3:4"].includes(source.aspect_ratio)) built.input["aspect_ratio"] = source.aspect_ratio;
     }
@@ -165,7 +165,7 @@ export const createMediaGeneration = createServerFn({ method: "POST" })
     const refund = (label: string) => supabaseAdmin.from("credit_transactions").insert({ owner_id: ledgerOwner, amount: reserve, kind: "refund", label });
     let taskId: unknown;
     try {
-      const result = await kie("createTask", { method: "POST", body: JSON.stringify({ model, input: built.input }) });
+      const result = await kie("createTask", { method: "POST", body: JSON.stringify({ model: spec.engine ?? model, input: built.input }) });
       taskId = result["taskId"];
       if (typeof taskId !== "string") throw new Error("kie.ai n’a pas renvoyé d’identifiant de tâche.");
     } catch (e) {
