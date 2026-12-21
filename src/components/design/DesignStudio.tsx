@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Coins, ExternalLink, FileCode2, ImagePlus, Loader2, Palette as PaletteIcon, PenLine, Presentation, Printer, Rocket, Save, Share2, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Coins, ExternalLink, FileCode2, ImagePlus, Loader2, Palette as PaletteIcon, Paperclip, PenLine, Presentation, Printer, Rocket, Save, Share2, Sparkles, Trash2, Wand2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { confirmDialog } from "@/components/ConfirmHost";
@@ -14,6 +14,7 @@ import { DesignPreview, useDesignFonts } from "./DesignPreview";
 import { DesignEditor, readImage } from "./DesignEditor";
 import { SaveToProject } from "@/components/projects/SaveToProject";
 import { confirmAiCredits } from "@/lib/ai-credit-notice";
+import { DESIGN_SOURCE_ACCEPT, SourceError, readDesignSource, sourceErrorText, type DesignSource } from "@/lib/design-source";
 import { saveCreation, saveErrorText } from "@/lib/creations";
 import { DocPage, resizeDoc, templateToDoc, uid, type DesignDoc } from "./doc";
 import { downloadDocHtml, downloadDocPptx, printDoc, shareHtml } from "./design-export";
@@ -40,6 +41,9 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
   const [step, setStep] = useState(0);
   const [brief, setBrief] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
+  // Document the AI writes from (« Importer un fichier »), read in the browser, never stored.
+  const [source, setSource] = useState<DesignSource | null>(null);
+  const [reading, setReading] = useState(false);
   const [doc, setDoc] = useState<DesignDoc | null>(null);
   const builtFrom = useRef("");
   const [building, setBuilding] = useState(false);
@@ -62,7 +66,7 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
   useEffect(() => {
     if (!template) return;
     setPreviewPage(0);
-    setValues(fieldValues(template.layout.fields)); setPalette(template.palette); setBrief(""); builtFrom.current = "";
+    setValues(fieldValues(template.layout.fields)); setPalette(template.palette); setBrief(""); setSource(null); builtFrom.current = "";
     const fmt = formatById(template.format);
     // A blank page goes straight to the free editor with an empty page.
     if (saved && saved.data.templateId === templateId) {
@@ -112,7 +116,7 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
   const quickSave = () => { if (savedRef) void saveTo(title, savedRef.projectId).catch((e) => toast.error(saveErrorText(e instanceof Error ? e.message : "", lang === "fr"))); else setSaveOpen(true); };
 
   async function writeWithAi() {
-    if (brief.trim().length < 5 || aiBusy) return;
+    if ((brief.trim().length < 5 && !source) || aiBusy || reading) return;
     if (!(await confirmAiCredits("design", lang))) return;
     setAiBusy(true);
     try {
@@ -120,7 +124,7 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
       const res = await fetch("/api/design-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.session?.access_token ?? ""}` },
-        body: JSON.stringify({ format: template!.format, design: template!.layout.fr, brief, lang, fields: textFields.map((x) => ({ key: x.key, label: x.label, max: x.max ?? 200, current: values[x.key] ?? x.value })) }),
+        body: JSON.stringify({ format: template!.format, design: template!.layout.fr, brief, lang, ...(source ? { source: { name: source.name, ...(source.text ? { text: source.text } : {}), ...(source.pdf ? { pdf: source.pdf } : {}) } } : {}), fields: textFields.map((x) => ({ key: x.key, label: x.label, max: x.max ?? 200, current: values[x.key] ?? x.value })) }),
       });
       if (!res.ok) { toast.error((await res.text()) || tx(lang, "La rédaction a échoué.", "Writing failed.")); return; }
       const json = (await res.json()) as { fields: Record<string, string>; credits: number };
@@ -129,6 +133,13 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
       toast.success(tx(lang, `Textes rédigés · ${json.credits} crédits`, `Text written · ${json.credits} credits`));
     } catch { toast.error(tx(lang, "Connexion interrompue. Réessayez.", "Connection lost. Try again.")); }
     finally { setAiBusy(false); }
+  }
+  async function pickSource(file: File | undefined) {
+    if (!file) return;
+    setReading(true);
+    try { setSource(await readDesignSource(file)); }
+    catch (e) { toast.error(sourceErrorText(e instanceof SourceError ? e.message : "", lang === "fr")); }
+    finally { setReading(false); }
   }
   async function pickImage(key: string, file: File | undefined) {
     if (!file) return;
@@ -165,13 +176,30 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
               {step === 0 && <div className="space-y-4">
                 <div className="rounded-2xl border border-border bg-secondary/40 p-3.5">
                   <p className="flex items-center gap-2 text-[13px] font-semibold"><Sparkles className="size-4 text-[#6d5bd0]" />{tx(lang, "Rédiger avec l'IA", "Write with AI")}</p>
-                  <p className="mt-1 text-[11.5px] text-muted-foreground">{tx(lang, "Décrivez votre projet en une ou deux phrases : l'IA remplit tous les textes du modèle. Vous pourrez tout modifier ensuite.", "Describe your project in a sentence or two: the AI fills every text of the template. You can edit everything afterwards.")}</p>
+                  <p className="mt-1 text-[11.5px] text-muted-foreground">{tx(lang, "Décrivez votre projet en une ou deux phrases, ou importez un document (rapport, cours, tableau, présentation) : l'IA remplit tous les textes du modèle. Vous pourrez tout modifier ensuite.", "Describe your project in a sentence or two, or import a document (report, course, spreadsheet, presentation): the AI fills every text of the template. You can edit everything afterwards.")}</p>
                   <textarea className={cn(field, "mt-2 min-h-[72px] resize-y")} value={brief} maxLength={2000} onChange={(e) => setBrief(e.target.value)}
-                    placeholder={tx(lang, "Ex. : invitation au mariage de Fifamè et Jonas le 20 juin à Porto-Novo, cérémonie à 15 h puis dîner", "E.g. wedding invitation for Fifamè and Jonas on 20 June, ceremony at 3 pm then dinner")} />
-                  <button type="button" disabled={aiBusy || brief.trim().length < 5} onClick={() => void writeWithAi()}
-                    className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[12.5px] font-semibold text-background disabled:opacity-50">
-                    {aiBusy ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}{tx(lang, "Rédiger", "Write")}
-                  </button>
+                    placeholder={source ? tx(lang, "Ex. : fais un résumé clair de ce document pour une présentation à mon équipe", "E.g. make a clear summary of this document for a presentation to my team")
+                      : tx(lang, "Ex. : invitation au mariage de Fifamè et Jonas le 20 juin à Porto-Novo, cérémonie à 15 h puis dîner", "E.g. wedding invitation for Fifamè and Jonas on 20 June, ceremony at 3 pm then dinner")} />
+                  {source && <div className="mt-2 flex items-center gap-2 rounded-xl border border-border bg-background px-2.5 py-2">
+                    <Paperclip className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[12.5px] font-medium">{source.name}</span>
+                      <span className="block text-[11px] text-muted-foreground">{source.pdf ? tx(lang, "PDF scanné : l'IA lira les pages", "Scanned PDF: the AI will read the pages")
+                        : `${source.pages ? `${source.pages} ${tx(lang, "page(s) ou feuille(s)", "page(s) or sheet(s)")} · ` : ""}${source.chars.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB")} ${tx(lang, "caractères", "characters")}${source.cut ? tx(lang, " (début du document seulement)", " (start of the document only)") : ""}`}</span>
+                    </span>
+                    <button type="button" aria-label={tx(lang, "Retirer le fichier", "Remove the file")} onClick={() => setSource(null)} className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-secondary"><X className="size-3.5" /></button>
+                  </div>}
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button type="button" disabled={aiBusy || reading || (brief.trim().length < 5 && !source)} onClick={() => void writeWithAi()}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[12.5px] font-semibold text-background disabled:opacity-50">
+                      {aiBusy ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}{tx(lang, "Rédiger", "Write")}
+                    </button>
+                    <label className={cn("inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-[12.5px] font-semibold transition hover:bg-secondary focus-within:ring-2 focus-within:ring-ring/30", (aiBusy || reading) && "pointer-events-none opacity-50")}>
+                      {reading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}{reading ? tx(lang, "Lecture…", "Reading…") : source ? tx(lang, "Changer de fichier", "Change file") : tx(lang, "Importer un fichier", "Import a file")}
+                      <input type="file" accept={DESIGN_SOURCE_ACCEPT} className="sr-only" disabled={aiBusy || reading} onChange={(e) => { void pickSource(e.target.files?.[0]); e.target.value = ""; }} />
+                    </label>
+                  </div>
+                  <p className="mt-1.5 text-[10.5px] text-muted-foreground">{tx(lang, "PDF, Word, Excel, CSV, PowerPoint ou texte · lu dans votre navigateur, jamais conservé.", "PDF, Word, Excel, CSV, PowerPoint or text · read in your browser, never kept.")}</p>
                 </div>
                 {template.layout.fields.map((x) => <label key={x.key} className="block space-y-1">
                   <span className="text-[12px] font-medium text-foreground/80">{x.label}</span>

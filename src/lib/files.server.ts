@@ -5,6 +5,7 @@
 import { unzipSync, type UnzipFileInfo } from "fflate";
 import { kindLimits, kindOfFile, type FileKind } from "@/lib/file-types";
 import { creditCost } from "@/lib/model-pricing";
+import { decodeEntities, isPptxTextPart, isXlsxTextPart, pptxTextFrom, xlsxTextFrom } from "@/lib/office-text";
 
 export const FILES_BUCKET = "user-files";
 const EMBED_MODEL = "openai/text-embedding-3-small";
@@ -85,14 +86,6 @@ export function scan(bytes: Uint8Array, kind: FileKind, ext: string): string[] {
 }
 
 // ---------- EXTRACT ----------
-const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-function decodeEntities(s: string) {
-  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
-    if (e[0] === "#") { const n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ""; }
-    return entities[e.toLowerCase()] ?? m;
-  });
-}
-
 function decodeText(bytes: Uint8Array) {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes.subarray(2));
   if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes.subarray(2));
@@ -108,44 +101,17 @@ function htmlToText(html: string) {
     .replace(/[ \t]+/g, " ").replace(/\n\s*\n\s*/g, "\n\n").trim();
 }
 
-const xmlText = (xml: string, tag: string) => [...xml.matchAll(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => decodeEntities(m[1] ?? ""));
-
 function unzipSafe(bytes: Uint8Array, want: (name: string) => boolean) {
   const state = { count: 0, total: 0 };
   return unzipSync(bytes, { filter: (info) => { zipEntriesSafe(info, state); return info.originalSize <= ZIP_LIMITS.entry && want(info.name); } });
 }
 
 function xlsxText(bytes: Uint8Array) {
-  const files = unzipSafe(bytes, (n) => n === "xl/sharedStrings.xml" || n === "xl/workbook.xml" || /^xl\/worksheets\/sheet\d+\.xml$/.test(n));
-  const dec = new TextDecoder();
-  const shared = files["xl/sharedStrings.xml"] ? [...dec.decode(files["xl/sharedStrings.xml"]).matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => xmlText(m[1] ?? "", "t").join("")) : [];
-  const names = files["xl/workbook.xml"] ? [...dec.decode(files["xl/workbook.xml"]).matchAll(/<sheet [^>]*name="([^"]*)"/g)].map((m) => decodeEntities(m[1] ?? "")) : [];
-  const sheets = Object.keys(files).filter((n) => n.startsWith("xl/worksheets/")).sort((a, b) => Number(a.match(/\d+/)?.[0]) - Number(b.match(/\d+/)?.[0]));
-  const out: string[] = [];
-  sheets.forEach((name, i) => {
-    const xml = dec.decode(files[name]);
-    const rows = [...xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].map((r) => [...(r[1] ?? "").matchAll(/<c([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)].map((c) => {
-      const attrs = c[1] ?? ""; const body = c[2] ?? "";
-      if (/t="s"/.test(attrs)) return shared[Number(xmlText(body, "v")[0])] ?? "";
-      if (/t="inlineStr"/.test(attrs)) return xmlText(body, "t").join("");
-      return xmlText(body, "v")[0] ?? "";
-    }).join("\t")).filter((r) => r.trim());
-    if (rows.length) out.push(`## ${names[i] ?? `Sheet ${i + 1}`}\n${rows.join("\n")}`);
-  });
-  return { text: out.join("\n\n"), pages: sheets.length };
+  return xlsxTextFrom(unzipSafe(bytes, isXlsxTextPart));
 }
 
 function pptxText(bytes: Uint8Array) {
-  const files = unzipSafe(bytes, (n) => /^ppt\/(slides|notesSlides)\/(slide|notesSlide)\d+\.xml$/.test(n));
-  const dec = new TextDecoder();
-  const num = (n: string) => Number(n.match(/(\d+)\.xml$/)?.[1] ?? 0);
-  const slides = Object.keys(files).filter((n) => n.startsWith("ppt/slides/")).sort((a, b) => num(a) - num(b));
-  const text = slides.map((name) => {
-    const body = xmlText(dec.decode(files[name]), "a:t").join(" ");
-    const notes = files[`ppt/notesSlides/notesSlide${num(name)}.xml`];
-    return `## Slide ${num(name)}\n${body}${notes ? `\nNotes: ${xmlText(dec.decode(notes), "a:t").join(" ")}` : ""}`;
-  }).join("\n\n");
-  return { text, pages: slides.length };
+  return pptxTextFrom(unzipSafe(bytes, isPptxTextPart));
 }
 
 /** Legacy binary Office (DOC/XLS/PPT): readable UTF-16 and ASCII runs, approximate by nature. */
