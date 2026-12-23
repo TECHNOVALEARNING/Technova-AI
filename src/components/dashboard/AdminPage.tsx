@@ -9,10 +9,11 @@ import { AdminIncidents } from "./AdminIncidents";
 import { AdminProviderChart } from "./AdminProviderChart";
 import { AdminGrowth } from "./AdminGrowth";
 import { AdminReferrals } from "./AdminReferrals";
+import { AdminTemplates } from "./AdminTemplates";
 import { AdminFeedback, AdminOverview, AdminPacks, AdminPayments, AdminRegistryModeration, AdminUsers } from "./AdminConsole";
 
 type Ev = { id: string; user_id: string | null; kind: string; severity: string; detail: unknown; created_at: string };
-type Tab = "overview" | "growth" | "referrals" | "users" | "feedback" | "payments" | "packs" | "credits" | "moderation" | "incidents" | "security";
+type Tab = "overview" | "growth" | "referrals" | "users" | "feedback" | "payments" | "packs" | "credits" | "templates" | "moderation" | "incidents" | "security";
 
 export function AdminPage() {
   const { lang } = useDashboard();
@@ -26,7 +27,7 @@ export function AdminPage() {
 
   const tabs: [Tab, string][] = [
     ["overview", fr ? "Vue d'ensemble" : "Overview"], ["growth", fr ? "Croissance" : "Growth"], ["referrals", fr ? "Parrainage" : "Referrals"], ["users", fr ? "Utilisateurs" : "Users"], ["feedback", "Suggestions"], ["payments", fr ? "Paiements" : "Payments"],
-    ["packs", fr ? "Packs" : "Packs"], ["credits", fr ? "Crédits" : "Credits"], ["moderation", fr ? "Modération" : "Moderation"], ["incidents", "Incidents"], ["security", fr ? "Sécurité" : "Security"],
+    ["packs", fr ? "Packs" : "Packs"], ["credits", fr ? "Crédits" : "Credits"], ["templates", "Templates"], ["moderation", fr ? "Modération" : "Moderation"], ["incidents", "Incidents"], ["security", fr ? "Sécurité" : "Security"],
   ];
   return <div className="mx-auto w-full max-w-6xl p-4 sm:p-8">
     <h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><ShieldAlert className="size-5" />Administration</h1>
@@ -42,6 +43,7 @@ export function AdminPage() {
       {tab === "packs" && <AdminPacks fr={fr} />}
       {tab === "credits" && <CreditTransfer key={creditEmail} fr={fr} initialEmail={creditEmail} />}
       {tab === "moderation" && <><SiteModeration fr={fr} /><AdminRegistryModeration fr={fr} /></>}
+      {tab === "templates" && <AdminTemplates fr={fr} />}
       {tab === "incidents" && <AdminIncidents />}
       {tab === "security" && <>
         <h2 className="font-display text-lg font-semibold">{fr ? "Journal de sécurité" : "Security log"}</h2>

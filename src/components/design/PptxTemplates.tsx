@@ -3,8 +3,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { Download, Expand, Loader2, Lock, PenLine, Presentation, Type } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { PPTX_TEMPLATES, slideSrc, thumbSrc, type PptxTemplate } from "@/lib/pptx-templates";
-import { pptxTemplateLink } from "@/lib/pptx-templates.functions";
+import { PPTX_TEMPLATES, pptxTemplate, slideSrc, thumbSrc, type PptxTemplate } from "@/lib/pptx-templates";
+import { designTemplateLink, pptxTemplateLink } from "@/lib/pptx-templates.functions";
+import { useUploadedTemplates } from "@/lib/design-templates";
+import { DESIGN_FORMATS } from "@/lib/design-formats";
 import { featureMinTier, packNames, upgradeFeatureOf, upgradeSentence } from "@/lib/plans";
 import { usePlanTier } from "@/lib/plan-client";
 import { cn } from "@/lib/utils";
@@ -17,9 +19,9 @@ import type { SavedDesign } from "./DesignStudio";
 export async function pptxPreset(slug: string, pick?: Parameters<typeof layersToDoc>[1], title?: string): Promise<SavedDesign | null> {
   const doc = await layersToDoc(slug, pick);
   if (!doc) return null;
-  const format = doc.w > doc.h ? "presentation" : "document";
+  const format = pptxTemplate(slug)?.format ?? (doc.w > doc.h ? "presentation" : "document");
   // The title names the exported files (« title » is the field DesignStudio reads for them).
-  return { templateId: `blank:${format}`, values: { title: title ?? PPTX_TEMPLATES.find((t) => t.slug === slug)?.fr ?? "" }, palette: Object.values(PALETTES)[0]!, doc };
+  return { templateId: `blank:${format}`, values: { title: title ?? pptxTemplate(slug)?.fr ?? "" }, palette: Object.values(PALETTES)[0]!, doc };
 }
 
 // Templates → « Présentation et Canva » → Modèles PowerPoint: decks shown exactly as PowerPoint draws them (pictures
@@ -31,32 +33,54 @@ export async function pptxPreset(slug: string, pick?: Parameters<typeof layersTo
 type Lang = "fr" | "en";
 const tx = (lang: Lang, fr: string, en: string) => (lang === "fr" ? fr : en);
 
-export function PptxSection({ lang, query, onEdit }: { lang: Lang; query: string; onEdit: (preset: SavedDesign) => void }) {
+/** format: "all" or a Créativité format. Imported PowerPoint decks show under « all » and « presentation »; the
+ *  templates added from the admin console (design_templates) under their own format. */
+export function PptxSection({ lang, query, onEdit, format = "all" }: { lang: Lang; query: string; onEdit: (preset: SavedDesign) => void; format?: string }) {
   const [open, setOpen] = useState<PptxTemplate | null>(null);
+  const uploaded = useUploadedTemplates();
   const q = query.trim().toLowerCase();
-  const shown = PPTX_TEMPLATES.filter((t) => !q || `${t.fr} ${t.en} ${t.category} ${t.descFr} ${t.descEn}`.toLowerCase().includes(q));
-  if (!shown.length) return null;
-  return <section className="space-y-3">
+  const match = (t: PptxTemplate) => !q || `${t.fr} ${t.en} ${t.category} ${t.descFr} ${t.descEn}`.toLowerCase().includes(q);
+  const decks = format === "all" || format === "presentation" ? PPTX_TEMPLATES.filter(match) : [];
+  const added = uploaded.filter((t) => (format === "all" || t.format === format) && match(t));
+  if (!decks.length && !added.length) return null;
+  const fmt = DESIGN_FORMATS.find((f) => f.id === format);
+  return <div className="space-y-6">
+    {added.length > 0 && <section className="space-y-3">
+      <div>
+        <h3 className="flex items-center gap-2 text-[15px] font-semibold"><Presentation className="size-4 text-[#2563eb]" />{fmt ? tx(lang, `Modèles ${fmt.fr}`, `${fmt.en} templates`) : tx(lang, "Nouveaux modèles", "New templates")}</h3>
+        <p className="text-[12.5px] text-muted-foreground">{tx(lang, "Ouvrez un modèle pour le voir page par page, le modifier ici (textes, images, motif) ou télécharger le fichier original.", "Open a template to browse it page by page, edit it here (texts, pictures, motif) or download the original file.")}</p>
+      </div>
+      <Cards list={added} lang={lang} onOpen={setOpen} />
+    </section>}
+    {decks.length > 0 && <section className="space-y-3">
     <div className="flex flex-wrap items-end justify-between gap-2">
       <div>
         <h3 className="flex items-center gap-2 text-[15px] font-semibold"><Presentation className="size-4 text-[#c43e1c]" />{tx(lang, "Modèles PowerPoint", "PowerPoint templates")}</h3>
         <p className="text-[12.5px] text-muted-foreground">{tx(lang, "Aperçu identique à PowerPoint. Modifiez-les ici (textes, images, couleurs du motif) ou téléchargez le fichier .pptx.", "Preview identical to PowerPoint. Edit them here (texts, pictures, motif colours) or download the .pptx.")}</p>
       </div>
     </div>
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-      {shown.map((t) => <button key={t.slug} type="button" onClick={() => setOpen(t)} className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition hover:-translate-y-0.5 hover:shadow-lg">
+    <Cards list={decks} lang={lang} onOpen={setOpen} />
+    </section>}
+    <PptxViewer template={open} onClose={() => setOpen(null)} lang={lang} onEdit={(p) => { setOpen(null); onEdit(p); }} />
+  </div>;
+}
+
+const kindOf = (t: PptxTemplate, lang: Lang) => (t.uploaded ? DESIGN_FORMATS.find((f) => f.id === t.format)?.[lang] ?? "" : "PowerPoint");
+const extOf = (t: PptxTemplate) => (t.uploaded ? t.sourceExt ?? null : "pptx");
+
+function Cards({ list, lang, onOpen }: { list: PptxTemplate[]; lang: Lang; onOpen: (t: PptxTemplate) => void }) {
+  return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {list.map((t) => <button key={t.slug} type="button" onClick={() => onOpen(t)} className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition hover:-translate-y-0.5 hover:shadow-lg">
         <div className="relative overflow-hidden bg-secondary/40" style={{ aspectRatio: `${t.w} / ${t.h}` }}>
           <img src={thumbSrc(t.slug, 1)} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition duration-300 group-hover:scale-[1.03]" />
-          <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-0.5 text-[10.5px] font-semibold text-white">{t.slides} {tx(lang, "diapos", "slides")}</span>
+          {t.slides > 1 && <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-0.5 text-[10.5px] font-semibold text-white">{t.slides} {tx(lang, t.w > t.h ? "diapos" : "pages", t.w > t.h ? "slides" : "pages")}</span>}
         </div>
         <div className="p-3">
           <p className="truncate text-[13px] font-semibold">{t[lang]}</p>
-          <p className="text-[11.5px] text-muted-foreground">PowerPoint · {t.category}</p>
+          <p className="truncate text-[11.5px] text-muted-foreground">{kindOf(t, lang)}{t.category ? ` · ${t.category}` : ""}</p>
         </div>
       </button>)}
-    </div>
-    <PptxViewer template={open} onClose={() => setOpen(null)} lang={lang} onEdit={(p) => { setOpen(null); onEdit(p); }} />
-  </section>;
+    </div>;
 }
 
 function PptxViewer({ template: t, onClose, lang, onEdit }: { template: PptxTemplate | null; onClose: () => void; lang: Lang; onEdit: (preset: SavedDesign) => void }) {
@@ -67,6 +91,8 @@ function PptxViewer({ template: t, onClose, lang, onEdit }: { template: PptxTemp
   const [notice, setNotice] = useState("");
   const tier = usePlanTier();
   const getLink = useServerFn(pptxTemplateLink);
+  const getSource = useServerFn(designTemplateLink);
+  const ext = t ? extOf(t) : null;
   const stage = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const count = t?.slides ?? 0;
@@ -106,7 +132,7 @@ function PptxViewer({ template: t, onClose, lang, onEdit }: { template: PptxTemp
     if (!t || busy) return;
     setBusy(true); setNotice("");
     try {
-      const { url } = await getLink({ data: { slug: t.slug } });
+      const { url } = t.uploaded ? await getSource({ data: { slug: t.slug } }) : await getLink({ data: { slug: t.slug } });
       const a = document.createElement("a"); a.href = url; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
@@ -122,7 +148,7 @@ function PptxViewer({ template: t, onClose, lang, onEdit }: { template: PptxTemp
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 pr-14 sm:px-5 sm:pr-16">
           <div className="min-w-0 flex-1 max-sm:basis-full">
             <DialogTitle className="truncate text-[15px] font-semibold">{t[lang]}</DialogTitle>
-            <DialogDescription className="truncate text-[12px] text-muted-foreground">PowerPoint · {t.category} · {t.slides} {tx(lang, "diapositives", "slides")} · {(t.bytes / 1024 / 1024).toFixed(1)} {fr ? "Mo" : "MB"}</DialogDescription>
+            <DialogDescription className="truncate text-[12px] text-muted-foreground">{[kindOf(t, lang), t.category, `${t.slides} ${tx(lang, t.w > t.h ? "diapositives" : "pages", t.w > t.h ? "slides" : "pages")}`, t.bytes ? `${(t.bytes / 1024 / 1024).toFixed(1)} ${fr ? "Mo" : "MB"}` : ""].filter(Boolean).join(" · ")}</DialogDescription>
           </div>
           <button type="button" onClick={() => void stage.current?.requestFullscreen?.().catch(() => {})} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-[12.5px] font-medium hover:bg-secondary max-sm:hidden">
             <Expand className="size-4" />{tx(lang, "Plein écran", "Full screen")}
@@ -130,13 +156,13 @@ function PptxViewer({ template: t, onClose, lang, onEdit }: { template: PptxTemp
           {t.layers && <button type="button" disabled={opening} onClick={() => void edit()} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[12.5px] font-semibold text-background transition hover:opacity-90 disabled:opacity-60">
             {opening ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}{tx(lang, "Modifier ce modèle", "Edit this template")}
           </button>}
-          <button type="button" disabled={tier === null || busy} onClick={() => locked ? setNotice(upgradeSentence("pptx_templates", fr)) : void download()}
+          {ext && <button type="button" disabled={tier === null || busy} onClick={() => locked ? setNotice(upgradeSentence("pptx_templates", fr)) : void download()}
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#c43e1c] px-4 text-[12.5px] font-semibold text-white transition hover:bg-[#a8341a] disabled:opacity-60">
-            {busy ? <Loader2 className="size-4 animate-spin" /> : locked ? <Lock className="size-4" /> : <Download className="size-4" />}{tx(lang, "Télécharger le PowerPoint", "Download the PowerPoint")}
-          </button>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : locked ? <Lock className="size-4" /> : <Download className="size-4" />}{ext === "pptx" ? tx(lang, "Télécharger le PowerPoint", "Download the PowerPoint") : tx(lang, `Télécharger le fichier (.${ext})`, `Download the file (.${ext})`)}
+          </button>}
         </div>
-        {(notice || locked) && <p className="border-b border-border bg-secondary/50 px-5 py-2 text-[12.5px]">
-          {notice || tx(lang, `Le fichier .pptx est inclus à partir du forfait ${packNames[featureMinTier.pptx_templates]} : l'aperçu reste libre.`, `The .pptx file is included from the ${packNames[featureMinTier.pptx_templates]} plan: the preview stays free.`)}{" "}
+        {(notice || (locked && ext)) && <p className="border-b border-border bg-secondary/50 px-5 py-2 text-[12.5px]">
+          {notice || tx(lang, `Le fichier .${ext} est inclus à partir du forfait ${packNames[featureMinTier.pptx_templates]} : l'aperçu reste libre.`, `The .${ext} file is included from the ${packNames[featureMinTier.pptx_templates]} plan: the preview stays free.`)}{" "}
           <a href="/dashboard/credits" className="font-semibold underline underline-offset-2">{tx(lang, "Voir les forfaits", "See plans")}</a>
         </p>}
 

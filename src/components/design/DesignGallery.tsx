@@ -9,6 +9,7 @@ import { DesignPreview, FittedPreview, useDesignFonts } from "./DesignPreview";
 import { DesignStudio, type SavedDesign } from "./DesignStudio";
 import { PptxSection } from "./PptxTemplates";
 import { PPTX_TEMPLATES } from "@/lib/pptx-templates";
+import { useUploadedTemplates } from "@/lib/design-templates";
 
 // Templates → « Présentation et Canva »: a mini design studio. Format chips (presentations, documents, social
 // posts, cards…), a blank page per format, and the original TechNova templates as live thumbnails; a click opens
@@ -41,7 +42,9 @@ export function DesignGallery({ lang }: { lang: Lang }) {
     const s = q.trim().toLowerCase();
     return DESIGN_TEMPLATES.filter((t) => (format === "all" || t.format === format) && (!s || `${t.fr} ${t.en} ${DESIGN_FORMATS.find((f) => f.id === t.format)?.fr}`.toLowerCase().includes(s)));
   }, [format, q]);
-  const counts = useMemo(() => Object.fromEntries(DESIGN_FORMATS.map((f) => [f.id, DESIGN_TEMPLATES.filter((t) => t.format === f.id).length])), []);
+  const uploaded = useUploadedTemplates();
+  // Chip counts include the imported PowerPoint decks (presentations) and the templates added from the admin console.
+  const counts = useMemo(() => Object.fromEntries(DESIGN_FORMATS.map((f) => [f.id, DESIGN_TEMPLATES.filter((t) => t.format === f.id).length + uploaded.filter((t) => t.format === f.id).length + (f.id === "presentation" ? PPTX_TEMPLATES.length : 0)])), [uploaded]);
   const blankFormat: DesignFormatId = format === "all" ? "presentation" : format;
 
   return <div className="space-y-5">
@@ -64,14 +67,14 @@ export function DesignGallery({ lang }: { lang: Lang }) {
     </div>
 
     <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={tx(lang, "Formats", "Formats")}>
-      {[["all", tx(lang, "Tous", "All"), DESIGN_TEMPLATES.length] as const, ...DESIGN_FORMATS.map((f) => [f.id, f[lang], counts[f.id] ?? 0] as const)].map(([id, label, n]) => <button key={id} type="button" role="tab" aria-selected={format === id} onClick={() => setFormat(id as DesignFormatId | "all")}
+      {[["all", tx(lang, "Tous", "All"), DESIGN_TEMPLATES.length + uploaded.length + PPTX_TEMPLATES.length] as const, ...DESIGN_FORMATS.map((f) => [f.id, f[lang], counts[f.id] ?? 0] as const)].map(([id, label, n]) => <button key={id} type="button" role="tab" aria-selected={format === id} onClick={() => setFormat(id as DesignFormatId | "all")}
         className={cn("h-8 rounded-full px-3 text-[12px] font-medium transition", format === id ? "bg-foreground text-background" : "border border-border text-muted-foreground hover:text-foreground")}>
         {label} <span className="opacity-60">{n}</span>
       </button>)}
     </div>
 
-    {(format === "all" || format === "presentation") && <PptxSection lang={lang} query={q} onEdit={(preset) => { setSaved({ id: "", projectId: null, data: preset }); setOpenId(preset.templateId); }} />}
-    {(format === "all" || format === "presentation") && PPTX_TEMPLATES.length > 0 && <h3 className="text-[15px] font-semibold">{tx(lang, "Modèles TechNova modifiables", "Editable TechNova templates")}</h3>}
+    <PptxSection lang={lang} query={q} format={format} onEdit={(preset) => { setSaved({ id: "", projectId: null, data: preset }); setOpenId(preset.templateId); }} />
+    {(((format === "all" || format === "presentation") && PPTX_TEMPLATES.length > 0) || uploaded.some((t) => format === "all" || t.format === format)) && <h3 className="text-[15px] font-semibold">{tx(lang, "Modèles TechNova modifiables", "Editable TechNova templates")}</h3>}
 
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {format !== "all" && <button type="button" onClick={() => setOpenId(`blank:${format}`)} className="group flex flex-col overflow-hidden rounded-2xl border border-dashed border-border bg-card text-left transition hover:border-foreground/40">

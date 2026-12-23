@@ -24,13 +24,32 @@ export type PptxTemplate = {
   credit: string;
   /** Split into editable layers (scripts/build-pptx-layers.mjs): opens in the Créativité editor. */
   layers?: boolean;
+  /** Créativité format the template is filed under (uploaded templates; imported decks are presentations or A4). */
+  format?: string;
+  /** Added from the admin console (design_templates row): files in Supabase Storage, original of this extension. */
+  uploaded?: boolean;
+  sourceExt?: string | null;
 };
 
 export const PPTX_TEMPLATES = list as PptxTemplate[];
-export const pptxTemplate = (slug: string) => PPTX_TEMPLATES.find((t) => t.slug === slug) ?? null;
+
+// Templates added from the admin console (src/lib/design-templates.ts registers them once loaded): same files and
+// names, served from the public « design-templates » bucket instead of public/media.
+const uploaded: PptxTemplate[] = [];
+const bases = new Map<string, string>();
+export function registerTemplates(list: PptxTemplate[], baseOf: (slug: string) => string) {
+  uploaded.length = 0; uploaded.push(...list);
+  for (const t of list) bases.set(t.slug, baseOf(t.slug));
+}
+export const uploadedTemplates = () => uploaded;
+/** Every template with pictures: imported decks first, then the admin's. */
+export const allTemplates = () => [...PPTX_TEMPLATES, ...uploaded];
+export const pptxTemplate = (slug: string) => allTemplates().find((t) => t.slug === slug) ?? null;
+/** Folder of a template's pictures and layers (ends with a slash). */
+export const templateBase = (slug: string) => bases.get(slug) ?? `/media/pptx-templates/${slug}/`;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 /** Large picture of one slide (1-based), about 1600 px wide. */
-export const slideSrc = (slug: string, n: number) => `/media/pptx-templates/${slug}/slide-${pad(n)}.webp`;
+export const slideSrc = (slug: string, n: number) => `${templateBase(slug)}slide-${pad(n)}.webp`;
 /** Small picture for the thumbnail strip and the gallery card, 480 px wide. */
-export const thumbSrc = (slug: string, n: number) => `/media/pptx-templates/${slug}/thumb-${pad(n)}.webp`;
+export const thumbSrc = (slug: string, n: number) => `${templateBase(slug)}thumb-${pad(n)}.webp`;

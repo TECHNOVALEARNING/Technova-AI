@@ -18,3 +18,21 @@ export const pptxTemplateLink = createServerFn({ method: "POST" })
     if (error || !link) throw new Error("TEMPLATE_FILE_MISSING");
     return { url: link.signedUrl };
   });
+
+// Original file of a template added from the admin console (design_templates, migration 0064): same plan rule,
+// signed link to the private « design-template-sources » bucket, valid 2 minutes.
+export const designTemplateLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { slug: string }) => z.object({ slug: z.string().regex(/^u-[a-z0-9-]{4,80}$/) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row } = await (supabaseAdmin as unknown as { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { maybeSingle: () => Promise<{ data: { title_fr: string; source_ext: string | null; published: boolean } | null }> } } } })
+      .from("design_templates").select("title_fr, source_ext, published").eq("slug", data.slug).maybeSingle();
+    if (!row || !row.published) throw new Error("TEMPLATE_NOT_FOUND");
+    if (!row.source_ext) throw new Error("TEMPLATE_FILE_MISSING");
+    await (await import("@/lib/plan.server")).requirePlan(context.userId, "pptx_templates");
+    const name = `${row.title_fr.replace(/[\\/:*?"<>|]+/g, " ").trim() || data.slug}.${row.source_ext}`;
+    const { data: link, error } = await supabaseAdmin.storage.from("design-template-sources").createSignedUrl(`${data.slug}/original.${row.source_ext}`, 120, { download: name });
+    if (error || !link) throw new Error("TEMPLATE_FILE_MISSING");
+    return { url: link.signedUrl };
+  });

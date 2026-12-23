@@ -5,12 +5,12 @@
 // locked picture under everything (changed from the editor's « Motif » panel), texts and pictures are free elements.
 import { FONT_STANDINS, uid, type DesignDoc, type DesignEl, type DesignPageDoc } from "@/components/design/doc";
 import { DESIGN_FONTS } from "@/lib/design-fonts";
-import { PPTX_TEMPLATES } from "@/lib/pptx-templates";
+import { allTemplates, templateBase } from "@/lib/pptx-templates";
 
 type LayerEl = DesignEl extends infer T ? (T extends DesignEl ? Omit<T, "id"> : never) : never;
 export type LayersFile = { w: number; h: number; fonts: { family: string; weights: (number | string)[] }[]; pages: { bg: string; els: LayerEl[] }[] };
 
-export const layersBase = (slug: string) => `/media/pptx-templates/${slug}/`;
+export const layersBase = (slug: string) => templateBase(slug);
 const pad = (n: number) => String(n).padStart(2, "0");
 /** Motif picture of one slide (1-based) and its small version for the motif gallery. */
 export const motifSrc = (slug: string, n: number) => `${layersBase(slug)}bg-${pad(n)}.webp`;
@@ -94,5 +94,5 @@ export async function layersToDoc(slug: string, pick?: { slides: number[]; texts
 /** Every deck's motifs for the « Motif » panel, decks of the document's shape first. */
 export function motifLibrary(w: number, h: number) {
   const ratio = w / h;
-  return PPTX_TEMPLATES.filter((t) => t.layers).sort((a, b) => Math.abs(a.w / a.h - ratio) - Math.abs(b.w / b.h - ratio)).map((t) => ({ slug: t.slug, title: t.fr, en: t.en, slides: t.slides, same: Math.abs(t.w / t.h - ratio) < 0.05 }));
+  return allTemplates().filter((t) => t.layers).sort((a, b) => Math.abs(a.w / a.h - ratio) - Math.abs(b.w / b.h - ratio)).map((t) => ({ slug: t.slug, title: t.fr, en: t.en, slides: t.slides, same: Math.abs(t.w / t.h - ratio) < 0.05 }));
 }
