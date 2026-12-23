@@ -77,7 +77,7 @@ export function hydrateTurbo(table: unknown[]): unknown {
 }
 
 type GptMessage = { author?: { role?: string }; content?: { content_type?: string; parts?: unknown[]; text?: string }; create_time?: number; metadata?: { is_visually_hidden_from_conversation?: boolean } };
-function gptTurns(root: unknown): { title: string; turns: SharedTurn[] } | null {
+export function gptTurns(root: unknown): { title: string; turns: SharedTurn[] } | null {
   let title = "", best: SharedTurn[] = [];
   const walk = (v: unknown, depth: number) => {
     if (!v || typeof v !== "object" || depth > 40) return;
@@ -183,14 +183,27 @@ export async function readSharedChat(url: string, provider: string): Promise<Sha
         if (found) break;
       }
     } else {
+      // ChatGPT first answers as JSON (title, mapping / linear_conversation) on its public share endpoint; the page's
+      // embedded data is only the fallback, its format changes often.
+      if (provider === "ChatGPT") {
+        try {
+          const raw = await fetchPublicText(`https://chatgpt.com/backend-api/share/${encodeURIComponent(id)}`, { headers: { ...HEADERS, accept: "application/json", referer: url }, maxBytes: 6_000_000, timeoutMs: 10_000 });
+          if (raw.trimStart().startsWith("{")) found = gptTurns(JSON.parse(raw));
+          if (!found) console.error("shared chat ChatGPT json", raw.slice(0, 160));
+        } catch (e) { console.error("shared chat ChatGPT json", e instanceof Error ? e.message : e); }
+      }
+      if (found) { /* read */ } else {
       const html = await fetchPublicText(url, { headers: HEADERS, maxBytes: 6_000_000, timeoutMs: 10_000 });
+      if (provider === "ChatGPT" && !/streamController|__NEXT_DATA__/.test(html)) console.error("shared chat ChatGPT page", html.length, html.slice(0, 120).replace(/\s+/g, " "));
       found = provider === "ChatGPT" ? parseChatGptHtml(html) : provider === "Gemini" ? parseGeminiHtml(html) : null;
       found ??= genericPage(html);
+      }
     }
   } catch (e) { console.error("shared chat", provider, e instanceof Error ? e.message : e); found = null; }
   const value = found ? { url, provider, title: found.title, turns: found.turns } : null;
   if (cache.size > 200) cache.clear();
-  cache.set(url, { at: Date.now(), value });
+  // A failure is only remembered 2 minutes, so a retry soon after reads the link again.
+  cache.set(url, { at: value ? Date.now() : Date.now() - 28 * 60_000, value });
   return value;
 }
 

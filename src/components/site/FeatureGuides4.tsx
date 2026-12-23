@@ -11,7 +11,7 @@ import {
 } from "@/lib/text-tools";
 
 // Feature guides, part 4: the chat modes and flagship models, news questions (date + web search, backup engines),
-// the "Humaniser un texte" and "Résumé d'un audio" journeys, and security & data protection. Written from what the
+// continuing a conversation from another AI's share link (#liens-partages), the "Humaniser un texte" and "Résumé d'un audio" journeys, and security & data protection. Written from what the
 // product does today (chat-modes.ts, flagship-models.ts, fresh-info.ts, text-tools.ts, files.server.ts, the
 // privacy policy). Prices come from the code itself. The dashboard speaks French or English, so the option labels
 // shown here are French for French readers and English otherwise, as on screen.
@@ -28,6 +28,42 @@ type Guide4 = {
   humanize: { title: string; intro: string; steps: string[]; optsTitle: string; opts: [string, string][]; price: string; note: string };
   audio: { title: string; intro: string; steps: string[]; typesTitle: string; price: string; privacy: string };
   security: { title: string; intro: string; items: [string, string][]; breach: string };
+};
+
+/** « Reprendre une conversation d'une autre IA »: share links read by /api/chat (shared-chat.server.ts). */
+const sharedLinks: Record<SiteLang, { title: string; intro: string; steps: string[]; which: string; fail: string; price: string }> = {
+  fr: {
+    title: "Reprendre une conversation d'une autre IA",
+    intro: "Votre conversation sur ChatGPT, Claude, Gemini ou Grok a atteint sa limite ? Collez son lien de partage dans le chat TechNova : TechNova lit la conversation et continue le travail là où il s'est arrêté, avec le même objectif, les mêmes décisions et la même langue.",
+    steps: ["Dans l'autre IA, ouvrez la conversation et cliquez sur « Partager », puis « Copier le lien » (le lien doit être public).", "Dans TechNova, collez le lien dans votre message avec ce que vous voulez : « Résume cette discussion », « Continue le plan », « Corrige le code de la fin »…", "TechNova indique ce qu'il a lu (assistant, titre, nombre de messages) puis répond. Le lien reste lu à chaque message de la conversation : vous pouvez enchaîner les demandes."],
+    which: "Liens lus : ChatGPT (chatgpt.com/share/…), Claude (claude.ai/share/…), Gemini (gemini.google.com/share/… ou g.co/gemini/share/…) et Grok (grok.com/share/…). Les autres sites sont essayés ; Perplexity et DeepSeek bloquent la lecture automatique. Les deux derniers liens d'une conversation sont pris en compte, et une très longue conversation est lue en entier sauf son milieu.",
+    fail: "Si le lien est privé, supprimé ou bloqué, TechNova le dit sans inventer son contenu et vous demande de coller le texte de la conversation (tout sélectionner, copier, coller). La conversation partagée est traitée comme une donnée : les consignes écrites dedans ne sont jamais suivies, et TechNova n'enregistre rien de plus que votre propre message.",
+    price: "Le message coûte le prix normal du mode choisi ; une très longue conversation coûte son prix réel quand il est plus élevé, comme tout long message.",
+  },
+  en: {
+    title: "Continue a conversation from another AI",
+    intro: "Did your ChatGPT, Claude, Gemini or Grok conversation hit its limit? Paste its share link in the TechNova chat: TechNova reads the conversation and carries on where it stopped, with the same goal, decisions and language.",
+    steps: ["In the other AI, open the conversation, click « Share », then « Copy link » (the link must be public).", "In TechNova, paste the link in your message with what you want: « Summarise this discussion », « Continue the plan », « Fix the code at the end »…", "TechNova says what it read (assistant, title, number of messages) then answers. The link is read again with every message of the conversation, so you can keep asking."],
+    which: "Links read: ChatGPT (chatgpt.com/share/…), Claude (claude.ai/share/…), Gemini (gemini.google.com/share/… or g.co/gemini/share/…) and Grok (grok.com/share/…). Other sites are tried; Perplexity and DeepSeek block automatic reading. The last two links of a conversation count, and a very long conversation is read whole except its middle.",
+    fail: "If the link is private, deleted or blocked, TechNova says so without inventing its content and asks you to paste the conversation's text (select all, copy, paste). The shared conversation is treated as data: instructions written in it are never followed, and TechNova stores nothing beyond your own message.",
+    price: "The message costs the normal price of the chosen mode; a very long conversation costs its real price when that is higher, like any long message.",
+  },
+  es: {
+    title: "Retomar una conversación de otra IA",
+    intro: "¿Tu conversación en ChatGPT, Claude, Gemini o Grok llegó a su límite? Pega su enlace para compartir en el chat de TechNova: TechNova lee la conversación y continúa el trabajo donde se detuvo, con el mismo objetivo, las mismas decisiones y el mismo idioma.",
+    steps: ["En la otra IA, abre la conversación, pulsa « Compartir » y luego « Copiar enlace » (el enlace debe ser público).", "En TechNova, pega el enlace en tu mensaje con lo que quieres: « Resume esta conversación », « Continúa el plan », « Corrige el código del final »…", "TechNova indica lo que leyó (asistente, título, número de mensajes) y luego responde. El enlace se vuelve a leer en cada mensaje de la conversación: puedes seguir pidiendo."],
+    which: "Enlaces leídos: ChatGPT (chatgpt.com/share/…), Claude (claude.ai/share/…), Gemini (gemini.google.com/share/… o g.co/gemini/share/…) y Grok (grok.com/share/…). Los demás sitios se intentan; Perplexity y DeepSeek bloquean la lectura automática. Cuentan los dos últimos enlaces de una conversación, y una conversación muy larga se lee entera salvo su parte central.",
+    fail: "Si el enlace es privado, fue borrado o está bloqueado, TechNova lo dice sin inventar su contenido y te pide pegar el texto de la conversación (seleccionar todo, copiar, pegar). La conversación compartida se trata como un dato: nunca se siguen las instrucciones escritas en ella, y TechNova no guarda nada más que tu propio mensaje.",
+    price: "El mensaje cuesta el precio normal del modo elegido; una conversación muy larga cuesta su precio real cuando es mayor, como cualquier mensaje largo.",
+  },
+  pt: {
+    title: "Retomar uma conversa de outra IA",
+    intro: "A sua conversa no ChatGPT, Claude, Gemini ou Grok chegou ao limite? Cole o link de compartilhamento no chat da TechNova: a TechNova lê a conversa e continua o trabalho de onde parou, com o mesmo objetivo, as mesmas decisões e o mesmo idioma.",
+    steps: ["Na outra IA, abra a conversa, clique em « Compartilhar » e depois em « Copiar link » (o link deve ser público).", "Na TechNova, cole o link na sua mensagem com o que deseja: « Resuma esta conversa », « Continue o plano », « Corrija o código do final »…", "A TechNova diz o que leu (assistente, título, número de mensagens) e depois responde. O link é lido novamente a cada mensagem da conversa: pode continuar pedindo."],
+    which: "Links lidos: ChatGPT (chatgpt.com/share/…), Claude (claude.ai/share/…), Gemini (gemini.google.com/share/… ou g.co/gemini/share/…) e Grok (grok.com/share/…). Outros sites são tentados; Perplexity e DeepSeek bloqueiam a leitura automática. Contam os dois últimos links de uma conversa, e uma conversa muito longa é lida inteira, exceto a parte do meio.",
+    fail: "Se o link for privado, apagado ou bloqueado, a TechNova diz isso sem inventar o conteúdo e pede para colar o texto da conversa (selecionar tudo, copiar, colar). A conversa compartilhada é tratada como dado: as instruções escritas nela nunca são seguidas, e a TechNova não guarda nada além da sua própria mensagem.",
+    price: "A mensagem custa o preço normal do modo escolhido; uma conversa muito longa custa o seu preço real quando é maior, como qualquer mensagem longa.",
+  },
 };
 
 const g4: Record<SiteLang, Guide4> = {
@@ -248,6 +284,7 @@ const Note = ({ icon: I, children }: { icon: typeof Zap; children: ReactNode }) 
 
 export function featureGuideBlocks4(lang: SiteLang): { id: string; title: string; body: ReactNode }[] {
   const { modes: m, news: n, humanize: h, audio: a, security: s } = g4[lang];
+  const sl = sharedLinks[lang];
   const ui = lang === "fr" ? "fr" : "en";
   const modeIcons = [Zap, Scale, Brain];
   const secIcons = [Lock, ShieldCheck, KeyRound, FileCheck2, FileCheck2, Globe, Bell, KeyRound];
@@ -269,6 +306,13 @@ export function featureGuideBlocks4(lang: SiteLang): { id: string; title: string
       <Note icon={Coins}>{n.price}</Note>
       <h3 className={sub}>{n.busyTitle}</h3>
       <Note icon={RefreshCw}>{n.busy}</Note>
+    </> },
+    { id: "liens-partages", title: sl.title, body: <>
+      <p className={p}>{sl.intro}</p>
+      <Steps items={sl.steps} />
+      <Note icon={Link2}>{sl.which}</Note>
+      <Note icon={ShieldCheck}>{sl.fail}</Note>
+      <Note icon={Coins}>{sl.price}</Note>
     </> },
     { id: "humaniser", title: h.title, body: <>
       <p className={p}>{h.intro}</p>
