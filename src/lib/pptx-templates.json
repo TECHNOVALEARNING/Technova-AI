@@ -1,1 +1,773 @@
-[]
+[
+  {
+    "slug": "anatomy-physiology-medical-center",
+    "fr": "Anatomy & Physiology Medical Center",
+    "en": "Anatomy & Physiology Medical Center",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 22,
+    "w": 720,
+    "h": 405,
+    "bytes": 3256664,
+    "fonts": [
+      "Arial",
+      "DM Sans",
+      "Open Sans",
+      "Sora",
+      "Sora ExtraBold"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "artificial-intelligence-ai-technology-project-proposal",
+    "fr": "Artificial Intelligence (AI) Technology Project Proposal",
+    "en": "Artificial Intelligence (AI) Technology Project Proposal",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 27,
+    "w": 720,
+    "h": 405,
+    "bytes": 9423696,
+    "fonts": [
+      "Anaheim",
+      "Arial",
+      "Calibri",
+      "Montserrat",
+      "Montserrat Black",
+      "Proxima Nova",
+      "Roboto Medium"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "basic-electrical-safety-training",
+    "fr": "Basic Electrical Safety Training   ",
+    "en": "Basic Electrical Safety Training   ",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 19,
+    "w": 1440,
+    "h": 810,
+    "bytes": 22945273,
+    "fonts": [
+      "Archivo Black",
+      "Arial",
+      "Arimo",
+      "Calibri",
+      "Goudy Old Style",
+      "Open Sans",
+      "Oswald"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "bento-design-apple-keynote-inspired-background-slides",
+    "fr": "Bento Design Apple Keynote Inspired Background Slides",
+    "en": "Bento Design Apple Keynote Inspired Background Slides",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 15,
+    "w": 1440,
+    "h": 810,
+    "bytes": 41045534,
+    "fonts": [
+      "Arial",
+      "Calibri",
+      "Inter",
+      "Inter Light",
+      "Inter SemiBold"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "business-administration-school-center",
+    "fr": "Business Administration School Center",
+    "en": "Business Administration School Center",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 25,
+    "w": 720,
+    "h": 405,
+    "bytes": 2874001,
+    "fonts": [
+      "Archivo",
+      "Archivo Black",
+      "Archivo ExtraBold",
+      "Arial",
+      "Felix Titling",
+      "Goudy Old Style",
+      "Manrope"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "business-project-management-online-training-presentation",
+    "fr": "Business Project Management Online Training Presentation",
+    "en": "Business Project Management Online Training Presentation",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 19,
+    "w": 1440,
+    "h": 810,
+    "bytes": 31674952,
+    "fonts": [
+      "Arial",
+      "Calibri",
+      "Corbel",
+      "Neuton",
+      "NTR",
+      "Saira"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "christmas-printable-lists-letters",
+    "fr": "Christmas Printable Lists & Letters",
+    "en": "Christmas Printable Lists & Letters",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 33,
+    "w": 595.5,
+    "h": 841.6,
+    "bytes": 21844914,
+    "fonts": [
+      "Arial",
+      "Barlow",
+      "Mountains of Christmas"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "crypto-insurance-pitch-deck-presentation",
+    "fr": "Crypto Insurance Pitch Deck  Presentation",
+    "en": "Crypto Insurance Pitch Deck  Presentation",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 19,
+    "w": 1440,
+    "h": 810,
+    "bytes": 14417421,
+    "fonts": [
+      "Anton",
+      "Arial",
+      "Arimo",
+      "Calibri",
+      "Impact"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "cybersecurity-agency",
+    "fr": "Cybersecurity Agency",
+    "en": "Cybersecurity Agency",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 19,
+    "w": 1440,
+    "h": 810,
+    "bytes": 7952954,
+    "fonts": [
+      "Arial",
+      "Calibri",
+      "Lato",
+      "Montserrat",
+      "Montserrat Black",
+      "Montserrat Medium",
+      "Montserrat SemiBold",
+      "Open Sans"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "elegant-social-media-template-media-training-slides",
+    "fr": "Elegant Social Media Template Media Training Slides",
+    "en": "Elegant Social Media Template Media Training Slides",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 14,
+    "w": 1440,
+    "h": 810,
+    "bytes": 17733098,
+    "fonts": [
+      "Arial",
+      "Calibri",
+      "DM Sans",
+      "Gill Sans MT"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "futuristic-background",
+    "fr": "Futuristic Background",
+    "en": "Futuristic Background",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 33,
+    "w": 720,
+    "h": 405,
+    "bytes": 10679069,
+    "fonts": [
+      "Arial",
+      "Montserrat",
+      "Montserrat ExtraBold",
+      "Montserrat ExtraLight"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "gold-and-grey-elevator-pitch-infographic",
+    "fr": "Gold and Grey Elevator pitch infographic",
+    "en": "Gold and Grey Elevator pitch infographic",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 22,
+    "w": 1440,
+    "h": 810,
+    "bytes": 12812250,
+    "fonts": [
+      "Calibri",
+      "Lato",
+      "Noto Sans",
+      "Noto Sans Bold",
+      "Playfair Display",
+      "Playfair Display Bold"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "green-and-pink-nature-watercolor-botanical-garden-spring-fie",
+    "fr": "Green and Pink Nature Watercolor Botanical Garden Spring Field Trip",
+    "en": "Green and Pink Nature Watercolor Botanical Garden Spring Field Trip",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 15,
+    "w": 1440,
+    "h": 810,
+    "bytes": 23909855,
+    "fonts": [
+      "Arial",
+      "Calibri",
+      "Mukta Mahee",
+      "Mukta Mahee SemiBold",
+      "Yeseva One"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "minimal-hepatitis-clinical-case",
+    "fr": "Minimal Hepatitis Clinical Case",
+    "en": "Minimal Hepatitis Clinical Case",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 61,
+    "w": 720,
+    "h": 405,
+    "bytes": 8819668,
+    "fonts": [
+      "Arial",
+      "DM Serif Display",
+      "Karla",
+      "Overpass"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "minimalist-aesthetic-slideshow",
+    "fr": "Minimalist Aesthetic Slideshow",
+    "en": "Minimalist Aesthetic Slideshow",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 33,
+    "w": 720,
+    "h": 405,
+    "bytes": 5221585,
+    "fonts": [
+      "Arial",
+      "Oxygen",
+      "Oxygen Light",
+      "Poiret One"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "minimalist-grayscale-pitch-deck-xl",
+    "fr": "Minimalist Grayscale Pitch Deck XL",
+    "en": "Minimalist Grayscale Pitch Deck XL",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 31,
+    "w": 720,
+    "h": 405,
+    "bytes": 3318644,
+    "fonts": [
+      "Arial",
+      "Didact Gothic",
+      "Julius Sans One",
+      "Questrial"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "modern-musician-resume",
+    "fr": "Modern Musician Resume",
+    "en": "Modern Musician Resume",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 10,
+    "w": 1440,
+    "h": 810,
+    "bytes": 37498098,
+    "fonts": [
+      "Arial",
+      "Big Shoulders Display",
+      "Calibri",
+      "Dosis"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "mushroom-recipes-newsletter",
+    "fr": "Mushroom Recipes Newsletter",
+    "en": "Mushroom Recipes Newsletter",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 33,
+    "w": 720,
+    "h": 405,
+    "bytes": 14780406,
+    "fonts": [
+      "Arial",
+      "Roboto Condensed",
+      "Urbanist",
+      "Urbanist Light"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "sales-templates-sales-battlecard-slides",
+    "fr": "sales_templates_Sales Battlecard Slides",
+    "en": "sales_templates_Sales Battlecard Slides",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 12,
+    "w": 1440,
+    "h": 810,
+    "bytes": 4471971,
+    "fonts": [
+      "Arial",
+      "Calibri",
+      "IBM Plex Sans Condensed",
+      "Inter",
+      "Inter Light"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "sales-templates-solar-energy-sales-pitch-slides",
+    "fr": "sales_templates_Solar Energy Sales Pitch Slides",
+    "en": "sales_templates_Solar Energy Sales Pitch Slides",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 12,
+    "w": 1440,
+    "h": 810,
+    "bytes": 12433341,
+    "fonts": [
+      "Arial",
+      "Calibri",
+      "Space Mono",
+      "Work Sans",
+      "Work Sans Medium"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "simple-illustrative-design-inspiration-for-social-media",
+    "fr": "Simple Illustrative Design Inspiration for Social Media",
+    "en": "Simple Illustrative Design Inspiration for Social Media",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 19,
+    "w": 1440,
+    "h": 810,
+    "bytes": 8210777,
+    "fonts": [
+      "Arial",
+      "Asap",
+      "Asap Medium",
+      "Asap SemiBold",
+      "Calibri",
+      "Poppins"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "simple-printable-portfolio-for-designers",
+    "fr": "Simple & Printable Portfolio for Designers",
+    "en": "Simple & Printable Portfolio for Designers",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 21,
+    "w": 595.2,
+    "h": 841.9,
+    "bytes": 13227245,
+    "fonts": [
+      "Arial",
+      "Titillium Web",
+      "Titillium Web SemiBold",
+      "Vidaloka"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "slides-for-sales-soft-skills",
+    "fr": "Slides for Sales Soft Skills",
+    "en": "Slides for Sales Soft Skills",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 15,
+    "w": 1440,
+    "h": 810,
+    "bytes": 10942247,
+    "fonts": [
+      "Arial",
+      "Bahnschrift SemiBold SemiConden",
+      "Calibri",
+      "Gilda Display",
+      "Nunito Sans",
+      "Nunito Sans ExtraLight"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "tech-design-18",
+    "fr": "Tech design 18",
+    "en": "Tech design 18",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 5,
+    "w": 960,
+    "h": 540,
+    "bytes": 740449,
+    "fonts": [
+      "Calibri",
+      "Gill Sans MT"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technology-innovations",
+    "fr": "Technology Innovations",
+    "en": "Technology Innovations",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 13,
+    "w": 720,
+    "h": 405,
+    "bytes": 9647182,
+    "fonts": [
+      "Albert Sans",
+      "Arial",
+      "Goldman",
+      "Open Sans",
+      "Raleway"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design",
+    "fr": "Technova design",
+    "en": "Technova design",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 13,
+    "w": 960,
+    "h": 540,
+    "bytes": 4617614,
+    "fonts": [
+      "Calibri",
+      "Oswald SemiBold",
+      "Univers Condensed Light"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-03",
+    "fr": "Technova design 03",
+    "en": "Technova design 03",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 6,
+    "w": 960,
+    "h": 540,
+    "bytes": 1875678,
+    "fonts": [
+      "Georgia Pro Cond Light",
+      "Speak Pro"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-04",
+    "fr": "Technova design 04",
+    "en": "Technova design 04",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 13,
+    "w": 960,
+    "h": 540,
+    "bytes": 1414231,
+    "fonts": [
+      "Aptos",
+      "Calibri",
+      "Haettenschweiler",
+      "Trade Gothic Next Light"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-06",
+    "fr": "Technova design 06",
+    "en": "Technova design 06",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 13,
+    "w": 960,
+    "h": 540,
+    "bytes": 1341349,
+    "fonts": [
+      "Calibri",
+      "Felix Titling",
+      "Goudy Old Style",
+      "Sagona Book"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-08",
+    "fr": "Technova design 08",
+    "en": "Technova design 08",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 13,
+    "w": 960,
+    "h": 540,
+    "bytes": 1514806,
+    "fonts": [
+      "Calibri",
+      "Neue Haas Grotesk Text Pro",
+      "Sagona Book"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-1",
+    "fr": "Technova design 1",
+    "en": "Technova design 1",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 13,
+    "w": 960,
+    "h": 540,
+    "bytes": 1991061,
+    "fonts": [
+      "Calibri",
+      "Century Gothic"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-11",
+    "fr": "technova design 11",
+    "en": "technova design 11",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 9,
+    "w": 960,
+    "h": 540,
+    "bytes": 1182570,
+    "fonts": [
+      "Neue Haas Grotesk Text Pro",
+      "Tw Cen MT"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-12",
+    "fr": "technova design 12",
+    "en": "technova design 12",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 13,
+    "w": 960,
+    "h": 540,
+    "bytes": 13745549,
+    "fonts": [
+      "Calibri",
+      "JasmineUPC",
+      "Raleway"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-13",
+    "fr": "technova design 13",
+    "en": "technova design 13",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 15,
+    "w": 960,
+    "h": 540,
+    "bytes": 1043162,
+    "fonts": [
+      "Calibri",
+      "Calibri Light",
+      "Segoe UI",
+      "Segoe UI Light",
+      "Tw Cen MT"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-14",
+    "fr": "technova design 14",
+    "en": "technova design 14",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 5,
+    "w": 960,
+    "h": 540,
+    "bytes": 349598,
+    "fonts": [
+      "Calibri",
+      "Century Gothic"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-15",
+    "fr": "technova design  15",
+    "en": "technova design  15",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 13,
+    "w": 960,
+    "h": 540,
+    "bytes": 1606380,
+    "fonts": [
+      "Arial",
+      "Calibri",
+      "Century Gothic"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-design-16",
+    "fr": "technova design 16",
+    "en": "technova design 16",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 5,
+    "w": 960,
+    "h": 540,
+    "bytes": 4947198,
+    "fonts": [
+      "Calibri",
+      "Gill Sans MT"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  },
+  {
+    "slug": "technova-present-4",
+    "fr": "technova present 4",
+    "en": "technova present 4",
+    "descFr": "",
+    "descEn": "",
+    "category": "Présentation",
+    "slides": 13,
+    "w": 960,
+    "h": 540,
+    "bytes": 3638761,
+    "fonts": [
+      "Calibri",
+      "Felix Titling",
+      "Goudy Old Style"
+    ],
+    "credit": "TechNova",
+    "layers": true
+  }
+]

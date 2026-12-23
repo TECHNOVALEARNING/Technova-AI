@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Coins, ExternalLink, FileCode2, ImagePlus, Loader2, Palette as PaletteIcon, Paperclip, PenLine, Presentation, Printer, Rocket, Save, Share2, Sparkles, Trash2, Wand2, X } from "lucide-react";
+import { VoiceDictation } from "@/components/VoiceDictation";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { confirmDialog } from "@/components/ConfirmHost";
@@ -18,6 +19,8 @@ import { DESIGN_SOURCE_ACCEPT, SourceError, readDesignSource, sourceErrorText, t
 import { saveCreation, saveErrorText } from "@/lib/creations";
 import { DocPage, resizeDoc, templateToDoc, uid, type DesignDoc } from "./doc";
 import { downloadDocHtml, downloadDocPptx, printDoc, shareHtml } from "./design-export";
+import { DecorPicker } from "./DecorPicker";
+import { NO_DECOR, applyDecor, type Decor } from "./decor";
 
 // TechNova Design: the creation window opened from Templates → « Présentation et Canva ». A guided journey —
 // 1 Contenu (texts, photos, « Rédiger avec l'IA »), 2 Style (palette, accent), 3 Mise en forme (free editor: move,
@@ -62,11 +65,15 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
   const [savedRef, setSavedRef] = useState<{ id: string; projectId: string | null } | null>(null);
   // Page shown in the preview (Contenu, Style, Exporter): « Précédent / Suivant » under it for multi-page designs.
   const [previewPage, setPreviewPage] = useState(0);
+  // Style step decor: a background motif and 3D objects, added to the document when it is built (decor.ts).
+  const [decor, setDecor] = useState<Decor>(NO_DECOR);
+  const [decorDoc, setDecorDoc] = useState<DesignDoc | null>(null);
+  const decorOn = Boolean(decor.pattern || decor.obj);
 
   useEffect(() => {
     if (!template) return;
     setPreviewPage(0);
-    setValues(fieldValues(template.layout.fields)); setPalette(template.palette); setBrief(""); setSource(null); builtFrom.current = "";
+    setValues(fieldValues(template.layout.fields)); setPalette(template.palette); setBrief(""); setSource(null); builtFrom.current = ""; setDecor(NO_DECOR); setDecorDoc(null);
     const fmt = formatById(template.format);
     // A blank page goes straight to the free editor with an empty page.
     if (saved && saved.data.templateId === templateId) {
@@ -77,6 +84,18 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
     } else if (blank) { setDoc({ w: fmt.w, h: fmt.h, pages: [{ id: uid(), bg: "#ffffff", elements: [] }] }); setStep(2); builtFrom.current = "blank"; setSavedRef(null); }
     else { setDoc(null); setStep(0); setSavedRef(null); }
   }, [template, blank, saved, templateId]);
+  // Style step preview with the decor: the real document (layout + motif + 3D objects), rebuilt after a short pause.
+  useEffect(() => {
+    if (step !== 1 || !decorOn || !template || !palette || blank) { setDecorDoc(null); return; }
+    let live = true;
+    const f = formatById(template.format);
+    const t = window.setTimeout(() => {
+      void templateToDoc((i) => template.layout.render(values, palette, i), template.layout.pages, f.w, f.h)
+        .then((d) => applyDecor(d, decor, { ink: palette.ink, accent: palette.accent, soft: palette.soft }))
+        .then((d) => { if (live) setDecorDoc(d); }).catch(() => {});
+    }, 250);
+    return () => { live = false; window.clearTimeout(t); };
+  }, [step, decorOn, template, palette, blank, values, decor]);
   if (!template || !palette) return null;
   const fmt = formatById(template.format);
   const steps = [tx(lang, "Contenu", "Content"), tx(lang, "Style", "Style"), tx(lang, "Mise en forme", "Layout"), tx(lang, "Exporter et partager", "Export & share")];
@@ -86,7 +105,9 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
   const previewWidth = Math.max(80, Math.min(box.w - 32, ((box.h - 32) * fmt.w) / fmt.h));
   const set = (k: string, v: string) => setValues((x) => ({ ...x, [k]: v }));
   const textFields = template.layout.fields.filter((x) => x.kind !== "image");
-  const signature = JSON.stringify([values, palette]);
+  // Without decor the signature stays as before, so designs saved earlier do not ask to be rebuilt.
+  const signature = JSON.stringify(decorOn ? [values, palette, decor] : [values, palette]);
+  const decorBase = palette ? { ink: palette.ink, accent: palette.accent, soft: palette.soft } : null;
 
   /** Builds (or rebuilds) the editable document from the texts and the style. */
   async function ensureDoc(): Promise<DesignDoc | null> {
@@ -97,7 +118,8 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
     }
     setBuilding(true);
     try {
-      const next = await templateToDoc((i) => template!.layout.render(values, palette!, i), template!.layout.pages, fmt.w, fmt.h);
+      const built = await templateToDoc((i) => template!.layout.render(values, palette!, i), template!.layout.pages, fmt.w, fmt.h);
+      const next = await applyDecor(built, decor, decorBase!);
       setDoc(next); builtFrom.current = signature; return next;
     } catch { toast.error(tx(lang, "La mise en forme n'a pas pu être préparée.", "The layout could not be prepared.")); return null; }
     finally { setBuilding(false); }
@@ -177,9 +199,12 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
                 <div className="rounded-2xl border border-border bg-secondary/40 p-3.5">
                   <p className="flex items-center gap-2 text-[13px] font-semibold"><Sparkles className="size-4 text-[#6d5bd0]" />{tx(lang, "Rédiger avec l'IA", "Write with AI")}</p>
                   <p className="mt-1 text-[11.5px] text-muted-foreground">{tx(lang, "Décrivez votre projet en une ou deux phrases, ou importez un document (rapport, cours, tableau, présentation) : l'IA remplit tous les textes du modèle. Vous pourrez tout modifier ensuite.", "Describe your project in a sentence or two, or import a document (report, course, spreadsheet, presentation): the AI fills every text of the template. You can edit everything afterwards.")}</p>
-                  <textarea className={cn(field, "mt-2 min-h-[72px] resize-y")} value={brief} maxLength={2000} onChange={(e) => setBrief(e.target.value)}
+                  <div className="relative mt-2">
+                  <textarea className={cn(field, "min-h-[72px] resize-y pr-11")} value={brief} maxLength={2000} onChange={(e) => setBrief(e.target.value)}
                     placeholder={source ? tx(lang, "Ex. : fais un résumé clair de ce document pour une présentation à mon équipe", "E.g. make a clear summary of this document for a presentation to my team")
                       : tx(lang, "Ex. : invitation au mariage de Fifamè et Jonas le 20 juin à Porto-Novo, cérémonie à 15 h puis dîner", "E.g. wedding invitation for Fifamè and Jonas on 20 June, ceremony at 3 pm then dinner")} />
+                  <VoiceDictation value={brief} onChange={setBrief} lang={lang} stopSignal={aiBusy} className="absolute right-1.5 top-1.5" />
+                  </div>
                   {source && <div className="mt-2 flex items-center gap-2 rounded-xl border border-border bg-background px-2.5 py-2">
                     <Paperclip className="size-4 shrink-0 text-muted-foreground" />
                     <span className="min-w-0 flex-1">
@@ -225,6 +250,7 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
                   <span className="text-[12.5px] font-medium">{tx(lang, "Couleur d'accent", "Accent colour")}</span>
                   <input type="color" value={palette.accent} onChange={(e) => setPalette({ ...palette, accent: e.target.value })} className="h-8 w-14 cursor-pointer rounded border border-border bg-transparent" />
                 </label>
+                <DecorPicker lang={lang} decor={decor} onChange={setDecor} colors={{ ink: palette.ink, accent: palette.accent, soft: palette.soft, bg: palette.bg }} w={fmt.w} h={fmt.h} />
                 <p className="text-[11.5px] text-muted-foreground">{tx(lang, "Polices, tailles, gras, couleurs de chaque texte : à l'étape suivante, en cliquant sur le texte.", "Fonts, sizes, bold, colours of each text: in the next step, by clicking the text.")}</p>
               </div>}
               {step === 3 && doc && <div className="space-y-3">
@@ -244,7 +270,9 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
             </div>
             <div className="order-first flex min-h-0 flex-col bg-secondary/40 md:order-none">
               <div ref={previewBox} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-5">
-                {step === 3 && doc
+                {step === 1 && decorOn && decorDoc
+                  ? <div className="shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]" style={{ width: previewWidth, height: previewWidth * decorDoc.h / decorDoc.w, overflow: "hidden" }}><div style={{ transform: `scale(${previewWidth / decorDoc.w})`, transformOrigin: "top left" }}><DocPage doc={decorDoc} page={Math.min(shownPage, decorDoc.pages.length - 1)} /></div></div>
+                  : step === 3 && doc
                   ? <div className="shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]" style={{ width: previewWidth, height: previewWidth * doc.h / doc.w, overflow: "hidden" }}><div style={{ transform: `scale(${previewWidth / doc.w})`, transformOrigin: "top left" }}><DocPage doc={doc} page={shownPage} /></div></div>
                   : <div className="shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]"><DesignPreview template={template} values={values} palette={palette} page={shownPage} width={previewWidth} /></div>}
               </div>

@@ -2,7 +2,8 @@ import { shades } from "./elements";
 import { renderToStaticMarkup } from "react-dom/server";
 import { formatById, type DesignFormatId } from "@/lib/design-formats";
 import { DESIGN_FONTS_HREF } from "@/lib/design-fonts";
-import { DocPage, textLines, type DesignDoc } from "./doc";
+import { DocPage, textLines, type DesignDoc, type TextEl } from "./doc";
+import { bakeImage, hasFilter } from "./motif";
 
 // Exports of TechNova Design, all built in the browser from the editable document (nothing is sent anywhere, no
 // credits): print / PDF at the exact page size, a standalone HTML file, a native PowerPoint file (editable text
@@ -10,7 +11,9 @@ import { DocPage, textLines, type DesignDoc } from "./doc";
 // GitHub) — for invitations it adds a countdown, WhatsApp RSVP, directions and « add to calendar ».
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-const pagesMarkup = (doc: DesignDoc) => doc.pages.map((_, i) => `<section class="sheet">${renderToStaticMarkup(<DocPage doc={doc} page={i} />)}</section>`).join("");
+/** A page as HTML; files of imported decks (/media/…) get the site's address so a downloaded or published page shows them. */
+const pageMarkup = (doc: DesignDoc, i: number) => renderToStaticMarkup(<DocPage doc={doc} page={i} />).replace(/(src|href)="\/media\//g, `$1="${typeof window === "undefined" ? "https://www.technovaihub.com" : window.location.origin}/media/`);
+const pagesMarkup = (doc: DesignDoc) => doc.pages.map((_, i) => `<section class="sheet">${pageMarkup(doc, i)}</section>`).join("");
 const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 60) || "design";
 function save(blob: Blob, name: string) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
@@ -96,12 +99,15 @@ main{max-width:${Math.min(doc.w, 1100)}px;margin:0 auto;padding:20px 14px 40px;d
 .btn.main{background:#1c1917;color:#fff;border-color:#1c1917}
 footer{text-align:center;font-size:12px;color:#8a8a94}
 </style></head><body><main>
-${doc.pages.map((_, i) => `<div class="wrap"><div class="page">${renderToStaticMarkup(<DocPage doc={doc} page={i} />)}</div></div>`).join("")}
+${doc.pages.map((_, i) => `<div class="wrap"><div class="page">${pageMarkup(doc, i)}</div></div>`).join("")}
 ${extras}
 <footer>Créé avec TechNova AI Hub</footer>
 </main>${script}</body></html>`;
 }
 
+/** The font name PowerPoint knows: « Montserrat ExtraBold » for a weight other than regular or bold. */
+const WEIGHT_NAMES: Record<number, string> = { 100: "Thin", 200: "ExtraLight", 300: "Light", 500: "Medium", 600: "SemiBold", 800: "ExtraBold", 900: "Black" };
+const officeFace = (t: TextEl) => (t.weight && WEIGHT_NAMES[t.weight] ? `${t.font} ${WEIGHT_NAMES[t.weight]}` : t.font);
 const hex = (c: string) => (c.startsWith("#") ? c.slice(1).toUpperCase() : "FFFFFF");
 const inch = (n: number) => n / 96;
 
@@ -133,7 +139,13 @@ export async function downloadDocPptx(doc: DesignDoc, title: string) {
           ...(el.shadow ? { shadow: shadow() } : {}),
         });
       } else if (el.type === "image") {
-        if (el.src.startsWith("data:")) s.addImage({ ...pos, data: el.src, sizing: { type: "cover", w: pos.w, h: pos.h }, ...(el.shadow ? { shadow: shadow() } : {}) });
+        // Files (imported decks' motifs and pictures) and colour settings are baked into PNG / JPEG first.
+        if (!el.src) continue;
+        let data = el.src;
+        if (!el.src.startsWith("data:image/png") && !el.src.startsWith("data:image/jpeg") || hasFilter(el.filter)) {
+          try { data = await bakeImage(el.src, el.filter, !!el.motif); } catch { continue; }
+        }
+        s.addImage({ ...pos, data, ...(el.fit === "fill" ? {} : { sizing: { type: "cover" as const, w: pos.w, h: pos.h } }), ...(el.shadow ? { shadow: shadow() } : {}) });
       } else if (el.type === "table") {
         const rows = el.rows.map((r, i) => r.map((c) => ({ text: c, options: el.header && i === 0 ? { bold: true, color: "FFFFFF", fill: { color: hex(el.fill) } } : {} })));
         if (rows.length) s.addTable(rows, { x: pos.x, y: pos.y, w: pos.w, fontFace: el.font, fontSize: Math.max(6, el.size * 0.75), color: hex(el.color), border: { type: "solid", pt: 0.75, color: hex(el.border) }, valign: "middle", margin: 0.05 });
@@ -150,8 +162,8 @@ export async function downloadDocPptx(doc: DesignDoc, title: string) {
         });
       } else {
         s.addText(textLines(el).replace(/^(•|\d+\.)\s/gm, el.list === "none" ? "$&" : ""), {
-          ...pos, fontFace: el.font, fontSize: Math.max(6, el.size * 0.75), bold: el.bold, italic: el.italic, ...(el.underline ? { underline: { style: "sng" as const } } : {}),
-          color: hex(el.color), align: el.align, valign: "top", margin: 0, lineSpacingMultiple: el.lineHeight, charSpacing: el.spacing * 0.75,
+          ...pos, fontFace: officeFace(el), fontSize: Math.max(6, el.size * 0.75), bold: el.weight ? el.weight === 700 : el.bold, italic: el.italic, ...(el.underline ? { underline: { style: "sng" as const } } : {}),
+          color: hex(el.color), align: el.align, valign: el.valign ?? "top", margin: 0, lineSpacingMultiple: el.lineHeight, charSpacing: el.spacing * 0.75,
           ...(el.highlight ? { highlight: hex(el.highlight) } : {}), ...(el.list === "bullet" ? { bullet: true } : el.list === "number" ? { bullet: { type: "number" } } : {}),
           ...(el.shadow ? { shadow: shadow() } : {}), fit: "shrink",
         });

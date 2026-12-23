@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, Expand, Loader2, Lock, Presentation, Type } from "lucide-react";
+import { Download, Expand, Loader2, Lock, PenLine, Presentation, Type } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { PPTX_TEMPLATES, slideSrc, thumbSrc, type PptxTemplate } from "@/lib/pptx-templates";
@@ -9,15 +9,29 @@ import { featureMinTier, packNames, upgradeFeatureOf, upgradeSentence } from "@/
 import { usePlanTier } from "@/lib/plan-client";
 import { cn } from "@/lib/utils";
 import { PagePager } from "./PagePager";
+import { layersToDoc } from "@/lib/pptx-layers";
+import { PALETTES } from "./designs";
+import type { SavedDesign } from "./DesignStudio";
+
+/** The deck as an editable Créativité design (motif under free texts and pictures), or null when it has no layers yet. */
+export async function pptxPreset(slug: string, pick?: Parameters<typeof layersToDoc>[1], title?: string): Promise<SavedDesign | null> {
+  const doc = await layersToDoc(slug, pick);
+  if (!doc) return null;
+  const format = doc.w > doc.h ? "presentation" : "document";
+  // The title names the exported files (« title » is the field DesignStudio reads for them).
+  return { templateId: `blank:${format}`, values: { title: title ?? PPTX_TEMPLATES.find((t) => t.slug === slug)?.fr ?? "" }, palette: Object.values(PALETTES)[0]!, doc };
+}
 
 // Templates → « Présentation et Canva » → Modèles PowerPoint: decks shown exactly as PowerPoint draws them (pictures
 // exported by PowerPoint, scripts/import-pptx-templates.ps1), browsed slide by slide, and the original .pptx
-// downloaded through a signed link once the plan allows it (checked on the server).
+// downloaded through a signed link once the plan allows it (checked on the server). « Modifier ce modèle » opens the
+// deck in the Créativité editor (free, like every template): texts and pictures become elements, the rest of each
+// slide is its motif (src/lib/pptx-layers.ts).
 
 type Lang = "fr" | "en";
 const tx = (lang: Lang, fr: string, en: string) => (lang === "fr" ? fr : en);
 
-export function PptxSection({ lang, query }: { lang: Lang; query: string }) {
+export function PptxSection({ lang, query, onEdit }: { lang: Lang; query: string; onEdit: (preset: SavedDesign) => void }) {
   const [open, setOpen] = useState<PptxTemplate | null>(null);
   const q = query.trim().toLowerCase();
   const shown = PPTX_TEMPLATES.filter((t) => !q || `${t.fr} ${t.en} ${t.category} ${t.descFr} ${t.descEn}`.toLowerCase().includes(q));
@@ -26,7 +40,7 @@ export function PptxSection({ lang, query }: { lang: Lang; query: string }) {
     <div className="flex flex-wrap items-end justify-between gap-2">
       <div>
         <h3 className="flex items-center gap-2 text-[15px] font-semibold"><Presentation className="size-4 text-[#c43e1c]" />{tx(lang, "Modèles PowerPoint", "PowerPoint templates")}</h3>
-        <p className="text-[12.5px] text-muted-foreground">{tx(lang, "Aperçu identique à PowerPoint, diapositive par diapositive. Téléchargez le fichier .pptx pour le modifier dans PowerPoint, Keynote ou Google Slides.", "Preview identical to PowerPoint, slide by slide. Download the .pptx to edit it in PowerPoint, Keynote or Google Slides.")}</p>
+        <p className="text-[12.5px] text-muted-foreground">{tx(lang, "Aperçu identique à PowerPoint. Modifiez-les ici (textes, images, couleurs du motif) ou téléchargez le fichier .pptx.", "Preview identical to PowerPoint. Edit them here (texts, pictures, motif colours) or download the .pptx.")}</p>
       </div>
     </div>
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -41,14 +55,15 @@ export function PptxSection({ lang, query }: { lang: Lang; query: string }) {
         </div>
       </button>)}
     </div>
-    <PptxViewer template={open} onClose={() => setOpen(null)} lang={lang} />
+    <PptxViewer template={open} onClose={() => setOpen(null)} lang={lang} onEdit={(p) => { setOpen(null); onEdit(p); }} />
   </section>;
 }
 
-function PptxViewer({ template: t, onClose, lang }: { template: PptxTemplate | null; onClose: () => void; lang: Lang }) {
+function PptxViewer({ template: t, onClose, lang, onEdit }: { template: PptxTemplate | null; onClose: () => void; lang: Lang; onEdit: (preset: SavedDesign) => void }) {
   const fr = lang === "fr";
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [notice, setNotice] = useState("");
   const tier = usePlanTier();
   const getLink = useServerFn(pptxTemplateLink);
@@ -77,6 +92,16 @@ function PptxViewer({ template: t, onClose, lang }: { template: PptxTemplate | n
     return () => window.removeEventListener("keydown", onKey);
   }, [t, count]);
 
+  async function edit() {
+    if (!t || opening) return;
+    setOpening(true);
+    try {
+      const preset = await pptxPreset(t.slug);
+      if (!preset) { toast.error(tx(lang, "Ce modèle n'est pas encore modifiable en ligne. Téléchargez-le pour le modifier dans PowerPoint.", "This template cannot be edited online yet. Download it to edit it in PowerPoint.")); return; }
+      onEdit(preset);
+    } finally { setOpening(false); }
+  }
+
   async function download() {
     if (!t || busy) return;
     setBusy(true); setNotice("");
@@ -102,6 +127,9 @@ function PptxViewer({ template: t, onClose, lang }: { template: PptxTemplate | n
           <button type="button" onClick={() => void stage.current?.requestFullscreen?.().catch(() => {})} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-[12.5px] font-medium hover:bg-secondary max-sm:hidden">
             <Expand className="size-4" />{tx(lang, "Plein écran", "Full screen")}
           </button>
+          {t.layers && <button type="button" disabled={opening} onClick={() => void edit()} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[12.5px] font-semibold text-background transition hover:opacity-90 disabled:opacity-60">
+            {opening ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}{tx(lang, "Modifier ce modèle", "Edit this template")}
+          </button>}
           <button type="button" disabled={tier === null || busy} onClick={() => locked ? setNotice(upgradeSentence("pptx_templates", fr)) : void download()}
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#c43e1c] px-4 text-[12.5px] font-semibold text-white transition hover:bg-[#a8341a] disabled:opacity-60">
             {busy ? <Loader2 className="size-4 animate-spin" /> : locked ? <Lock className="size-4" /> : <Download className="size-4" />}{tx(lang, "Télécharger le PowerPoint", "Download the PowerPoint")}

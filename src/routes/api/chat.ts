@@ -286,6 +286,17 @@ export const Route = createFileRoute("/api/chat")({
             toolContext += await buildFileContext({ ownerId: userId, query: lastUser, fileIds: ragFileIds, kbIds, context: agent ? "agent" : "chat" });
           } catch (e) { console.error("file context", e instanceof Error ? e.message : e); }
         }
+        // Shared conversations from other assistants (ChatGPT, Claude, Gemini, Grok… share links) pasted in any user
+        // message of this conversation: read on the server so the work continues here (shared-chat.server.ts).
+        if (!humanize) {
+          const userTexts = parsed.data.messages.filter((m) => m.role === "user").map((m) => m.content);
+          if (userTexts.some((t) => /https?:\/\//.test(t))) {
+            try {
+              const { sharedChatContext } = await import("@/lib/shared-chat.server");
+              toolContext += await sharedChatContext(userTexts);
+            } catch (e) { console.error("shared chat context", e instanceof Error ? e.message : e); }
+          }
+        }
         const toolsRule = agent
           ? toolContext
             ? "\n\nFresh results from your enabled tools (web, the user's files, their database read-only) and/or the user's documents are provided below — use them and cite sources (file names, table names, URLs). Never claim other abilities (code execution, emails, payments, database writes)."

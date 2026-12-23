@@ -18,25 +18,31 @@ export function SlideShow({ doc, start, lang, onClose }: { doc: DesignDoc; start
   const [vh, setVh] = useState(() => (typeof window === "undefined" ? 720 : window.innerHeight));
   const root = useRef<HTMLDivElement>(null);
   const last = doc.pages.length - 1;
+  // The parent passes a new onClose at every render: kept in a ref so full screen is entered once and never left by
+  // a re-render of the editor (that made the show jump or close by itself).
+  const close = useRef(onClose);
+  close.current = onClose;
   const go = useCallback((n: number) => setI((cur) => Math.max(0, Math.min(last, typeof n === "number" ? n : cur))), [last]);
   useEffect(() => {
     void root.current?.requestFullscreen?.().catch(() => {});
     const resize = () => { setVw(window.innerWidth); setVh(window.innerHeight); };
-    const exit = () => { if (!document.fullscreenElement) onClose(); };
+    const exit = () => { if (!document.fullscreenElement) close.current(); };
     window.addEventListener("resize", resize); document.addEventListener("fullscreenchange", exit);
     return () => { window.removeEventListener("resize", resize); document.removeEventListener("fullscreenchange", exit); if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); };
-  }, [onClose]);
+  }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      // Keys belong to the show only: the editor behind must not move elements or change its page.
+      e.stopImmediatePropagation();
       if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); setI((c) => Math.min(last, c + 1)); }
       else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); setI((c) => Math.max(0, c - 1)); }
       else if (e.key === "Home") go(0); else if (e.key === "End") go(last);
       else if (e.key.toLowerCase() === "n") setNotes((v) => !v);
-      else if (e.key === "Escape") onClose();
+      else if (e.key === "Escape") close.current();
     };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [go, last, onClose]);
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [go, last]);
   const page = doc.pages[i];
   const noteH = notes ? Math.min(220, vh * 0.28) : 0;
   const scale = Math.min(vw / doc.w, (vh - noteH) / doc.h);
@@ -56,7 +62,7 @@ export function SlideShow({ doc, start, lang, onClose }: { doc: DesignDoc; start
       <span className="min-w-[64px] text-center tabular-nums">{i + 1} / {doc.pages.length}</span>
       <button type="button" aria-label={tx(lang, "Suivante", "Next")} onClick={() => go(i + 1)} disabled={i === last} className="grid size-8 place-items-center rounded-full hover:bg-white/15 disabled:opacity-30"><ChevronRight className="size-4" /></button>
       <button type="button" aria-label={tx(lang, "Notes du présentateur", "Speaker notes")} aria-pressed={notes} onClick={() => setNotes((v) => !v)} className={`grid size-8 place-items-center rounded-full hover:bg-white/15 ${notes ? "bg-white/20" : ""}`} title="N"><StickyNote className="size-4" /></button>
-      <button type="button" aria-label={tx(lang, "Quitter le diaporama", "End the show")} onClick={onClose} className="grid size-8 place-items-center rounded-full hover:bg-white/15" title={tx(lang, "Échap", "Esc")}><X className="size-4" /></button>
+      <button type="button" aria-label={tx(lang, "Quitter le diaporama", "End the show")} onClick={() => close.current()} className="grid size-8 place-items-center rounded-full hover:bg-white/15" title={tx(lang, "Échap", "Esc")}><X className="size-4" /></button>
     </div>
   </div>;
 }

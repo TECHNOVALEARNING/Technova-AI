@@ -15,8 +15,18 @@ export type TextEl = Common & {
   id: string; type: "text"; x: number; y: number; w: number; h: number; text: string;
   font: string; size: number; bold: boolean; italic: boolean; underline: boolean; color: string; highlight: string;
   align: TextAlign; lineHeight: number; spacing: number; upper: boolean; list: "none" | "bullet" | "number";
+  /** Exact weight from an imported PowerPoint (800 for « Montserrat ExtraBold »); bold decides when absent. */
+  weight?: number;
+  /** Where the text sits in its box (PowerPoint's vertical anchor); top when absent. */
+  valign?: "top" | "middle" | "bottom";
 };
-export type ImageEl = Common & { id: string; type: "image"; x: number; y: number; w: number; h: number; src: string; radius: number };
+/** Colour change of a picture, kept as settings (the picture itself never changes) and baked only on export. */
+export type ImgFilter = { hue: number; sat: number; bright: number; gray?: boolean; tint?: string; tintAmt?: number };
+/** motif: the background layer of an imported PowerPoint slide (patterns, shapes, decoration), kept under everything,
+ *  not dragged with the mouse and changed from the « Motif » panel. */
+export type ImageEl = Common & { id: string; type: "image"; x: number; y: number; w: number; h: number; src: string; radius: number; motif?: boolean; filter?: ImgFilter; fit?: "cover" | "fill";
+  /** A TechNova pattern motif (decor.ts): redrawn when its intensity changes. */
+  pattern?: { id: import("./decor").PatternId; level: number } };
 export type ShapeEl = Common & { id: string; type: "shape"; x: number; y: number; w: number; h: number; fill: string; radius: number; border: number; borderColor: string; opacity: number; kind?: ShapeKind };
 export type TableEl = Common & { id: string; type: "table"; x: number; y: number; w: number; h: number; rows: string[][]; header: boolean; fill: string; color: string; font: string; size: number; border: string };
 export type ChartEl = Common & { id: string; type: "chart"; x: number; y: number; w: number; h: number; kind: ChartKind; title: string; labels: string[]; values: number[]; color: string; ink: string; font: string };
@@ -27,7 +37,9 @@ export type DesignPageDoc = { id: string; bg: string; elements: DesignEl[]; note
 export type DesignDoc = { w: number; h: number; pages: DesignPageDoc[] };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
-export const fontStack = (name: string) => `'${name}', 'Noto Color Emoji', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif`;
+/** Free metric-compatible stand-ins for Office fonts that phones and Macs lack (loaded with imported decks). */
+export const FONT_STANDINS: Record<string, string> = { Calibri: "Carlito", Cambria: "Caladea" };
+export const fontStack = (name: string) => `'${name}', ${FONT_STANDINS[name] ? `'${FONT_STANDINS[name]}', ` : ""}'Noto Color Emoji', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif`;
 
 const transparent = (c: string) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
 const px = (s: string) => parseFloat(s) || 0;
@@ -117,9 +129,12 @@ export async function templateToDoc(render: (page: number) => React.ReactNode, p
   } finally { root.unmount(); host.remove(); }
 }
 
+/** CSS filter for a picture's colour settings (the tint is an overlay in « color » blend). */
+export const filterCss = (f: ImgFilter) => [f.hue ? `hue-rotate(${f.hue}deg)` : "", f.sat !== 1 ? `saturate(${f.sat})` : "", f.bright !== 1 ? `brightness(${f.bright})` : "", f.gray ? "grayscale(1)" : ""].filter(Boolean).join(" ") || "none";
+
 export const textStyle = (t: TextEl): CSSProperties => ({
   ...(t.shadow ? { textShadow: "0 2px 6px rgba(0,0,0,0.28)" } : {}),
-  fontFamily: fontStack(t.font), fontSize: t.size, fontWeight: t.bold ? 700 : 400, fontStyle: t.italic ? "italic" : "normal",
+  fontFamily: fontStack(t.font), fontSize: t.size, fontWeight: t.weight ?? (t.bold ? 700 : 400), fontStyle: t.italic ? "italic" : "normal",
   textDecoration: t.underline ? "underline" : "none", color: t.color, textAlign: t.align, lineHeight: t.lineHeight, letterSpacing: t.spacing,
   textTransform: t.upper ? "uppercase" : "none", whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0,
 });
@@ -149,11 +164,13 @@ export function DocPage({ doc, page, selected, editing, onPointerDown, onDoubleC
       if (el.type === "shape") return <div key={el.id} {...handlers} style={{ ...box, ...outline, ...drop, background: el.fill, borderRadius: el.kind === "ellipse" ? "50%" : el.radius, border: el.border ? `${el.border}px solid ${el.borderColor}` : undefined, opacity: el.opacity, boxSizing: "border-box" }} />;
       if (el.type === "table") return <div key={el.id} {...handlers} style={{ ...box, ...outline, ...drop, overflow: "hidden" }}><TableView rows={el.rows} header={el.header} fill={el.fill} color={el.color} font={fontStack(el.font)} size={el.size} border={el.border} /></div>;
       if (el.type === "chart") return <div key={el.id} {...handlers} style={{ ...box, ...outline, ...drop }}><ChartSvg kind={el.kind} labels={el.labels} values={el.values} color={el.color} ink={el.ink} font={fontStack(el.font)} w={el.w} h={el.h} title={el.title} /></div>;
-      if (el.type === "image") return <div key={el.id} {...handlers} style={{ ...box, ...outline, ...(el.shadow ? { boxShadow: "0 12px 28px -10px rgba(0,0,0,0.4)" } : {}), borderRadius: el.radius, overflow: "hidden", background: el.src ? undefined : "repeating-linear-gradient(45deg,#ececf1,#ececf1 10px,#f6f6f9 10px,#f6f6f9 20px)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        {el.src ? <img src={el.src} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : <span style={{ fontFamily: "system-ui", fontSize: Math.max(12, Math.min(28, el.w / 10)), color: "#8b8b98" }}>Image</span>}
+      if (el.type === "image") return <div key={el.id} {...(el.motif ? {} : handlers)} style={{ ...box, ...(el.motif ? { pointerEvents: onPointerDown ? "none" : undefined } : outline), position: "absolute", isolation: "isolate", ...(el.shadow ? { boxShadow: "0 12px 28px -10px rgba(0,0,0,0.4)" } : {}), borderRadius: el.radius, overflow: "hidden", background: el.src ? undefined : "repeating-linear-gradient(45deg,#ececf1,#ececf1 10px,#f6f6f9 10px,#f6f6f9 20px)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {el.src ? <img src={el.src} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: el.fit === "fill" ? "fill" : "cover", display: "block", ...(el.filter ? { filter: filterCss(el.filter) } : {}) }} /> : <span style={{ fontFamily: "system-ui", fontSize: Math.max(12, Math.min(28, el.w / 10)), color: "#8b8b98" }}>Image</span>}
+        {el.src && el.filter?.tint && (el.filter.tintAmt ?? 0) > 0 ? <div style={{ position: "absolute", inset: 0, background: el.filter.tint, mixBlendMode: "color", opacity: el.filter.tintAmt, pointerEvents: "none" }} /> : null}
       </div>;
       if (editing === el.id && renderEditing) return <div key={el.id} style={box}>{renderEditing(el)}</div>;
-      return <div key={el.id} {...handlers} style={{ ...box, ...outline, ...textStyle(el) }}>
+      const anchor: CSSProperties = el.valign && el.valign !== "top" ? { height: el.h, display: "flex", flexDirection: "column", justifyContent: el.valign === "middle" ? "center" : "flex-end" } : {};
+      return <div key={el.id} {...handlers} style={{ ...box, ...anchor, ...outline, ...textStyle(el) }}>
         <span style={el.highlight ? { background: el.highlight, boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone", padding: "0 0.15em" } : undefined}>{textLines(el)}</span>
       </div>;
     })}

@@ -13,6 +13,8 @@ import { DocPage, fontStack, textStyle, uid, type ChartEl, type DesignDoc, type 
 import { CHART_KINDS, SHAPE_KINDS, ShapeSvg, iconPng, type ChartKind, type ShapeKind } from "./elements";
 import { DESIGN_ICONS } from "./design-icons";
 import { ChartDialog, TableDialog } from "./ElementDialogs";
+import { MotifPanel } from "./MotifPanel";
+import { shiftHue } from "./decor";
 import { SlideShow } from "./SlideShow";
 import { PagePager } from "./PagePager";
 import { ProPanel, type BrandKit } from "./ProPanel";
@@ -49,7 +51,7 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
   const [page, setPage] = useState(0);
   const [sel, setSel] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"add" | "emoji" | "pages" | "pro">("add");
+  const [panel, setPanel] = useState<"add" | "emoji" | "pages" | "motif" | "pro">(() => (doc.pages.some((p) => p.elements.some((e) => e.type === "image" && e.motif)) ? "motif" : "add"));
   const past = useRef<DesignDoc[]>([]); const future = useRef<DesignDoc[]>([]);
   const area = useRef<HTMLDivElement>(null);
   const [areaW, setAreaW] = useState(700); const [areaH, setAreaH] = useState(500);
@@ -75,12 +77,16 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
   const commit = useCallback((next: DesignDoc) => { past.current = [...past.current.slice(-59), doc]; future.current = []; onChange(next); }, [doc, onChange]);
   const mutate = (fn: (d: DesignDoc) => void) => { const d = clone(doc); fn(d); commit(d); };
   const patch = (id: string, props: Record<string, unknown>) => mutate((d) => { const e = d.pages[page]?.elements.find((x) => x.id === id); if (e) Object.assign(e, props); });
+  // A slider (motif colours) changes the document live and leaves one undo step when it is released.
+  const liveBase = useRef<DesignDoc | null>(null);
+  const live = (fn: (d: DesignDoc) => void) => { if (!liveBase.current) liveBase.current = doc; const d = clone(doc); fn(d); onChange(d); };
+  const liveEnd = () => { if (liveBase.current) { past.current = [...past.current.slice(-59), liveBase.current]; future.current = []; liveBase.current = null; } };
   const undo = () => { const p = past.current.pop(); if (p) { future.current.push(doc); onChange(p); } };
   const redo = () => { const n = future.current.pop(); if (n) { past.current.push(doc); onChange(n); } };
   const add = (e: DesignEl) => { mutate((d) => { d.pages[page]?.elements.push(e); }); setSel(e.id); };
   const remove = () => { if (!sel) return; mutate((d) => { const p = d.pages[page]; if (p) p.elements = p.elements.filter((x) => x.id !== sel); }); setSel(null); };
   const duplicate = () => { if (!el) return; const copy = { ...clone({ w: 0, h: 0, pages: [{ id: "", bg: "", elements: [el] }] }).pages[0]!.elements[0]!, id: uid(), x: el.x + 24, y: el.y + 24 }; add(copy); };
-  const layer = (dir: "front" | "back") => sel && mutate((d) => { const p = d.pages[page]; if (!p) return; const i = p.elements.findIndex((x) => x.id === sel); const [e] = p.elements.splice(i, 1); if (e) dir === "front" ? p.elements.push(e) : p.elements.unshift(e); });
+  const layer = (dir: "front" | "back") => sel && mutate((d) => { const p = d.pages[page]; if (!p) return; const i = p.elements.findIndex((x) => x.id === sel); const [e] = p.elements.splice(i, 1); if (!e) return; if (dir === "front") p.elements.push(e); else { const m = p.elements.filter((x) => x.type === "image" && x.motif).length; p.elements.splice(m, 0, e); } });
 
   const newText = (kind: "h1" | "h2" | "body" | "list"): TextEl => {
     const size = kind === "h1" ? Math.round(doc.w / 16) : kind === "h2" ? Math.round(doc.w / 26) : Math.round(doc.w / 48);
@@ -181,7 +187,7 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (editing || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
+      if (show !== null || editing || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
       if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
@@ -212,7 +218,7 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
   return <div className="grid h-full min-h-0 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] md:grid-cols-[230px_minmax(0,1fr)] md:grid-rows-1">
     {/* Left panel: add elements, emojis, pages */}
     <div className="order-last flex max-h-[36svh] min-h-0 flex-col border-t border-border md:order-none md:max-h-none md:border-r md:border-t-0">
-      <div className="flex shrink-0 gap-1 border-b border-border p-2">{([["add", tx(lang, "Ajouter", "Add")], ["emoji", "Emojis"], ["pages", tx(lang, "Pages", "Pages")], ["pro", "Pro"]] as const).map(([k, l]) => <button key={k} type="button" onClick={() => setPanel(k)} className={cn("h-8 flex-1 rounded-lg text-[12px] font-medium", panel === k ? (k === "pro" ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white" : "bg-foreground text-background") : k === "pro" ? "text-amber-700 hover:bg-amber-500/10 dark:text-amber-300" : "hover:bg-secondary")}>{l}</button>)}</div>
+      <div className="flex shrink-0 gap-1 border-b border-border p-2">{([["add", tx(lang, "Ajouter", "Add")], ["emoji", "Emojis"], ["pages", tx(lang, "Pages", "Pages")], ["motif", "Motif"], ["pro", "Pro"]] as const).map(([k, l]) => <button key={k} type="button" onClick={() => setPanel(k)} className={cn("h-8 flex-1 rounded-lg px-0.5 text-[11.5px] font-medium", panel === k ? (k === "pro" ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white" : "bg-foreground text-background") : k === "pro" ? "text-amber-700 hover:bg-amber-500/10 dark:text-amber-300" : "hover:bg-secondary")}>{l}</button>)}</div>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
         {panel === "add" && <>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{tx(lang, "Texte", "Text")}</p>
@@ -242,6 +248,7 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
           {EMOJI_GROUPS.map((g) => <div key={g.fr}><p className="mb-1 mt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{g[lang]}</p>
             <div className="grid grid-cols-6 gap-0.5">{g.list.split(" ").map((em) => <button key={em} type="button" onClick={() => addEmoji(em)} className="grid size-8 place-items-center rounded-lg text-[19px] hover:bg-secondary" style={{ fontFamily: "'Noto Color Emoji', sans-serif" }}>{em}</button>)}</div></div>)}
         </>}
+        {panel === "motif" && <MotifPanel lang={lang} doc={doc} page={page} mutate={mutate} live={live} liveEnd={liveEnd} colors={{ ink, accent, soft: shiftHue(accent, 0, 0.38) }} onAdd={add} />}
         {panel === "pro" && <ProPanel lang={lang} doc={doc} current={format} image={el?.type === "image" ? el : null}
           onImage={(src) => { if (el?.type === "image") patch(el.id, { src }); }}
           onAddImage={(src, w, h) => add({ id: uid(), type: "image", x: Math.round((doc.w - w) / 2), y: Math.round((doc.h - h) / 2), w, h, src, radius: 0 })}
@@ -292,7 +299,7 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
           <input aria-label={tx(lang, "Taille", "Size")} type="number" min={6} max={400} value={Math.round(t.size)} onChange={(e) => patch(t.id, { size: Math.max(6, Math.min(400, Number(e.target.value) || t.size)) })} className="h-8 w-14 rounded-lg border border-border bg-background px-1.5 text-center text-[12.5px]" />
           <button type="button" className={btn} aria-label={tx(lang, "Agrandir", "Bigger")} onClick={() => patch(t.id, { size: Math.min(400, Math.round(t.size + 2)) })}><Plus className="size-3.5" /></button>
           <span className="mx-1 h-5 w-px bg-border" />
-          <button type="button" aria-pressed={t.bold} className={cn(btn, t.bold && on)} aria-label={tx(lang, "Gras", "Bold")} onClick={() => patch(t.id, { bold: !t.bold })}><Bold className="size-4" /></button>
+          <button type="button" aria-pressed={t.weight ? t.weight >= 600 : t.bold} className={cn(btn, (t.weight ? t.weight >= 600 : t.bold) && on)} aria-label={tx(lang, "Gras", "Bold")} onClick={() => patch(t.id, { bold: !(t.weight ? t.weight >= 600 : t.bold), weight: undefined })}><Bold className="size-4" /></button>
           <button type="button" aria-pressed={t.italic} className={cn(btn, t.italic && on)} aria-label={tx(lang, "Italique", "Italic")} onClick={() => patch(t.id, { italic: !t.italic })}><Italic className="size-4" /></button>
           <button type="button" aria-pressed={t.underline} className={cn(btn, t.underline && on)} aria-label={tx(lang, "Souligné", "Underline")} onClick={() => patch(t.id, { underline: !t.underline })}><Underline className="size-4" /></button>
           <button type="button" aria-pressed={t.upper} className={cn(btn, t.upper && on)} aria-label={tx(lang, "Majuscules", "Capitals")} onClick={() => patch(t.id, { upper: !t.upper })}><CaseUpper className="size-4" /></button>

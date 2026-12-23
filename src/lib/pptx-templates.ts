@@ -22,6 +22,8 @@ export type PptxTemplate = {
   fonts: string[];
   /** Licence or source line shown under the viewer. */
   credit: string;
+  /** Split into editable layers (scripts/build-pptx-layers.mjs): opens in the Créativité editor. */
+  layers?: boolean;
 };
 
 export const PPTX_TEMPLATES = list as PptxTemplate[];

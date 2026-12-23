@@ -70,7 +70,7 @@ export function DesignGallery({ lang }: { lang: Lang }) {
       </button>)}
     </div>
 
-    {(format === "all" || format === "presentation") && <PptxSection lang={lang} query={q} />}
+    {(format === "all" || format === "presentation") && <PptxSection lang={lang} query={q} onEdit={(preset) => { setSaved({ id: "", projectId: null, data: preset }); setOpenId(preset.templateId); }} />}
     {(format === "all" || format === "presentation") && PPTX_TEMPLATES.length > 0 && <h3 className="text-[15px] font-semibold">{tx(lang, "Modèles TechNova modifiables", "Editable TechNova templates")}</h3>}
 
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

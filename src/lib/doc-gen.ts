@@ -65,6 +65,9 @@ export type DocGenData = {
   /** PowerPoint: the Créativité layout and its texts. */
   layoutId?: string;
   values?: Record<string, string>;
+  /** PowerPoint on an imported motif deck (src/lib/pptx-layers.ts): its slides in the chosen order (0-based, a slide
+   *  may come back twice) and, per slide, the new text of each text box — "" removes the box, null keeps it. */
+  deck?: { slug: string; slides: number[]; texts: (string | null)[][] };
   word?: WordSpec;
   excel?: ExcelSpec;
 };

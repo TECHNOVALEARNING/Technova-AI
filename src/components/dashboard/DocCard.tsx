@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText, Loader2, Pencil, Presentation } from "lucide-react";
 import { toast } from "sonner";
@@ -7,13 +7,33 @@ import { downloadExcel, downloadWord, officeColors } from "@/lib/doc-build";
 import { formatById } from "@/lib/design-formats";
 import { PALETTES, templateById } from "@/components/design/designs";
 import { FittedPreview, useDesignFonts } from "@/components/design/DesignPreview";
-import { templateToDoc } from "@/components/design/doc";
+import { DocPage, templateToDoc, type DesignDoc } from "@/components/design/doc";
+import { layersToDoc } from "@/lib/pptx-layers";
+import { pptxTemplate } from "@/lib/pptx-templates";
+import { pptxPreset } from "@/components/design/PptxTemplates";
 import { downloadDocPptx } from "@/components/design/design-export";
 import type { SavedDesign } from "@/components/design/DesignStudio";
 import { cn } from "@/lib/utils";
 
 // A file made from the chat (/api/doc-gen): a preview in the chosen TechNova design and « Télécharger », which builds
-// the editable .pptx / .docx / .xlsx in the browser; a PowerPoint also opens in Créativité to be changed there.
+// the editable .pptx / .docx / .xlsx in the browser; a PowerPoint also opens in Créativité to be changed there. A deck
+// made on an imported motif template (data.deck) is rebuilt from its layers (src/lib/pptx-layers.ts) with the new texts.
+
+/** One page of a document, scaled to the width of its box. */
+function FittedDocPage({ doc, page }: { doc: DesignDoc; page: number }) {
+  const [w, setW] = useState(0);
+  const ro = useRef<ResizeObserver | null>(null);
+  const box = useCallback((el: HTMLDivElement | null) => {
+    ro.current?.disconnect(); ro.current = null;
+    if (!el) return;
+    const measure = () => setW(el.clientWidth);
+    ro.current = new ResizeObserver(measure); ro.current.observe(el); measure();
+  }, []);
+  const k = w / doc.w;
+  return <div ref={box} className="relative w-full overflow-hidden" style={{ aspectRatio: `${doc.w} / ${doc.h}` }}>
+    {w > 0 && <div style={{ width: doc.w, height: doc.h, transform: `scale(${k})`, transformOrigin: "0 0" }}><DocPage doc={doc} page={page} /></div>}
+  </div>;
+}
 
 type Lang = "fr" | "en";
 const tx = (lang: Lang, fr: string, en: string) => (lang === "fr" ? fr : en);
@@ -41,11 +61,21 @@ export function DocCard({ data, lang }: { data: DocGenData; lang: Lang }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(0);
-  const deck = useMemo(() => (data.kind === "pptx" ? deckOf(data) : null), [data]);
+  const deck = useMemo(() => (data.kind === "pptx" && !data.deck ? deckOf(data) : null), [data]);
+  // Motif deck: the chosen slides of the imported template with the model's texts.
+  const [motifDoc, setMotifDoc] = useState<DesignDoc | null>(null);
+  const [motifFailed, setMotifFailed] = useState(false);
+  useEffect(() => {
+    if (!data.deck) return;
+    let live = true;
+    void layersToDoc(data.deck.slug, { slides: data.deck.slides, texts: data.deck.texts }).then((d) => { if (live) { setMotifDoc(d); setMotifFailed(!d); } });
+    return () => { live = false; };
+  }, [data.deck]);
+  const motifTitle = data.deck ? pptxTemplate(data.deck.slug)?.[lang] ?? "" : "";
   const palette = PALETTES[data.palette] ?? PALETTES["ardoise"]!;
   const { Icon, color } = KIND_STYLE[data.kind];
   const label = DOC_KIND_LABEL[data.kind];
-  const pages = deck?.template.layout.pages ?? 0;
+  const pages = deck?.template.layout.pages ?? motifDoc?.pages.length ?? data.deck?.slides.length ?? 0;
   const detail = data.kind === "pptx" ? `${pages} ${tx(lang, "diapositives", "slides")}`
     : data.kind === "docx" ? `${data.word?.blocks.filter((b) => b.t === "h1").length ?? 0} ${tx(lang, "sections", "sections")}`
     : `${data.excel?.sheets.length ?? 0} ${tx(lang, "feuille(s)", "sheet(s)")}`;
@@ -54,7 +84,11 @@ export function DocCard({ data, lang }: { data: DocGenData; lang: Lang }) {
     setBusy(true);
     try {
       const c = officeColors(palette);
-      if (data.kind === "pptx") {
+      if (data.kind === "pptx" && data.deck) {
+        const doc = motifDoc ?? await layersToDoc(data.deck.slug, { slides: data.deck.slides, texts: data.deck.texts });
+        if (!doc) throw new Error("layers");
+        await downloadDocPptx(doc, data.title);
+      } else if (data.kind === "pptx") {
         if (!deck) throw new Error("layout");
         const fmt = formatById(deck.template.format);
         const doc = await templateToDoc((i) => deck.template.layout.render(deck.values, deck.template.palette, i), pages, fmt.w, fmt.h);
@@ -64,9 +98,11 @@ export function DocCard({ data, lang }: { data: DocGenData; lang: Lang }) {
     } catch { toast.error(tx(lang, "Le fichier n'a pas pu être préparé. Réessayez.", "The file could not be prepared. Try again.")); }
     finally { setBusy(false); }
   }
-  function editInCreativity() {
-    if (!deck) return;
-    const designPreset: SavedDesign = { templateId: deck.template.id, values: deck.values, palette: deck.template.palette, doc: null };
+  async function editInCreativity() {
+    let designPreset: SavedDesign | null = null;
+    if (data.deck) designPreset = await pptxPreset(data.deck.slug, { slides: data.deck.slides, texts: data.deck.texts }, data.title);
+    else if (deck) designPreset = { templateId: deck.template.id, values: deck.values, palette: deck.template.palette, doc: null };
+    if (!designPreset) { toast.error(tx(lang, "Ce modèle n'est plus disponible.", "This template is no longer available.")); return; }
     void navigate({ to: "/dashboard/registry", search: { section: "design" } as never, state: ((s: Record<string, unknown>) => ({ ...s, designPreset })) as never });
   }
 
@@ -75,12 +111,14 @@ export function DocCard({ data, lang }: { data: DocGenData; lang: Lang }) {
       <span className="grid size-9 shrink-0 place-items-center rounded-xl text-white" style={{ background: color }}><Icon className="size-[18px]" /></span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[14px] font-semibold">{data.title}</p>
-        <p className="truncate text-[11.5px] text-muted-foreground">{label[lang]} · {detail} · {tx(lang, "style", "style")} {palette[lang]}{deck ? ` · ${deck.template.layout[lang]}` : ""}</p>
+        <p className="truncate text-[11.5px] text-muted-foreground">{label[lang]} · {detail} · {data.deck ? `${tx(lang, "modèle", "template")} ${motifTitle}` : <>{tx(lang, "style", "style")} {palette[lang]}{deck ? ` · ${deck.template.layout[lang]}` : ""}</>}</p>
       </div>
     </div>
 
-    {deck && <div className="bg-secondary/50 pb-2">
-      <div className="aspect-video w-full"><FittedPreview template={deck.template} values={deck.values} page={page} fill={0.9} /></div>
+    {(deck || data.deck) && <div className="bg-secondary/50 pb-2">
+      {deck ? <div className="aspect-video w-full"><FittedPreview template={deck.template} values={deck.values} page={page} fill={0.9} /></div>
+        : <div className="px-[5%] pt-[3%]">{motifDoc ? <div className="overflow-hidden rounded-md shadow-md"><FittedDocPage doc={motifDoc} page={Math.min(page, motifDoc.pages.length - 1)} /></div>
+          : <div className="grid aspect-video w-full place-items-center rounded-md bg-background/60 text-[12px] text-muted-foreground">{motifFailed ? tx(lang, "Aperçu indisponible : ce modèle a été retiré.", "Preview unavailable: this template was removed.") : <Loader2 className="size-5 animate-spin" />}</div>}</div>}
       {pages > 1 && <div className="flex items-center justify-center gap-2">
         <button type="button" aria-label={tx(lang, "Diapositive précédente", "Previous slide")} disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="grid size-7 place-items-center rounded-full bg-background/90 shadow disabled:opacity-40"><ChevronLeft className="size-4" /></button>
         <span className="rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium tabular-nums shadow">{page + 1} / {pages}</span>
@@ -117,7 +155,7 @@ export function DocCard({ data, lang }: { data: DocGenData; lang: Lang }) {
         <button type="button" disabled={busy} onClick={() => void download()} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[12.5px] font-semibold text-background disabled:opacity-60">
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}{tx(lang, "Télécharger", "Download")} (.{label.ext})
         </button>
-        {deck && <button type="button" onClick={editInCreativity} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-[12.5px] font-semibold hover:bg-secondary">
+        {(deck || (data.deck && !motifFailed)) && <button type="button" onClick={() => void editInCreativity()} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-[12.5px] font-semibold hover:bg-secondary">
           <Pencil className="size-3.5" />{tx(lang, "Modifier dans Créativité", "Edit in Creativity")}
         </button>}
         <span className="ml-auto text-[11px] text-muted-foreground">{data.credits} {tx(lang, "crédits", "credits")}</span>

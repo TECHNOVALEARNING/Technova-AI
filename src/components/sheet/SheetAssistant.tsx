@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Check, Loader2, Sparkles, X } from "lucide-react";
+import { VoiceDictation } from "@/components/VoiceDictation";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { type Evaluator, isErr } from "@/lib/sheet/formula";
@@ -101,6 +102,7 @@ export function SheetAssistant({ lang, wb, si, selection, ev, onApply, onClose }
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); } }}
           placeholder={tx(lang, "Ex. : calcule la marge en colonne E et colore en rouge les pertes", "E.g. compute the margin in column E and colour losses red")}
           className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent text-[12.5px] outline-none" />
+        <VoiceDictation value={text} onChange={setText} lang={lang} stopSignal={busy} />
         <button type="submit" disabled={busy || !text.trim()} aria-label={tx(lang, "Envoyer", "Send")} className="grid size-8 shrink-0 place-items-center rounded-full bg-[#1f7a5a] text-white disabled:opacity-40"><ArrowUp className="size-4" /></button>
       </div>
       <p className="mt-1.5 text-center text-[10.5px] text-muted-foreground">{tx(lang, "L'IA peut se tromper : vérifiez les chiffres importants.", "AI can make mistakes: check important figures.")}</p>
