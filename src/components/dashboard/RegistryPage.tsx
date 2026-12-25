@@ -1,6 +1,7 @@
 import { DesignGallery } from "@/components/design/DesignGallery";
 import { SheetGallery } from "@/components/sheet/SheetGallery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getMyRole } from "@/lib/admin.functions";
 import { confirmDialog } from "@/components/ConfirmHost";
 import { useNavigate } from "@tanstack/react-router";
 import { Code2, Copy, Crown, Download, Eye, GitFork, Gift, Heart, Lock, Monitor, Plus, Search, Share2, Smartphone, Trash2, Wand2 } from "lucide-react";
@@ -100,6 +101,9 @@ export function RegistryPage() {
   const [uid, setUid] = useState(""); const [q, setQ] = useState(""); const [tab, setTab] = useState<string>("all");
   const [open, setOpen] = useState<Item | null>(null); const [creating, setCreating] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // Only administrators add templates (migration 0065 refuses everyone else in the database too).
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => { getMyRole().then((r) => setIsAdmin(r.admin)).catch(() => setIsAdmin(false)); }, []);
   // Official designs this account cannot open (Creator and Pro only): shown as locked cards, never read.
   const [locked, setLocked] = useState<Set<string>>(new Set());
 
@@ -193,7 +197,7 @@ export function RegistryPage() {
   return <div className="space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><h1 className="font-display text-[26px] font-semibold leading-tight">{c.title}</h1><p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">{c.sub}</p></div>
-      <Button className="h-9 rounded-full" onClick={() => setCreating(true)}><Plus className="size-4" />{c.add}</Button>
+      {isAdmin && <Button className="h-9 rounded-full" onClick={() => setCreating(true)}><Plus className="size-4" />{c.add}</Button>}
     </div>
     {locked.size > 0 && <div className="plan-pro flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-[13px]">
       <span className="plan-pill grid size-8 shrink-0 place-items-center rounded-full"><Crown className="size-4" /></span>
@@ -231,7 +235,7 @@ export function RegistryPage() {
 
     {open && <Modal label={open.title} onClose={() => setOpen(null)} className="max-w-6xl p-0 sm:p-0"><Detail item={open} c={c} uid={uid} onUse={() => void useInStudio(open)} onDownload={() => void download(open)} onRemix={() => void remix(open)} onShare={() => share(open)} onRemove={() => void remove(open)} /></Modal>}
 
-    {creating && <Modal label={c.newTitle} onClose={() => setCreating(false)}><CreateForm c={c} uid={uid} onDone={async () => { setCreating(false); setTab("mine"); await load(); }} /></Modal>}
+    {creating && isAdmin && <Modal label={c.newTitle} onClose={() => setCreating(false)}><CreateForm c={c} uid={uid} onDone={async () => { setCreating(false); setTab("mine"); await load(); }} /></Modal>}
   </div>;
 }
 
