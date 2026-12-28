@@ -102,6 +102,9 @@ export function GuidedTour({ lang }: { lang: "fr" | "en" }) {
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
+      // The page stays usable during the tour: typing in a field keeps its own keys.
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.key === "Escape") { e.preventDefault(); close(); }
       else if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); next(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
@@ -123,23 +126,15 @@ export function GuidedTour({ lang }: { lang: "fr" | "en" }) {
   const top = !hole ? vh / 2 - 100 : below ? hole.y + hole.h + 46 : Math.max(12, hole.y - 46 - 190);
   const arrowX = Math.min(Math.max(left + 24, cx), left + cardW - 24);
 
-  return createPortal(<div className="fixed inset-0" style={{ zIndex: 2147483000 }} role="dialog" aria-modal="true" aria-label={fr ? "Visite guidée" : "Guided tour"}>
-    {/* A light veil around the element (four bands, so the element itself is never covered): the page stays readable,
-        only a little darker, and the feature described stands out in a glowing frame. Clicks outside the card do nothing. */}
-    {hole ? <>
-      <div className="tour-veil absolute left-0 right-0 top-0" style={{ height: Math.max(0, hole.y) }} />
-      <div className="tour-veil absolute bottom-0 left-0 right-0" style={{ top: hole.y + hole.h }} />
-      <div className="tour-veil absolute left-0" style={{ top: hole.y, height: hole.h, width: Math.max(0, hole.x) }} />
-      <div className="tour-veil absolute right-0" style={{ top: hole.y, height: hole.h, left: hole.x + hole.w }} />
-      <div className="tour-frame pointer-events-none absolute rounded-xl" style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} />
-    </> : <div className="tour-veil absolute inset-0" />}
-    <div className="absolute inset-0" onClick={(e) => e.stopPropagation()} />
+  // No veil: the page stays exactly as it is; only the card and an arrow pointing at the feature are drawn on top
+  // (the layer lets clicks through, the card itself is clickable).
+  return createPortal(<div className="pointer-events-none fixed inset-0" style={{ zIndex: 2147483000 }} role="dialog" aria-modal="false" aria-label={fr ? "Visite guidée" : "Guided tour"}>
     {hole && <svg className="tour-arrow pointer-events-none absolute" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"
       style={{ left: arrowX - 20, top: below ? hole.y + hole.h + 4 : hole.y - 44, transform: below ? undefined : "rotate(180deg)" }}>
-      <path d="M20 36 V8 M9 18 L20 6 L31 18" fill="none" stroke="#1d4ed8" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity=".35" />
-      <path d="M20 36 V8 M9 18 L20 6 L31 18" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 36 V8 M9 18 L20 6 L31 18" fill="none" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 36 V8 M9 18 L20 6 L31 18" fill="none" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>}
-    <div className="tour-card absolute rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-2xl" style={{ left, top, width: cardW }}>
+    <div className="tour-card pointer-events-auto absolute rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-2xl" style={{ left, top, width: cardW }}>
       <button type="button" onClick={close} aria-label={fr ? "Fermer la visite" : "Close the tour"} className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-secondary"><X className="size-4" /></button>
       <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#2563eb] dark:text-sky-300">{fr ? "Étape" : "Step"} {i + 1} / {steps.length}</p>
       <h3 className="mt-1 pr-6 text-[15px] font-semibold">{title}</h3>

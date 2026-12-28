@@ -34,7 +34,7 @@ export const DESIGN_FORMATS: DesignFormat[] = [
   { id: "diploma", fr: "Diplôme", en: "Diploma", w: 1123, h: 794, print: "A4 landscape", size: "A4 paysage", group: "print" },
   { id: "border", fr: "Bordure", en: "Border", w: 794, h: 1123, print: "A4", size: "A4", group: "print" },
   { id: "business_card", fr: "Carte de visite", en: "Business card", w: 1004, h: 650, print: "85mm 55mm", size: "85 × 55 mm", group: "brand" },
-  { id: "logo", fr: "Logo", en: "Logo", w: 800, h: 800, print: "800px 800px", size: "800 × 800", group: "brand" },
+  { id: "logo", fr: "Logo et bannière", en: "Logo and banner", w: 800, h: 800, print: "800px 800px", size: "800 × 800", group: "brand" },
   { id: "instagram_post", fr: "Publication Instagram", en: "Instagram post", w: 1080, h: 1080, print: "1080px 1080px", size: "1080 × 1080", group: "social" },
   { id: "story", fr: "Story", en: "Story", w: 1080, h: 1920, print: "1080px 1920px", size: "1080 × 1920", group: "social" },
   { id: "facebook_post", fr: "Publication Facebook", en: "Facebook post", w: 1200, h: 630, print: "1200px 630px", size: "1200 × 630", group: "social" },
