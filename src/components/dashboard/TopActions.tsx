@@ -4,6 +4,7 @@ import { ArrowUpRight, Coins, Crown, Download, Share } from "lucide-react";
 import { toast } from "sonner";
 import { isStandaloneApp, useInstallApp } from "@/lib/pwa";
 import { supabase } from "@/integrations/supabase/client";
+import { LearningPromo } from "./LearningPromo";
 
 /** Ask the chat top bar to re-read the balance (after a reply, a creation or a Studio stage). */
 export const CREDITS_CHANGED = "technova-credits-changed";
@@ -61,13 +62,14 @@ export function TopActions({ lang, tier, showCredits = false }: { lang: "fr" | "
 
   const pill = "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold shadow-sm transition";
   return <div className="flex items-center gap-2">
-    {credits !== null && <Link to="/dashboard/credits" title={fr ? "Crédits restants — recharger" : "Credits left — top up"} aria-label={fr ? `${credits} crédits restants` : `${credits} credits left`} className={`${pill} top-credits border border-border bg-card text-foreground tabular-nums hover:border-foreground/30 ${credits < 100 ? "text-amber-600 dark:text-amber-400" : ""}`}>
+    <LearningPromo fr={fr} />
+    {credits !== null && <Link data-tour="credits" to="/dashboard/credits" title={fr ? "Crédits restants — recharger" : "Credits left — top up"} aria-label={fr ? `${credits} crédits restants` : `${credits} credits left`} className={`${pill} top-credits border border-border bg-card text-foreground tabular-nums hover:border-foreground/30 ${credits < 100 ? "text-amber-600 dark:text-amber-400" : ""}`}>
       <Coins className="size-3.5" /><span>{credits.toLocaleString(fr ? "fr-FR" : "en-US")}</span><span className="hidden sm:inline font-medium text-muted-foreground">{fr ? "crédits" : "credits"}</span>
     </Link>}
     {!installed && <button type="button" onClick={() => void getApp()} className={`${pill} border border-border bg-card text-foreground hover:border-foreground/30`}>
       <Download className="size-3.5" /><span className="hidden sm:inline">{fr ? "Obtenir l'appli" : "Get the app"}</span><span className="sm:hidden">{fr ? "Appli" : "App"}</span>
     </button>}
-    {tier !== null && tier < 3 && <Link to="/dashboard/credits" className={`${pill} top-upgrade text-white hover:brightness-110`}>
+    {tier !== null && tier < 3 && <Link data-tour="upgrade" to="/dashboard/credits" className={`${pill} top-upgrade text-white hover:brightness-110`}>
       <Crown className="size-3.5" /><span className="hidden sm:inline">{fr ? "Passer au forfait supérieur" : "Upgrade your plan"}</span><span className="sm:hidden">{fr ? "Forfait +" : "Upgrade"}</span><ArrowUpRight className="size-3.5" />
     </Link>}
   </div>;

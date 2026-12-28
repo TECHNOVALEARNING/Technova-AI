@@ -26,7 +26,7 @@ export type ImgFilter = { hue: number; sat: number; bright: number; gray?: boole
  *  not dragged with the mouse and changed from the « Motif » panel. */
 export type ImageEl = Common & { id: string; type: "image"; x: number; y: number; w: number; h: number; src: string; radius: number; motif?: boolean; filter?: ImgFilter; fit?: "cover" | "fill";
   /** A TechNova pattern motif (decor.ts): redrawn when its intensity changes. */
-  pattern?: { id: import("./decor").PatternId; level: number } };
+  pattern?: { id: import("./decor").PatternId; level: number; main?: string; second?: string } };
 export type ShapeEl = Common & { id: string; type: "shape"; x: number; y: number; w: number; h: number; fill: string; radius: number; border: number; borderColor: string; opacity: number; kind?: ShapeKind };
 export type TableEl = Common & { id: string; type: "table"; x: number; y: number; w: number; h: number; rows: string[][]; header: boolean; fill: string; color: string; font: string; size: number; border: string };
 export type ChartEl = Common & { id: string; type: "chart"; x: number; y: number; w: number; h: number; kind: ChartKind; title: string; labels: string[]; values: number[]; color: string; ink: string; font: string };

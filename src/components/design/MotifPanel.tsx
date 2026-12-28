@@ -4,9 +4,9 @@ import { toast } from "sonner";
 import { motifLibrary, motifSrc, motifThumb } from "@/lib/pptx-layers";
 import { cn } from "@/lib/utils";
 import { filterCss, uid, type DesignDoc, type DesignEl, type ImageEl, type ImgFilter } from "./doc";
-import { colorsFor, setPattern, type PatternId } from "./decor";
+import { colorsFor, patternColors, setPattern, type PatternId } from "./decor";
 import { FINISHES, render3D, type Finish } from "./three-d";
-import { LEVELS, ObjectGrid, PatternGrid, Segmented } from "./DecorPicker";
+import { LEVELS, ObjectGrid, PatternColorRow, PatternGrid, Segmented } from "./DecorPicker";
 
 // « Motif » tab of the editor: the background layer of a slide (an imported PowerPoint's patterns, shapes and
 // decoration, or any picture) — recolour it (hue, saturation, brightness, black and white, one-colour tint), swap it
@@ -62,7 +62,8 @@ export function MotifPanel({ lang, doc, page, mutate, live, liveEnd, colors, onA
     }
   });
   /** A TechNova motif, drawn for each page's own background (lines turn light on dark pages). */
-  const pickPattern = (id: PatternId, level: number) => mutate((d) => setPattern(d, targets(d), { id, level }, colors));
+  const pickPattern = (id: PatternId, level: number, own: { main?: string; second?: string } = motif?.pattern ?? {}, drag = false) =>
+    (drag ? live : mutate)((d) => setPattern(d, targets(d), { id, level, ...(own.main ? { main: own.main } : {}), ...(own.second ? { second: own.second } : {}) }, colors));
   async function add3D(shape: string) {
     setAdding(shape);
     try {
@@ -107,7 +108,8 @@ export function MotifPanel({ lang, doc, page, mutate, live, liveEnd, colors, onA
     <button type="button" disabled={!motif} onClick={() => setFilter({ ...NONE, gray: false, tintAmt: 0 }, false)} className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-border text-[12px] hover:bg-secondary disabled:opacity-40"><RotateCcw className="size-3.5" />{tx(lang, "Couleurs d'origine", "Original colours")}</button>
 
     <p className="flex items-center gap-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"><Shapes className="size-3.5" />{tx(lang, "Motifs TechNova", "TechNova motifs")}</p>
-    <PatternGrid lang={lang} colors={{ ...colors, bg: cur ? colorsFor(doc, cur, colors).bg : "#ffffff" }} w={doc.w} h={doc.h} value={motif?.pattern?.id ?? null} onPick={(id) => { if (id) pickPattern(id, motif?.pattern?.level ?? 1.15); }} none={false} />
+    <PatternGrid lang={lang} colors={patternColors({ ...colors, bg: cur ? colorsFor(doc, cur, colors).bg : "#ffffff" }, motif?.pattern ?? {})} w={doc.w} h={doc.h} value={motif?.pattern?.id ?? null} onPick={(id) => { if (id) pickPattern(id, motif?.pattern?.level ?? 1.15); }} none={false} />
+    {motif?.pattern && <PatternColorRow lang={lang} main={motif.pattern.main} second={motif.pattern.second} fallback={colors} onChange={(c, drag) => pickPattern(motif.pattern!.id, motif.pattern!.level, c, drag)} onDone={liveEnd} />}
     {motif?.pattern && <Segmented label={tx(lang, "Intensité du motif", "Motif intensity")} value={motif.pattern.level} onChange={(v) => pickPattern(motif.pattern!.id, v)} items={LEVELS.map((l) => ({ v: l.v, label: l[lang] }))} />}
 
     <p className="flex items-center gap-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"><Box className="size-3.5" />{tx(lang, "Objets 3D", "3D objects")}{adding && <Loader2 className="size-3.5 animate-spin" />}</p>

@@ -1049,6 +1049,14 @@ body:has(.dashboard-shell) :is([data-radix-popper-content-wrapper] > [data-state
 @media (prefers-reduced-motion: reduce) { .title-shine, .title-shine-ink { animation: none; background-position: 160% 0, 0 0; } }
 
 /* Dashboard top bar: the upgrade button in the TechNova iris colours (calm, readable on every look). */
+/* Guided tour (GuidedTour.tsx): the hole's shadow dims the page, the arrow bobs toward the element. */
+.tour-hole { box-shadow: 0 0 0 9999px rgb(0 0 0 / .58), 0 0 0 3px rgb(255 255 255 / .95), 0 0 24px 6px rgb(255 255 255 / .35); transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
+.tour-arrow { filter: drop-shadow(0 2px 6px rgb(0 0 0 / .5)); animation: tour-bob 1.1s ease-in-out infinite; }
+@keyframes tour-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } .tour-arrow { animation: none; } }
+/* TechNova Learning pill and card in the dashboard top bar (LearningPromo.tsx): the night-blue of the Créativité chip. */
+.learning-pill { background: linear-gradient(120deg, #0a1a3f, #1e3a8a 60%, #2a52a8); }
+.learning-card { background: radial-gradient(120% 90% at 100% 0%, rgb(56 120 255 / .35), transparent 60%), linear-gradient(140deg, #0a1a3f, #1e3a8a); }
 .top-upgrade { background: linear-gradient(120deg, oklch(.55 .17 300), oklch(.58 .15 260) 55%, oklch(.6 .12 210)); }
 
 /* About page: section titles in the soft lavender → periwinkle → sage gradient of the reference image, key

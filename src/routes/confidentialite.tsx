@@ -12,7 +12,7 @@ export const Route = createFileRoute("/confidentialite")({
   component: PrivacyPage,
 });
 
-const UPDATED = "20 novembre 2026";
+const UPDATED = "28 décembre 2026";
 // Single contact address for privacy questions and data-protection requests.
 const CONTACT = "support@technovaihub.com";
 
@@ -101,6 +101,7 @@ function PrivacyPage() {
             <Sub title="Forfaits entreprise (Team et Entreprise)">Si vous faites partie d'une entreprise abonnée à TechNova Team ou TechNova Entreprise, son administrateur voit votre nom, votre adresse e-mail, la date à laquelle vous avez rejoint l'entreprise, votre consommation de crédits, le nombre de vos requêtes et votre dernière activité, ainsi que la répartition de la consommation par fonction. Il ne voit ni vos conversations, ni vos fichiers, ni vos créations. Ces informations sont conservées tant que vous êtes membre ; vous pouvez quitter l'entreprise à tout moment depuis la page Entreprise.</Sub>
             <Sub title="Services connectés (facultatif)">Si vous reliez GitHub, Google Drive, Notion ou votre propre projet Supabase, nous conservons les jetons d'accès de manière chiffrée et ne les utilisons que pour les actions que vous déclenchez.</Sub>
             <Sub title="Rappels par e-mail">Si vous avez un compte, nous pouvons vous écrire pour des rappels liés à votre compte : fin de votre formule mensuelle ou de votre forfait entreprise dans les 3 jours, solde inférieur à 100 crédits après un achat (au plus tous les 14 jours), crédits restants sans utilisation depuis 14 jours (au plus une fois par mois). Ces e-mails sont envoyés par notre prestataire d'envoi (Resend) et chacun contient un lien de désinscription en un clic ; vous pouvez aussi les désactiver dans Paramètres. Nous conservons seulement la date et le type de chaque rappel envoyé, pour ne pas l'envoyer deux fois.</Sub>
+            <Sub title="Mémoire des conversations">Pour personnaliser les réponses du chat, TechNova retient en quelques lignes ce que vous dites de vous dans vos messages (par exemple votre prénom, votre activité, votre pays, vos objectifs ou le style de réponse que vous préférez). Ce résumé est rédigé automatiquement par un modèle d'IA appelé avec la même règle de non-conservation que le chat ; il exclut les mots de passe, codes, numéros de carte, de compte ou d'identité et les données sensibles (santé, religion, opinions politiques, vie sexuelle). Il est conservé dans votre compte, visible uniquement par vous, et n'est utilisé que pour vos propres conversations (pas par les agents ni l'API). Dans Paramètres → « Mémoire », vous pouvez le lire, l'effacer à tout moment ou désactiver la mémoire ; il est supprimé avec votre compte.</Sub>
             <Sub title="Données techniques">Adresse IP, type de navigateur et de système, journaux de sécurité et compteurs anti-abus. Le pays déduit de votre adresse IP sert uniquement à afficher les prix dans votre devise ; il n'est pas conservé.</Sub>
             <Sub title="Données de paiement">Les paiements sont traités exclusivement par Nyole / Feexpay. Nous ne collectons ni ne stockons jamais votre numéro de carte bancaire ni votre code Mobile Money. Nous recevons seulement la référence de la transaction, son montant, sa devise, son statut et le moyen de paiement utilisé, sans coordonnées complètes.</Sub>
           </div>

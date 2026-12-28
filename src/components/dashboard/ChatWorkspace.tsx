@@ -164,6 +164,7 @@ function ChoiceControls({ choice }: { choice: ReturnType<typeof useWorkspaceChoi
             type="button"
             variant="ghost"
             size="sm"
+            data-tour="mode"
             aria-label={copy.chooseMode}
             className="h-8 min-w-0 gap-1 rounded-full px-2.5 text-[13px] font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
           >
@@ -208,6 +209,7 @@ function ChoiceControls({ choice }: { choice: ReturnType<typeof useWorkspaceChoi
             type="button"
             variant="ghost"
             size="sm"
+            data-tour="tier"
             aria-label={fr ? "Choisir le mode de réponse" : "Choose the answer mode"}
             className="h-8 min-w-0 gap-1.5 rounded-full px-2.5 text-[13px] font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
           >
@@ -574,6 +576,7 @@ function ChatComposer({
           </div>
         </div>}
         <PromptInputTextarea
+          data-tour="composer"
           ref={textareaRef}
           autoFocus
           disabled={disabled}
@@ -858,7 +861,7 @@ export function ChatListPage() {
                 {error}
               </p>
             )}
-            <div className="mt-4"><StarterIdeas choice={choice} inputRef={composerRef} onSalesPage={() => setSalesOpen(true)} onMusic={() => setMusicOpen(true)} onVideo={() => setVideoOpen(true)} onHumanize={() => setHumanizeOpen(true)} onAudio={() => setAudioOpen(true)} /></div>
+            <div className="mt-4" data-tour="starters"><StarterIdeas choice={choice} inputRef={composerRef} onSalesPage={() => setSalesOpen(true)} onMusic={() => setMusicOpen(true)} onVideo={() => setVideoOpen(true)} onHumanize={() => setHumanizeOpen(true)} onAudio={() => setAudioOpen(true)} /></div>
             <HumanizeWizard open={humanizeOpen} onOpenChange={setHumanizeOpen} lang={lang === "en" ? "en" : "fr"} onStart={(task, message, title) => startTool({ type: "data-tool-request", data: task }, message, title)} />
             <AudioWizard open={audioOpen} onOpenChange={(o) => { setAudioOpen(o); if (!o) setAudioFile(null); }} initialFile={audioFile} lang={lang === "en" ? "en" : "fr"} onStart={(task, message, title) => startTool({ type: "data-audio-request", data: task }, message, title)} />
             <MusicWizard open={musicOpen} onOpenChange={setMusicOpen} lang={lang === "en" ? "en" : "fr"} onCreate={createMedia} />

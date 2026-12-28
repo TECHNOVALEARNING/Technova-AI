@@ -306,11 +306,17 @@ export const Route = createFileRoute("/api/chat")({
         // their own web tool). Code questions skip it: words like "match" or "latest" mean something else there.
         const webSearch = !agent && !humanize && parsed.data.mode === "chat" && needsFreshInfo(lastUser) && !textSignals(lastUser).code;
         const today = dateRule(parsed.data.lang === "en" ? "en" : "fr", new Date(), webSearch || (agent ? agentTools.has("web_search") && toolContext.includes("WEB SEARCH RESULTS") : false));
+        // Chat memory (memory.server.ts): durable facts the user gave in earlier conversations, for the chat itself
+        // (not agents, which keep their own memory, nor the humanizer).
+        const memoryOn = !agent && !humanize;
+        const { memoryPrompt, readMemory, updateMemory } = await import("@/lib/memory.server");
+        const memory = memoryOn ? await readMemory(supabaseAdmin, userId) : { enabled: false, content: "" };
+        const remembered = memoryPrompt(memory.content, parsed.data.lang === "en" ? "en" : "fr");
         const systemPrompt = agent
           ? `You are "${agent.name}", a custom TechNova agent. Follow the owner's instructions below.${toolsRule}${today}\n\nINSTRUCTIONS:\n${agent.instructions}${agent.memory ? `\n\nMEMORY (facts to remember):\n${agent.memory}` : ""}` + toolContext + langRule
           // The humanizer keeps the text's own language, so no reply-language rule.
           : humanize ? humanizePrompt({ kind: "humanize", tone: humanize.tone, format: humanize.format, length: humanize.length, ...(humanize.audience ? { audience: humanize.audience } : {}) })
-          : systemPrompts[parsed.data.mode] + today + (learn ? learnRules({ tool: learn.tool, ...(learn.level ? { level: learn.level } : {}) }) : "") + toolContext + langRule;
+          : systemPrompts[parsed.data.mode] + today + remembered + (learn ? learnRules({ tool: learn.tool, ...(learn.level ? { level: learn.level } : {}) }) : "") + toolContext + langRule;
         // Reasoning models think before answering: cap the thinking so it cannot eat the whole reply.
         const reasoning = reasoningModels.has(model);
         const maxTokens = agent ? Math.min(4096, Math.max(128, agent.max_tokens)) : engine ? (learn ? Math.max(engine.maxTokens, 4096) : engine.maxTokens) : flagship ? 4096 : reasoning ? 2048 : 1024;
@@ -323,6 +329,8 @@ export const Route = createFileRoute("/api/chat")({
         const { reserveCredits, settleCredits, releaseCredits } = await import("@/lib/credits.server");
         const reservation = worst > 0 ? await reserveCredits(userId, worst, model) : null;
         if (worst > 0 && !reservation) return new Response("Crédits insuffisants — rechargez votre solde dans Crédits. / Not enough credits.", { status: 402 });
+        // Runs while the reply streams; awaited before the stream closes so the serverless function finishes it.
+        const memoryJob = memory.enabled ? updateMemory(supabaseAdmin, userId, memory.content, lastUser) : Promise.resolve();
         let outputText = "";
         let billed: { input: number; output: number; reasoning: number; costUsd: number | null } | null = null;
         let settled = false;
@@ -453,6 +461,7 @@ export const Route = createFileRoute("/api/chat")({
                 controller.enqueue(encoder.encode(`\n\n**Sources**\n${list}`));
               }
               await settle();
+              await memoryJob;
             },
           }),
         );

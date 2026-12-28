@@ -435,8 +435,59 @@ export function SettingsToolsPage() {
       </div>
     </div>
     <EmailRemindersCard />
+    <MemoryCard />
     <SupabaseCard />
     <DeleteAccountCard /></div>;
+}
+
+/** Chat memory (migration 0066, memory.server.ts): what TechNova remembers about the user across conversations,
+ *  written by the server only; here it is shown, cleared, or switched off (profiles.chat_memory). */
+function MemoryCard() {
+  const { lang } = useDashboard(); const fr = lang !== "en";
+  const [on, setOn] = useState<boolean | null>(null);
+  const [content, setContent] = useState("");
+  const load = useCallback(async () => {
+    const { data } = await supabase.auth.getUser(); if (!data.user) return;
+    const { data: row } = await supabase.from("profiles").select("chat_memory" as never).eq("id", data.user.id).maybeSingle();
+    setOn((row as { chat_memory?: boolean } | null)?.chat_memory !== false);
+    const { data: m } = await supabase.from("user_memories" as never).select("content").eq("owner_id", data.user.id).maybeSingle();
+    setContent(((m as { content?: string } | null)?.content ?? "").trim());
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  async function toggle() {
+    const { data } = await supabase.auth.getUser(); if (!data.user || on === null) return;
+    const next = !on; setOn(next);
+    const { error } = await supabase.from("profiles").update({ chat_memory: next } as never).eq("id", data.user.id);
+    if (error) { setOn(!next); toast.error(fr ? "Enregistrement impossible." : "Could not save."); }
+  }
+  async function clear() {
+    const ok = await confirmDialog({ title: fr ? "Effacer la mémoire ?" : "Erase the memory?", description: fr ? "TechNova oubliera tout ce qu'il a retenu sur vous. Vos conversations ne sont pas supprimées." : "TechNova will forget everything it remembered about you. Your conversations are not deleted.", confirmLabel: fr ? "Effacer" : "Erase", tone: "danger" });
+    if (!ok) return;
+    const { data } = await supabase.auth.getUser(); if (!data.user) return;
+    const { error } = await supabase.from("user_memories" as never).delete().eq("owner_id", data.user.id);
+    if (error) { toast.error(fr ? "Suppression impossible." : "Could not erase."); return; }
+    setContent(""); toast.success(fr ? "Mémoire effacée." : "Memory erased.");
+  }
+  return <div className={`${card} space-y-3`}>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <p className={eyebrow}>{fr ? "MÉMOIRE" : "MEMORY"}</p>
+        <p className="mt-2 text-[13px] text-muted-foreground">{fr ? "TechNova retient ce que vous dites de vous (prénom, activité, pays, objectifs, style préféré) pour personnaliser ses réponses dans vos prochaines conversations. Jamais de mots de passe, de numéros ni de données sensibles. Inclus dans le prix des messages." : "TechNova remembers what you say about yourself (name, activity, country, goals, preferred style) to personalise its answers in your next conversations. Never passwords, numbers or sensitive data. Included in the message price."}</p>
+      </div>
+      <button type="button" role="switch" aria-checked={!!on} disabled={on === null} onClick={() => void toggle()} className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? "bg-foreground" : "bg-secondary"} disabled:opacity-50`}>
+        <span className={`absolute top-1 size-5 rounded-full bg-background shadow transition-all ${on ? "left-6" : "left-1"}`} />
+        <span className="sr-only">{fr ? "Mémoire des conversations" : "Conversation memory"}</span>
+      </button>
+    </div>
+    <div className="rounded-xl border border-border bg-background/60 p-3">
+      {content ? <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed">{content}</p>
+        : <p className="text-[12.5px] text-muted-foreground">{fr ? "Rien pour l'instant. Parlez de vous dans le chat (« Je m'appelle… », « J'ai une boutique à Cotonou… ») ou dites « Souviens-toi que… »." : "Nothing yet. Talk about yourself in the chat (\"My name is…\", \"I run a shop in Lagos…\") or say \"Remember that…\"."}</p>}
+    </div>
+    {content && <div className="flex flex-wrap gap-2">
+      <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => void load()}>{fr ? "Actualiser" : "Refresh"}</Button>
+      <Button type="button" variant="outline" size="sm" className="rounded-full text-destructive" onClick={() => void clear()}><Trash2 className="size-4" />{fr ? "Effacer la mémoire" : "Erase the memory"}</Button>
+    </div>}
+  </div>;
 }
 
 /** Reminder e-mails (migration 0059): on by default, switched off here or by the link in any reminder. */

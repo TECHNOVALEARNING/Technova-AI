@@ -4,6 +4,7 @@ import {
   ImagePlus, Italic, LayoutTemplate, List, ListOrdered, Minus, Plus, Redo2, Smile, Square, Trash2, Type, Underline, Undo2, ChevronUp, ChevronDown, FilePlus2, Files, Pencil,
   Play, RotateCw, Table2, BarChart3, Blend, StickyNote, AlignHorizontalJustifyStart, AlignHorizontalJustifyCenter, AlignHorizontalJustifyEnd,
   AlignVerticalJustifyStart, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd,
+  ZoomIn, ZoomOut, Maximize,
 } from "lucide-react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { toast } from "sonner";
@@ -69,7 +70,33 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
   const pad = areaW < 600 ? 16 : 48;
   // Room under the page for « Précédent / Suivant » when the design has several pages.
   const pagerRoom = doc.pages.length > 1 ? 44 : 0;
-  const scale = Math.max(0.05, Math.min((areaW - pad) / doc.w, (areaH - pad - pagerRoom) / doc.h, 1.2));
+  const fit = Math.max(0.05, Math.min((areaW - pad) / doc.w, (areaH - pad - pagerRoom) / doc.h, 1.2));
+  // Zoom of the page only (never the whole site): null = fitted to the window; the bar under the page, Ctrl + wheel
+  // or Ctrl + / Ctrl − change it, « Ajuster » fits again. Beyond the window the page scrolls inside its area.
+  const [zoom, setZoom] = useState<number | null>(null);
+  const scale = zoom ?? fit;
+  const zoomTo = useCallback((z: number | null) => setZoom(z === null ? null : Math.min(4, Math.max(0.1, Math.round(z * 100) / 100))), []);
+  const zoomRef = useRef(scale); zoomRef.current = scale;
+  useEffect(() => {
+    const node = area.current; if (!node) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault(); // the browser would zoom the whole page
+      zoomTo(zoomRef.current * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, [zoomTo]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || show !== null) return;
+      if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomTo(zoomRef.current * 1.15); }
+      else if (e.key === "-") { e.preventDefault(); zoomTo(zoomRef.current / 1.15); }
+      else if (e.key === "0") { e.preventDefault(); zoomTo(null); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoomTo, show]);
   const cur = doc.pages[page];
   const el = cur?.elements.find((x) => x.id === sel) ?? null;
 
@@ -366,8 +393,9 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
           <span className="text-[11.5px] text-muted-foreground max-md:hidden">{tx(lang, "Cliquez sur un élément pour le modifier, double-cliquez sur un texte pour l'écrire, glissez pour le déplacer, tirez le coin pour le redimensionner.", "Click an element to change it, double-click a text to type, drag to move, pull the corner to resize.")}</span>
         </>}
       </div>
-      <div ref={area} style={{ paddingBottom: pagerRoom }} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-secondary/50" onPointerDown={() => { setSel(null); setEditing(null); }}>
-        <div style={{ width: doc.w * scale, height: doc.h * scale, position: "relative" }} className="shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]">
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={area} style={{ padding: pad / 2, paddingBottom: pad / 2 + pagerRoom }} className="flex min-h-0 flex-1 overflow-auto bg-secondary/50" onPointerDown={() => { setSel(null); setEditing(null); }}>
+        <div style={{ width: doc.w * scale, height: doc.h * scale, position: "relative", flexShrink: 0 }} className="m-auto shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]">
           <div style={{ width: doc.w, height: doc.h, transform: `scale(${scale})`, transformOrigin: "top left" }}>
             <DocPage doc={doc} page={page} selected={sel} editing={editing}
               onPointerDown={(e, x) => startDrag(e, x, "move")}
@@ -382,12 +410,26 @@ export function DesignEditor({ doc, onChange, lang, accent, ink, font, format = 
           {el && editing !== el.id && <div aria-hidden onPointerDown={(e) => startDrag(e, el, "resize")} title={tx(lang, "Redimensionner", "Resize")}
             style={{ position: "absolute", left: (el.x + el.w) * scale - 7, top: (el.y + el.h) * scale - 7, width: 14, height: 14, borderRadius: 4, background: "#fff", border: "2px solid #6d5bd0", cursor: "nwse-resize", touchAction: "none" }} />}
         </div>
+      </div>
         <PagePager page={page} count={doc.pages.length} onChange={(p) => { setPage(p); setSel(null); setEditing(null); }} lang={lang} className="absolute bottom-2 left-1/2 -translate-x-1/2" />
-        <span className="pointer-events-none absolute bottom-2 right-3 text-[11px] text-muted-foreground max-sm:hidden">{doc.pages.length < 2 ? `${tx(lang, "Page", "Page")} 1 / 1 · ` : ""}{Math.round(scale * 100)} %</span>
+        <ZoomBar lang={lang} scale={scale} fitted={zoom === null} onZoom={zoomTo} />
       </div>
     </div>
     {el?.type === "table" && <TableDialog open={dialog === "table"} lang={lang} rows={(el as TableEl).rows} onClose={() => setDialog(null)} onSave={(rows) => patch(el.id, { rows })} />}
     {el?.type === "chart" && <ChartDialog open={dialog === "chart"} lang={lang} kind={(el as ChartEl).kind} title={(el as ChartEl).title} labels={(el as ChartEl).labels} values={(el as ChartEl).values} onClose={() => setDialog(null)} onSave={(v) => patch(el.id, v)} />}
     {show !== null && <SlideShow doc={doc} start={show} lang={lang} onClose={() => setShow(null)} />}
+  </div>;
+}
+
+/** Zoom of the page in the editor: − / slider / + and « Ajuster » (fit to the window). */
+function ZoomBar({ lang, scale, fitted, onZoom }: { lang: "fr" | "en"; scale: number; fitted: boolean; onZoom: (z: number | null) => void }) {
+  const pct = Math.round(scale * 100);
+  const b = "grid size-7 place-items-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground";
+  return <div className="absolute right-3 z-10 flex items-center gap-1 rounded-full border border-border bg-card/95 px-1.5 py-1 shadow-sm backdrop-blur max-sm:top-2 sm:bottom-2" onPointerDown={(e) => e.stopPropagation()}>
+    <button type="button" className={b} onClick={() => onZoom(scale / 1.2)} aria-label={tx(lang, "Dézoomer", "Zoom out")} title={tx(lang, "Dézoomer (Ctrl −)", "Zoom out (Ctrl −)")}><ZoomOut className="size-4" /></button>
+    <input type="range" min={10} max={400} step={1} value={pct} onChange={(e) => onZoom(Number(e.target.value) / 100)} aria-label={tx(lang, "Zoom de la page", "Page zoom")} className="w-20 accent-[#6d5bd0] sm:w-28" />
+    <button type="button" className={b} onClick={() => onZoom(scale * 1.2)} aria-label={tx(lang, "Zoomer", "Zoom in")} title={tx(lang, "Zoomer (Ctrl +)", "Zoom in (Ctrl +)")}><ZoomIn className="size-4" /></button>
+    <span className="w-10 text-center text-[11px] font-semibold tabular-nums">{pct} %</span>
+    <button type="button" disabled={fitted} onClick={() => onZoom(null)} title={tx(lang, "Ajuster à la fenêtre (Ctrl 0)", "Fit to window (Ctrl 0)")} className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-40"><Maximize className="size-3.5" /><span className="max-sm:hidden">{tx(lang, "Ajuster", "Fit")}</span></button>
   </div>;
 }

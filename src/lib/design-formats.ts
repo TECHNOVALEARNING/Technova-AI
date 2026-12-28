@@ -4,7 +4,8 @@
 
 export type DesignFormatId =
   | "presentation" | "document" | "cv" | "invoice" | "brochure" | "flyer" | "instagram_post" | "story"
-  | "facebook_post" | "youtube_thumb" | "logo" | "bio" | "business_card" | "invitation" | "email" | "whiteboard";
+  | "facebook_post" | "youtube_thumb" | "logo" | "bio" | "business_card" | "invitation" | "email" | "whiteboard"
+  | "poster" | "menu" | "letterhead" | "diploma" | "border" | "other";
 
 export type DesignFormat = {
   id: DesignFormatId;
@@ -26,6 +27,12 @@ export const DESIGN_FORMATS: DesignFormat[] = [
   { id: "brochure", fr: "Brochure", en: "Brochure", w: 1123, h: 794, print: "A4 landscape", size: "A4 · 3 volets", group: "print" },
   { id: "flyer", fr: "Flyer", en: "Flyer", w: 559, h: 794, print: "A5", size: "A5", group: "print" },
   { id: "invitation", fr: "Invitation", en: "Invitation", w: 559, h: 794, print: "A5", size: "A5", group: "print" },
+  // Added for the admin's own templates (Administration → Templates); each also has its blank page.
+  { id: "poster", fr: "Affiche", en: "Poster", w: 842, h: 1191, print: "A3", size: "A3", group: "print" },
+  { id: "menu", fr: "Menu", en: "Menu", w: 794, h: 1123, print: "A4", size: "A4", group: "print" },
+  { id: "letterhead", fr: "Papier en-tête", en: "Letterhead", w: 794, h: 1123, print: "A4", size: "A4", group: "print" },
+  { id: "diploma", fr: "Diplôme", en: "Diploma", w: 1123, h: 794, print: "A4 landscape", size: "A4 paysage", group: "print" },
+  { id: "border", fr: "Bordure", en: "Border", w: 794, h: 1123, print: "A4", size: "A4", group: "print" },
   { id: "business_card", fr: "Carte de visite", en: "Business card", w: 1004, h: 650, print: "85mm 55mm", size: "85 × 55 mm", group: "brand" },
   { id: "logo", fr: "Logo", en: "Logo", w: 800, h: 800, print: "800px 800px", size: "800 × 800", group: "brand" },
   { id: "instagram_post", fr: "Publication Instagram", en: "Instagram post", w: 1080, h: 1080, print: "1080px 1080px", size: "1080 × 1080", group: "social" },
@@ -35,6 +42,7 @@ export const DESIGN_FORMATS: DesignFormat[] = [
   { id: "bio", fr: "Bio", en: "Bio", w: 1080, h: 1350, print: "1080px 1350px", size: "1080 × 1350", group: "social" },
   { id: "email", fr: "E-mail", en: "E-mail", w: 640, h: 1000, print: "640px 1000px", size: "640 px", group: "web" },
   { id: "whiteboard", fr: "Tableau blanc", en: "Whiteboard", w: 1600, h: 1000, print: "1600px 1000px", size: "1600 × 1000", group: "web" },
+  { id: "other", fr: "Autres", en: "Other", w: 794, h: 1123, print: "A4", size: "A4", group: "print" },
 ];
 
 export const formatById = (id: string) => DESIGN_FORMATS.find((f) => f.id === id) ?? DESIGN_FORMATS[0]!;

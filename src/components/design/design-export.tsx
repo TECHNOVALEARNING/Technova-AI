@@ -39,7 +39,7 @@ export function printDoc(doc: DesignDoc, format: DesignFormatId, title: string) 
   if (!win) return false;
   const fmt = formatById(format);
   win.document.open(); win.document.write(printHtml(doc, format, title)); win.document.close();
-  const mm: Record<string, number> = { A4: 210, A5: 148, "A4 landscape": 297, "85mm 55mm": 85 };
+  const mm: Record<string, number> = { A3: 297, A4: 210, A5: 148, "A4 landscape": 297, "85mm 55mm": 85 };
   if (mm[fmt.print]) win.document.documentElement.style.setProperty("--fit", String((mm[fmt.print]! * 96) / 25.4 / doc.w));
   void (win.document.fonts?.ready ?? Promise.resolve()).then(() => setTimeout(() => { try { win.focus(); win.print(); } catch { /* closed */ } }, 400));
   return true;

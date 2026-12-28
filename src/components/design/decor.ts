@@ -263,18 +263,28 @@ export function colorsFor(doc: DesignDoc, page: DesignPage, base: { ink: string;
   return dark ? { ink: "#ffffff", accent: luminance(base.accent) < 0.35 ? shiftHue(base.accent, 0, 0.3) : base.accent, soft: shiftHue(bg, 0, 0.08), bg } : { ink: base.ink, accent: base.accent, soft: base.soft, bg };
 }
 
-export type PatternRef = { id: PatternId; level: number };
+/** main / second: the user's own colours for the motif (« Couleurs du motif »), else the palette's. */
+export type PatternRef = { id: PatternId; level: number; main?: string; second?: string };
+/** The page colours with the motif's own colours on top: main = shapes and fills, second = lines and dots. */
+export function patternColors(c: Colors, ref: { main?: string; second?: string }): Colors {
+  const dark = luminance(c.bg) < 0.45;
+  return {
+    ...c,
+    ...(ref.main ? { accent: ref.main, soft: shiftHue(ref.main, 0, dark ? 0.12 : 0.38) } : {}),
+    ...(ref.second ? { ink: ref.second } : {}),
+  };
+}
 /** Puts (or replaces) the pattern motif on the given pages. */
 export function setPattern(doc: DesignDoc, pages: DesignPage[], ref: PatternRef, base: { ink: string; accent: string; soft: string }) {
   for (const p of pages) {
-    const src = svgUrl(patternSvg(ref.id, doc.w, doc.h, colorsFor(doc, p, base), ref.level));
+    const src = svgUrl(patternSvg(ref.id, doc.w, doc.h, patternColors(colorsFor(doc, p, base), ref), ref.level));
     const cur = p.elements.find((e): e is ImageEl => e.type === "image" && !!e.motif);
     if (cur) { cur.src = src; cur.fit = "fill"; cur.pattern = ref; delete cur.filter; }
     else p.elements.splice(decorIndex(doc, p), 0, { id: uid(), type: "image", x: 0, y: 0, w: doc.w, h: doc.h, src, radius: 0, motif: true, fit: "fill", pattern: ref });
   }
 }
 
-export type Decor = { pattern: PatternId | null; level: number; obj: string | null; finish: Finish };
+export type Decor = { pattern: PatternId | null; level: number; obj: string | null; finish: Finish; main?: string; second?: string };
 export const NO_DECOR: Decor = { pattern: null, level: 1.15, obj: null, finish: "brillant" };
 
 /** The 3D object shown with a chosen one, for a second, smaller decoration. */
@@ -285,7 +295,7 @@ const companion = (obj: string) => (obj === "sphere" ? "donut" : "sphere");
 export async function applyDecor(doc: DesignDoc, decor: Decor, base: { ink: string; accent: string; soft: string }): Promise<DesignDoc> {
   if (!decor.pattern && !decor.obj) return doc;
   const next: DesignDoc = JSON.parse(JSON.stringify(doc)) as DesignDoc;
-  if (decor.pattern) setPattern(next, next.pages, { id: decor.pattern, level: decor.level }, base);
+  if (decor.pattern) setPattern(next, next.pages, { id: decor.pattern, level: decor.level, ...(decor.main ? { main: decor.main } : {}), ...(decor.second ? { second: decor.second } : {}) }, base);
   if (decor.obj) {
     const m = Math.min(next.w, next.h);
     const big = await render3D(decor.obj, base.accent, decor.finish, 560);

@@ -10,6 +10,7 @@ import { useSiteLang } from "@/components/site/SiteChrome";
 import { accountTypes, referralSources, workDomains, type AccountType, type ReferralSource, type WorkDomain } from "@/lib/onboarding";
 import { markOnboarded } from "@/lib/onboarding-guard";
 import { cn } from "@/lib/utils";
+import { queueTour } from "@/components/dashboard/GuidedTour";
 import artifact from "@/assets/auth-artifact.jpg";
 
 // Steps 2 to 4 of sign-up (step 1 is the e-mail / Google form). Answers are saved on the
@@ -71,6 +72,7 @@ export function OnboardingPage() {
     setBusy(false);
     if (error) { setFailure(fr ? "Enregistrement impossible. Réessayez." : "Could not save. Please try again."); return; }
     markOnboarded();
+    queueTour(); // first visit: the dashboard tutorial starts on the next page (GuidedTour)
     void navigate({ to: afterSignInPath(), replace: true });
   }
 

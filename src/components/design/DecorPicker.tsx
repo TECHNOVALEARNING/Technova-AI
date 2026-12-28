@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Ban, Box, Shapes } from "lucide-react";
+import { Ban, Box, Palette, Shapes } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PATTERNS, patternSvg, svgUrl, type Colors, type Decor, type PatternId } from "./decor";
+import { PATTERNS, patternColors, patternSvg, svgUrl, type Colors, type Decor, type PatternId } from "./decor";
 import { FINISHES, SHAPES_3D, render3D, type Finish } from "./three-d";
 
 // The Style step's decor (and the editor's « Motif » tab, through the same pieces): background motifs drawn in the
@@ -50,13 +50,31 @@ export function Segmented<T extends string | number>({ items, value, onChange, l
   </div>;
 }
 
+/** « Couleurs du motif »: the motif's main colour (shapes, fills) and its line colour, or back to the palette. */
+export function PatternColorRow({ lang, main, second, fallback, onChange, onDone }: { lang: Lang; main?: string | undefined; second?: string | undefined; fallback: { accent: string; ink: string };
+  /** drag: the colour picker is still moving (one undo step when it closes, onDone). */ onChange: (v: { main?: string; second?: string }, drag?: boolean) => void; onDone?: () => void }) {
+  const custom = Boolean(main || second);
+  const swatch = "h-8 w-10 shrink-0 cursor-pointer rounded-md border border-border bg-transparent";
+  return <div className="space-y-1.5">
+    <p className="flex items-center gap-1.5 text-[11.5px] font-medium"><Palette className="size-3.5" />{tx(lang, "Couleurs des formes et des traits", "Shape and line colours")}</p>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <label className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground"><input type="color" className={swatch} value={main ?? fallback.accent} aria-label={tx(lang, "Couleur principale du motif", "Motif main colour")}
+        onChange={(e) => onChange({ main: e.target.value, ...(second ? { second } : {}) }, true)} onBlur={onDone} />{tx(lang, "Principale", "Main")}</label>
+      <label className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground"><input type="color" className={swatch} value={second ?? fallback.ink} aria-label={tx(lang, "Couleur des traits du motif", "Motif line colour")}
+        onChange={(e) => onChange({ ...(main ? { main } : {}), second: e.target.value }, true)} onBlur={onDone} />{tx(lang, "Traits", "Lines")}</label>
+      {custom && <button type="button" onClick={() => onChange({})} className="text-[11.5px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground">{tx(lang, "Couleurs de la palette", "Palette colours")}</button>}
+    </div>
+  </div>;
+}
+
 export function DecorPicker({ lang, decor, onChange, colors, w, h }: { lang: Lang; decor: Decor; onChange: (d: Decor) => void; colors: Colors; w: number; h: number }) {
   return <div className="space-y-3 border-t border-border pt-4">
     <div>
       <p className="flex items-center gap-2 text-[13px] font-semibold"><Shapes className="size-4" />{tx(lang, "Motif de fond", "Background motif")}</p>
       <p className="mt-0.5 text-[11.5px] text-muted-foreground">{tx(lang, "Un décor sous vos textes, aux couleurs de la palette, sur toutes les pages. Vous pourrez le changer page par page dans l'onglet « Motif ».", "A decor under your texts, in the palette colours, on every page. You can change it page by page in the « Motif » tab.")}</p>
     </div>
-    <PatternGrid lang={lang} colors={colors} w={w} h={h} value={decor.pattern} onPick={(id) => onChange({ ...decor, pattern: id })} />
+    <PatternGrid lang={lang} colors={patternColors(colors, decor)} w={w} h={h} value={decor.pattern} onPick={(id) => onChange({ ...decor, pattern: id })} />
+    {decor.pattern && <PatternColorRow lang={lang} main={decor.main} second={decor.second} fallback={colors} onChange={(c) => { const { main: _m, second: _s, ...rest } = decor; onChange({ ...rest, ...c }); }} />}
     {decor.pattern && <Segmented label={tx(lang, "Intensité du motif", "Motif intensity")} value={decor.level} onChange={(v) => onChange({ ...decor, level: v })} items={LEVELS.map((l) => ({ v: l.v, label: l[lang] }))} />}
     <div className="pt-1">
       <p className="flex items-center gap-2 text-[13px] font-semibold"><Box className="size-4" />{tx(lang, "Objets 3D", "3D objects")}</p>

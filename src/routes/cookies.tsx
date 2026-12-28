@@ -24,6 +24,8 @@ const necessary: Row[] = [
   ["technova-site-lang, technova-dashboard-lang", "Garder la langue que vous avez choisie pour le site et le tableau de bord.", "Jusqu'au prochain choix"],
   ["technova-dashboard-theme", "Garder le thème du tableau de bord que vous avez choisi (Brume, Soie, Crépuscule, Abysse, Améthyste, Pastel, Azur, Givre ou Perle).", "Jusqu'au prochain choix"],
   ["technova-last-active", "Heure de votre dernière activité dans le tableau de bord : après 7 jours sans activité, la session se ferme pour protéger votre compte.", "Jusqu'à la déconnexion"],
+  ["technova-tour-pending", "Lancer la visite guidée du tableau de bord à votre première arrivée, juste après l'inscription.", "Jusqu'au lancement de la visite"],
+  ["technova-tour-done", "Retenir que vous avez vu la visite guidée, pour ne pas la relancer.", "Jusqu'à la déconnexion"],
   ["technova-inbox-read", "Retenir les messages de votre boîte de réception que vous avez déjà lus.", "Jusqu'à la déconnexion"],
   ["technova-sheet-draft", "Garder sur votre appareil le classeur que vous modifiez dans TechNova Tableur (brouillon), pour ne pas perdre votre travail si la fenêtre se ferme. Il n'est jamais envoyé à TechNova.", "Jusqu'à la déconnexion ou au prochain classeur"],
   ["technova-learn", "Vos révisions dans « Apprendre » : les flashcards ajoutées à « Mes révisions » et leur prochaine date de révision, vos scores aux quiz et les jours où vous avez révisé (série). Gardé uniquement sur votre appareil, jamais envoyé à TechNova.", "Jusqu'à la déconnexion"],

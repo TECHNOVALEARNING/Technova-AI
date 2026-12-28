@@ -5,6 +5,7 @@ import { planKeyOf, planLabels, usePlan } from "@/lib/plan-client";
 import { BookMarked, Bot, Building2, Download, ExternalLink, Sheet, SquarePen, FolderKanban, Library, MessageSquareHeart, Plug, ShieldAlert, Puzzle } from "lucide-react";
 import { getMyRole } from "@/lib/admin.functions";
 import { Activity, ArrowLeft, CalendarDays, Check, Palette, Crown, Bell, BookOpen, Boxes, ChevronDown, ChevronRight, Code2, CreditCard, Diamond, Gift, GraduationCap, Inbox, LayoutDashboard, LogOut, Menu, MessageCircle, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings2, Sun, Wallet, X, Wrench } from "lucide-react";
+import { GuidedTour, startTour, TOUR_DONE, TOUR_PENDING } from "./GuidedTour";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { dashboardText, type Lang } from "@/lib/i18n";
@@ -148,7 +149,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   useSessionGuard(useCallback(() => { void navigate({ to: "/connexion", replace: true }); }, [navigate]));
   async function signOut() {
     clearSessionGuard();
-    try { localStorage.removeItem("technova-inbox-read"); localStorage.removeItem("technova-sheet-draft"); localStorage.removeItem("technova-learn"); } catch { /* ignore */ }
+    try { localStorage.removeItem("technova-inbox-read"); localStorage.removeItem("technova-sheet-draft"); localStorage.removeItem("technova-learn"); localStorage.removeItem(TOUR_DONE); localStorage.removeItem(TOUR_PENDING); } catch { /* ignore */ }
     await supabase.auth.signOut();
     void navigate({ to: "/connexion", replace: true });
   }
@@ -197,10 +198,10 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
         <div className="flex min-h-0 flex-1 flex-col px-3">
           {/* New conversation first, then « Vue d'ensemble » and the three groups (labels hidden in the icon-only menu). */}
-          <Button type="button" onClick={() => void createThread()} title={t.newChat} className={`mb-2 h-9 w-full shrink-0 justify-start gap-2 rounded-xl bg-foreground px-3 text-[12.5px] font-semibold text-background hover:bg-foreground/90 ${mini ? "lg:justify-center lg:px-0" : ""}`}><SquarePen className="size-4 shrink-0" /><span className={mini ? "lg:hidden" : ""}>{t.newChat}</span></Button>
+          <Button type="button" data-tour="new-chat" onClick={() => void createThread()} title={t.newChat} className={`mb-2 h-9 w-full shrink-0 justify-start gap-2 rounded-xl bg-foreground px-3 text-[12.5px] font-semibold text-background hover:bg-foreground/90 ${mini ? "lg:justify-center lg:px-0" : ""}`}><SquarePen className="size-4 shrink-0" /><span className={mini ? "lg:hidden" : ""}>{t.newChat}</span></Button>
           <nav aria-label={t.navigation} className="shrink-0 space-y-px">
             <Link to="/dashboard" title={t.overview} aria-current={current === "overview" ? "page" : undefined} className={sideLink(current === "overview")}><LayoutDashboard className="size-[15px] shrink-0" strokeWidth={1.7} /><span className={mini ? "lg:hidden" : ""}>{t.overview}</span></Link>
-            {groupsShown.map((g) => g.items.length > 0 && <div key={g.id} role="group" aria-label={lang === "fr" ? g.fr : g.en} className="pt-2">
+            {groupsShown.map((g) => g.items.length > 0 && <div key={g.id} role="group" data-tour={`nav-${g.id}`} aria-label={lang === "fr" ? g.fr : g.en} className="pt-2">
               <p className={`px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80 ${mini ? "lg:hidden" : ""}`}>{lang === "fr" ? g.fr : g.en}</p>
               {mini && <div className="mx-auto mb-1 hidden h-px w-6 bg-border lg:block" />}
               {g.items.map((item) => { const label = lang === "fr" ? item.fr : item.en; const active = sideCurrent === item.key;
@@ -216,9 +217,10 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
         <div className="shrink-0 border-t border-border p-2">
           {/* Account menu (click the profile): plan, upgrade, settings, connections, usage, API, help and sign-out. */}
+          <div className="flex items-center gap-1">
           <Popover open={accountOpen} onOpenChange={(open) => { setAccountOpen(open); if (!open) setAccountView("menu"); }}>
             <PopoverTrigger asChild>
-              <button type="button" aria-label={lang === "fr" ? "Menu du compte" : "Account menu"} className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition hover:bg-secondary/70 ${mini ? "lg:justify-center lg:px-0" : ""}`}>
+              <button type="button" data-tour="profile" aria-label={lang === "fr" ? "Menu du compte" : "Account menu"} className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition hover:bg-secondary/70 ${mini ? "lg:justify-center lg:px-0" : ""}`}>
                 <span className={`plan-ring plan-${planKey ?? "free"}`} title={planName ? `${lang === "fr" ? "Forfait" : "Plan"} ${planName}` : undefined}><span className="grid size-9 place-items-center rounded-full bg-card text-[13px] font-semibold text-foreground">{initials}</span></span>
                 <span className={`min-w-0 flex-1 ${mini ? "lg:hidden" : ""}`}><span className="block truncate text-[12px] font-medium">{name || t.accountName}</span>{email && <span className="block truncate text-[10.5px] text-muted-foreground">{email}</span>}{planKey && planKey !== "free" && <span className={`plan-${planKey} plan-pill mt-1 inline-flex items-center gap-1 rounded-full font-semibold leading-none ${planKey === "pro" ? "h-5 px-2.5 text-[10.5px] tracking-[0.06em]" : "h-[18px] px-2 text-[10px]"}`}>{planKey === "pro" && <Crown className="size-3" strokeWidth={2.4} aria-hidden="true" />}<span className="plan-chip-text">{planKey === "pro" ? "PRO" : planName}</span></span>}</span>
                 {inbox.unread > 0 && <span className={`${mini ? "lg:hidden " : ""}grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-sky-500 px-1.5 text-[10.5px] font-semibold text-white`} aria-label={lang === "fr" ? `${inbox.unread} messages non lus` : `${inbox.unread} unread messages`}>{inbox.unread}</span>}
@@ -262,6 +264,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               <AccountItem to="/dashboard/api" icon={Code2} label="API" />
               <div className="my-1 h-px bg-border" />
               <button type="button" onClick={() => setAccountView("themes")} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13.5px] transition hover:bg-secondary"><Palette className="size-[18px] text-muted-foreground" strokeWidth={1.7} /><span className="flex-1">{lang === "fr" ? "Thèmes" : "Themes"}</span><span className="size-3 rounded-full border border-border" style={{ background: dashboardLooks.find((l) => l.id === look)?.swatch }} /><ChevronRight className="size-4 text-muted-foreground" /></button>
+              <button type="button" onClick={() => { setAccountOpen(false); startTour(); }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13.5px] transition hover:bg-secondary"><GraduationCap className="size-[18px] text-muted-foreground" strokeWidth={1.7} /><span className="flex-1">{lang === "fr" ? "Revoir le tutoriel" : "Replay the tutorial"}</span></button>
               <AccountItem to="/dashboard/docs" icon={BookOpen} label={lang === "fr" ? "Aide et documentation" : "Help and docs"} chevron />
               <button type="button" onClick={() => { setAccountOpen(false); setSuggestOpen(true); }} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13.5px] transition hover:bg-secondary"><MessageSquareHeart className="size-[18px] text-muted-foreground" strokeWidth={1.7} /><span className="flex-1">{lang === "fr" ? "Boîte à suggestions" : "Suggestion box"}</span></button>
               <a href="https://www.technovalearning.com/outils-digitaux" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[13.5px] transition hover:bg-secondary"><Wrench className="size-[18px] text-muted-foreground" strokeWidth={1.7} /><span className="flex-1">{lang === "fr" ? "Autres outils" : "Other tools"}</span><ExternalLink className="size-3.5 text-muted-foreground" /></a>
@@ -270,6 +273,10 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               </>}
             </PopoverContent>
           </Popover>
+          {/* Replays the first-visit tutorial (GuidedTour). */}
+          <button type="button" data-tour="tour-replay" onClick={() => startTour()} title={lang === "fr" ? "Revoir le tutoriel" : "Replay the tutorial"} aria-label={lang === "fr" ? "Revoir le tutoriel" : "Replay the tutorial"}
+            className={`grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition hover:bg-secondary hover:text-foreground ${mini ? "lg:hidden" : ""}`}><GraduationCap className="size-4" strokeWidth={1.8} /></button>
+          </div>
           <SuggestionBox open={suggestOpen} onOpenChange={setSuggestOpen} lang={lang === "en" ? "en" : "fr"} />
           {inboxOpen && <InboxDialog lang={lang === "en" ? "en" : "fr"} inbox={inbox} onClose={() => setInboxOpen(false)} />}
         </div>
@@ -286,5 +293,6 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         <main className={`relative z-10 mx-auto w-full max-w-[1640px] px-4 pt-6 sm:px-6 lg:px-3 ${isThread ? "min-h-[calc(100svh-48px)] pb-8 lg:min-h-[calc(100svh-2rem)] lg:pb-4" : "min-h-[calc(100svh-100px)] pb-4 lg:min-h-[calc(100svh-88px)]"}`}>{error && <div role="alert" className="mb-5 flex items-center justify-between border-l-2 border-destructive bg-secondary px-4 py-3 text-sm"><span>{error}</span><Button variant="ghost" size="sm" onClick={() => void reload()}>{t.retry}</Button></div>}<PendingDeletionBanner fr={lang === "fr"} />{isAdmin && <IncidentBanner fr={lang !== "en"} />}<div key={pathname} className="dashboard-page-enter">{children}</div></main>
       </div>
     </div>
+    <GuidedTour lang={lang === "en" ? "en" : "fr"} />
   </DashboardContext.Provider>;
 }

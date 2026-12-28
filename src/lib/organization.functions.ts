@@ -92,7 +92,7 @@ export const getOrganizationDashboard = createServerFn({ method: "POST" })
     // Usage by feature: chat modes and Studio stages from chat_engine_costs, media from media_generations.
     const feature = (mode: string) =>
       mode.startsWith("studio") ? "studio" : mode === "design" || mode === "doc_gen" ? "design" : mode === "sheet" ? "sheet" : mode === "research" ? "research"
-        : mode === "api" ? "api" : mode === "files" ? "files" : mode.startsWith("audio") ? "audio" : mode === "music_lyrics" ? null : "chat";
+        : mode === "api" ? "api" : mode === "files" ? "files" : mode.startsWith("audio") ? "audio" : mode === "music_lyrics" || mode === "memory" ? null : "chat";
     const byFeature = new Map<string, number>();
     for (const r of (engine ?? []) as { mode: string; credits: number }[]) { const k = feature(r.mode); if (k) byFeature.set(k, (byFeature.get(k) ?? 0) + (r.credits ?? 0)); }
     for (const r of (medias ?? []) as { kind: string; charged_credits: number | null }[]) { const k = r.kind === "image" ? "images" : r.kind; byFeature.set(k, (byFeature.get(k) ?? 0) + (r.charged_credits ?? 0)); }
