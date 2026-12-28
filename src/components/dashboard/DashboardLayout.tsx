@@ -18,7 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ThreadItem } from "./ThreadItem";
 import { PendingDeletionBanner } from "./PendingDeletionBanner";
 import { IncidentBanner } from "./IncidentBanner";
-import { TopActions, useGetApp } from "./TopActions";
+import { notifyCreditsChanged, TopActions, useGetApp } from "./TopActions";
 import { SuggestionBox } from "./SuggestionBox";
 import { usePresence } from "@/lib/presence";
 import { claimPendingReferral, REFERRAL_CREDITS } from "@/lib/referral";
@@ -141,6 +141,12 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const app = useGetApp(lang !== "en");
   usePresence();
   // A referral link opened before sign-up: claimed once the e-mail is confirmed (both accounts credited).
+  // Welcome bonus (50 credits, e-mail confirmed — always true with Google) claimed on the first dashboard page, not only on
+  // « Vue d'ensemble »: new accounts land on the chat and used to wait for their credits. Migration 0067 also grants it at
+  // account creation; the function is idempotent.
+  useEffect(() => {
+    void supabase.rpc("claim_welcome_bonus").then(({ error }) => { if (!error) notifyCreditsChanged(); });
+  }, []);
   useEffect(() => {
     void claimPendingReferral().then((r) => { if (r === "ok") toast.success(lang === "fr" ? `Parrainage validé : ${REFERRAL_CREDITS} crédits offerts !` : `Referral confirmed: ${REFERRAL_CREDITS} free credits!`); });
     // eslint-disable-next-line react-hooks/exhaustive-deps

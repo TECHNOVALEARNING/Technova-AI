@@ -68,8 +68,16 @@ export function PptxSection({ lang, query, onEdit, format = "all" }: { lang: Lan
 const kindOf = (t: PptxTemplate, lang: Lang) => (t.uploaded ? DESIGN_FORMATS.find((f) => f.id === t.format)?.[lang] ?? "" : "PowerPoint");
 const extOf = (t: PptxTemplate) => (t.uploaded ? t.sourceExt ?? null : "pptx");
 
+/** Cards keep their page shape, so a business card next to an A4 page was stretched to the page's height (empty space
+ *  under it). Templates are grouped by shape — wide, square, tall — each group in its own grid, and every card hugs its
+ *  content (items-start): cards of the same size share a row. */
+const shapeOf = (t: PptxTemplate) => (t.w / t.h > 1.15 ? 0 : t.w / t.h < 0.87 ? 2 : 1);
 function Cards({ list, lang, onOpen }: { list: PptxTemplate[]; lang: Lang; onOpen: (t: PptxTemplate) => void }) {
-  return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+  const groups = [0, 1, 2].map((k) => list.filter((t) => shapeOf(t) === k)).filter((g) => g.length);
+  return <div className="space-y-4">{groups.map((g, gi) => <CardGrid key={gi} list={g} lang={lang} onOpen={onOpen} />)}</div>;
+}
+function CardGrid({ list, lang, onOpen }: { list: PptxTemplate[]; lang: Lang; onOpen: (t: PptxTemplate) => void }) {
+  return <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {list.map((t) => <button key={t.slug} type="button" onClick={() => onOpen(t)} className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition hover:-translate-y-0.5 hover:shadow-lg">
         <div className="relative overflow-hidden bg-secondary/40" style={{ aspectRatio: `${t.w} / ${t.h}` }}>
           <img src={thumbSrc(t.slug, 1)} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition duration-300 group-hover:scale-[1.03]" />
