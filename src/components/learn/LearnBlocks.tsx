@@ -18,7 +18,7 @@ export function hasLearnBlocks(text: string) { return text.includes("```technova
 export function LearnReply({ text, lang }: { text: string; lang: Lang }) {
   const segments = useMemo(() => splitReply(text), [text]);
   return <>{segments.map((s, i) => s.kind === "text" ? (s.text.trim() ? <MessageResponse key={i}>{s.text}</MessageResponse> : null)
-    : s.data === null ? <p key={i} className={cn(box, "flex items-center gap-2 text-[13px] text-muted-foreground")}><Loader2 className="size-4 animate-spin" />{lang === "fr" ? (s.kind === "quiz" ? "Préparation du quiz…" : s.kind === "flashcards" ? "Préparation des cartes…" : "Préparation du sujet…") : "Preparing…"}</p>
+    : s.data === null ? <p key={i} className={cn(box, "flex items-center gap-2 text-[13px] text-muted-foreground")}><Loader2 className="size-4 animate-spin" />{lang === "fr" ? (s.kind === "quiz" ? "Préparation du quiz…" : s.kind === "flashcards" ? "Préparation des cartes…" : "Préparation du sujet…") : "Preparing…"}{"ready" in s && s.ready ? <span className="font-medium text-foreground">{lang === "fr" ? (s.kind === "quiz" ? ` ${s.ready} question${s.ready > 1 ? "s" : ""} prête${s.ready > 1 ? "s" : ""}` : ` ${s.ready} carte${s.ready > 1 ? "s" : ""} prête${s.ready > 1 ? "s" : ""}`) : ` ${s.ready} ready`}</span> : null}</p>
     : s.kind === "quiz" ? <QuizBlock key={i} data={s.data} lang={lang} />
     : s.kind === "flashcards" ? <FlashcardsBlock key={i} data={s.data} lang={lang} />
     : <TimerBlock key={i} data={s.data} lang={lang} />)}</>;

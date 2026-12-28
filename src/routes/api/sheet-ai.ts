@@ -89,26 +89,35 @@ export const Route = createFileRoute("/api/sheet-ai")({
           const { getTier, allows } = await import("@/lib/plan.server");
           const advanced = allows(await getTier(userId).catch(() => 0 as const), "sheet_advanced");
           const r = await orComplete({
-            model: MODEL, maxTokens: 5000, temperature: 0.2, signal: request.signal, timeoutMs: 60_000,
+            model: MODEL, maxTokens: 14000, temperature: 0.2, signal: request.signal, timeoutMs: 90_000,
             messages: [
               { role: "system", content: (await import("@/lib/sheet/ai-prompt")).sheetSystemPrompt(fr) },
               ...d.history.map((h) => ({ role: h.role, content: h.content })),
               { role: "user", content: `${advanced ? "" : "The user's plan does not include merge, list, cond and filter actions: never propose them (suggest the Pro plan if they ask).\n"}Workbook "${d.title}" — sheets: ${d.sheets.join(", ")} — active sheet "${d.sheet}", selection ${d.selection}.\nActive sheet content:\n${d.context || "(empty sheet)"}\n\nRequest: ${d.message}` },
             ],
           });
-          const s = r.content.indexOf("{"), e = r.content.lastIndexOf("}");
-          let reply = "", understood = "", actions: unknown[] = [];
-          try {
-            const json = JSON.parse(r.content.slice(s, e + 1)) as { reply?: unknown; understood?: unknown; actions?: unknown };
-            reply = typeof json.reply === "string" ? json.reply.replace(/\*\*/g, "") : "";
-            understood = typeof json.understood === "string" ? json.understood.slice(0, 300) : "";
-            actions = Array.isArray(json.actions) ? json.actions : [];
-          } catch { reply = r.content.trim().slice(0, 3000); }
-          // Keep the valid actions only; cap the cells written in one answer.
+          // The answer is JSON, sometimes wrapped in a code fence or cut off when a big fill reaches the token limit:
+          // parse it, else repair the cut JSON (keep every complete cell) — the raw JSON is never shown to the user.
+          const { parseLooseJson } = await import("@/lib/sheet/loose-json");
+          const json = parseLooseJson(r.content) as { reply?: unknown; understood?: unknown; actions?: unknown } | null;
+          let reply = typeof json?.reply === "string" ? json.reply.replace(/\*\*/g, "") : "";
+          const understood = typeof json?.understood === "string" ? json.understood.slice(0, 300) : "";
+          const actions: unknown[] = Array.isArray(json?.actions) ? json.actions : [];
+          if (!json && !/^\s*[{`]/.test(r.content)) reply = r.content.trim().slice(0, 3000);
+          // Keep the valid actions only; cap the cells written in one answer (a big "set" is cut, never dropped whole).
           const valid = actions.map((a) => sheetActions.element.safeParse(a)).filter((x) => x.success).map((x) => x.data)
             .filter((a) => advanced || !["merge", "list", "cond", "filter"].includes(a.type));
+          const MAX_CELLS = 1000;
           let cells = 0;
-          const capped = valid.filter((a) => { if (a.type !== "set") return true; cells += Object.keys(a.cells).length; return cells <= 400; });
+          const capped = valid.flatMap((a): (typeof valid)[number][] => {
+            if (a.type !== "set") return [a];
+            const left = MAX_CELLS - cells;
+            if (left <= 0) return [];
+            const entries = Object.entries(a.cells).slice(0, left);
+            cells += entries.length;
+            return [{ ...a, cells: Object.fromEntries(entries) }];
+          });
+          if (!reply && capped.length) reply = fr ? "Voici les changements proposés." : "Here are the proposed changes.";
           if (!reply && !capped.length) throw new Error("empty");
           const credits = await bill(r);
           return Response.json({ reply: reply || (fr ? "Voici ma proposition." : "Here is my proposal."), understood, actions: capped, credits });

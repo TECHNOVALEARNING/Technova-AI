@@ -14,7 +14,7 @@ import { INDEXED_FILE_TYPE, indexedFileUrl, isDirectAttachment, persistableParts
 import { checkFile } from "@/lib/file-types";
 import { fileErrorText, uploadAndIndex } from "@/lib/file-upload";
 import {
-  assessmentKinds, learnCounts, learnCountries, learnExams, learnHours, learnLevels, learnMessage, learnTools,
+  assessmentKinds, learnCounts, learnCountries, learnExams, learnGoals, learnHours, learnLevels, learnMessage, learnTools,
   type LearnAudience, type LearnInput, type LearnRequest, type LearnTool, type LearnToolId,
 } from "@/lib/learn";
 import { deleteDeck, dueCards, loadLearn, reviewCard, streak } from "@/lib/learn-store";
@@ -110,7 +110,7 @@ function LearnWizard({ tool, lang, onClose }: { tool: LearnTool; lang: Lang; onC
   const { reload } = useDashboard();
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
-  const [form, setForm] = useState<LearnInput>({ subject: "", level: "lycee", count: "10", exam: "bac", country: "Bénin", hours: tool.id === "lesson" ? "2" : "2", kind: "exercises" });
+  const [form, setForm] = useState<LearnInput>({ subject: "", level: "lycee", count: "10", exam: "bac", country: "Bénin", hours: tool.id === "lesson" ? "2" : "2", kind: "exercises", goal: "ask" });
   const [paste, setPaste] = useState("");
   const [docs, setDocs] = useState<Doc[]>([]);
   const [error, setError] = useState("");
@@ -182,7 +182,11 @@ function LearnWizard({ tool, lang, onClose }: { tool: LearnTool; lang: Lang; onC
     {has("kind") && <div><span className={label}>{fr ? "Type" : "Type"}</span><Chips items={assessmentKinds.map((k) => [k.id, k[lang]] as [string, string])} value={[form.kind ?? ""]} onChange={(v) => set("kind", v[0] ?? "exercises")} tone={tone} /></div>}
     {has("count") && <div><span className={label}>{tool.id === "flashcards" ? (fr ? "Nombre de cartes" : "Number of cards") : (fr ? "Nombre de questions" : "Number of questions")}</span><Chips items={learnCounts.map((c) => [c, c] as [string, string])} value={[form.count ?? ""]} onChange={(v) => set("count", v[0] ?? "10")} tone={tone} /></div>}
     {has("exam") && <div><span className={label}>{fr ? "Examen" : "Exam"}</span><Chips items={learnExams.map((e) => [e.id, e[lang]] as [string, string])} value={[form.exam ?? ""]} onChange={(v) => set("exam", v[0] ?? "bac")} tone={tone} /></div>}
-    {has("country") && <div><span className={label}>{fr ? "Pays" : "Country"}</span><Chips items={learnCountries.map((c) => [c, c === "Autre" && !fr ? "Other" : c] as [string, string])} value={[form.country ?? ""]} onChange={(v) => set("country", v[0] ?? "Autre")} tone={tone} /></div>}
+    {has("country") && <div><span className={label}>{fr ? "Pays" : "Country"}</span>
+      {/* A longer list, and « Autre » opens a field for any other country (test report: the list was too short). */}
+      <Chips items={learnCountries.map((c) => [c, c === "Autre" && !fr ? "Other" : c] as [string, string])} value={[learnCountries.includes(form.country ?? "") ? form.country ?? "" : "Autre"]} onChange={(v) => set("country", v[0] === "Autre" ? "" : v[0] ?? "")} tone={tone} />
+      {!learnCountries.slice(0, -1).includes(form.country ?? "") && <input className={cn(field, "mt-2")} value={form.country === "Autre" ? "" : form.country ?? ""} maxLength={60} placeholder={fr ? "Nom du pays" : "Country name"} onChange={(e) => set("country", e.target.value)} />}</div>}
+    {has("goal") && <div><span className={label}>{fr ? "Ce que vous voulez" : "What you want"}</span><Chips items={learnGoals.map((g) => [g.id, g[lang]] as [string, string])} value={[form.goal ?? "ask"]} onChange={(v) => set("goal", v[0] ?? "ask")} tone={tone} /></div>}
     {(has("date") || has("hours")) && <div className="grid gap-3 sm:grid-cols-2">
       {has("date") && <label className="block space-y-1"><span className={label}>{fr ? "Date de l'examen" : "Exam date"}</span><input type="date" min={today} className={field} value={form.date ?? ""} onChange={(e) => set("date", e.target.value)} /></label>}
       {has("hours") && <div><span className={label}>{tool.id === "lesson" ? (fr ? "Nombre de séances" : "Number of sessions") : (fr ? "Heures par jour" : "Hours per day")}</span><Chips items={learnHours.map((h) => [h, tool.id === "lesson" ? h : `${h} h`] as [string, string])} value={[form.hours ?? ""]} onChange={(v) => set("hours", v[0] ?? "2")} tone={tone} /></div>}

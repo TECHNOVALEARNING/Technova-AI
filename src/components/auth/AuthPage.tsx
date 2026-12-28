@@ -175,6 +175,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
         if (error) throw error;
         await supabase.auth.signOut();
         setMessage(t.passwordSaved);
+        // Test report: after a new password nothing happened. Go to the sign-in page once the message has been read.
+        window.setTimeout(() => void navigate({ to: "/connexion" }), 2500);
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
         // Same answer whether or not the address has an account; only a rate limit is reported.

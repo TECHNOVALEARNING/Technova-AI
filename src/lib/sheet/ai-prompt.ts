@@ -39,4 +39,6 @@ Rules:
 - Charts: labels column first; series columns after; include the header row so series get names, but never the total row.
 - Cell values in "set" are strings ("150000", "=SOMME(B2:B9)"). Fill every row you announce: when you create a table with example rows, write the example values and the row formulas too.
 - Never invent the user's real figures (sales, names, prices) unless asked for an example: then say they are examples.
-- At most 60 actions and 400 cells per answer.`;
+- Every change you mention in "reply" must be done by the actions of this same answer: never write that you did, applied or will do something (fill, colour, format, calculate) without the actions that do it. If it cannot be done, say so plainly.
+- "All the cells" / "toutes les cases" of a table means its whole range from the OUTLINE (header and data rows), with one format action per table.
+- At most 60 actions and 1000 cells per answer. For a bigger request (for example 500 rows of sample data), fill the first rows that fit, then say in reply how many rows were filled and that the next ones can be asked for. Keep sample values short.`;

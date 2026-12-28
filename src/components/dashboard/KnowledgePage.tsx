@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { confirmDialog } from "@/components/ConfirmHost";
 import { useNavigate } from "@tanstack/react-router";
-import { AlertCircle, CheckCircle2, FileText, Library, Loader2, MessageCircle, Pencil, Plus, RotateCcw, Search, Trash2, UploadCloud, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileText, FolderUp, Library, Loader2, MessageCircle, Pencil, Plus, RotateCcw, Search, Trash2, UploadCloud, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +11,7 @@ import { ALL_ACCEPT, checkFile, formatsLabel, sizeLabel } from "@/lib/file-types
 import { createKnowledgeBase, deleteKnowledgeBase, processUploadedFile, removeKnowledgeSource, searchKnowledge, updateKnowledgeBase } from "@/lib/files.functions";
 import { fileErrorText, uploadAndIndex, warningText } from "@/lib/file-upload";
 import { cn } from "@/lib/utils";
+import { filesFromDrop, filesFromInput, prepareUpload, type PickedFile } from "@/lib/folder-upload";
 import { Modal } from "./Modal";
 import { useDashboard } from "./DashboardLayout";
 
@@ -34,6 +35,7 @@ export function KnowledgePage() {
   const [searching, setSearching] = useState(false);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const folderInput = useRef<HTMLInputElement>(null);
   const active = bases?.find((b) => b.id === activeId) ?? null;
 
   const loadBases = useCallback(async () => {
@@ -79,6 +81,20 @@ export function KnowledgePage() {
     if (!(await confirmDialog({ title: tx(lang, "Supprimer cette base ?", "Delete this base?"), description: tx(lang, `« ${b.name} » et tous ses fichiers seront définitivement supprimés.`, `"${b.name}" and all its files will be permanently deleted.`), tone: "danger", confirmLabel: tx(lang, "Supprimer", "Delete") }))) return;
     await deleteKnowledgeBase({ data: { id: b.id } });
     setActiveId(null); void loadBases();
+  }
+
+  /** A drop or a picker (files or a whole folder): folders are walked, a project travels as one zip, and the
+   *  notice sums up what was added and what was left out. */
+  async function addPicked(picked: PickedFile[], folder: string | null) {
+    if (!picked.length || !activeId) return;
+    setNotice(tx(lang, "Préparation des fichiers…", "Preparing the files…"));
+    const { uploads, skipped, tooBig } = await prepareUpload(picked, folder);
+    if (tooBig) { setNotice(tx(lang, "Ce projet dépasse 25 Mo une fois compressé : ajoutez ses dossiers un par un.", "This project is over 25 MB once compressed: add its folders one by one.")); return; }
+    const exts = [...new Set(skipped.map((p) => (p.includes(".") ? "." + p.split(".").pop()!.toLowerCase() : p.split("/").pop()!)))].slice(0, 8).join(", ");
+    await addFiles(uploads);
+    const bundled = uploads.length === 1 && uploads[0]!.name.endsWith(".zip") && picked.length > 1;
+    const added = bundled ? tx(lang, `${picked.length - skipped.length} fichiers réunis dans « ${uploads[0]!.name} », lus un par un`, `${picked.length - skipped.length} files packed into « ${uploads[0]!.name} », read one by one`) : tx(lang, `${uploads.length} fichier(s) ajouté(s)`, `${uploads.length} file(s) added`);
+    setNotice(skipped.length ? `${added} · ${tx(lang, `${skipped.length} ignoré(s), format non lu`, `${skipped.length} skipped, unsupported format`)} (${exts})` : added);
   }
 
   async function addFiles(list: FileList | File[] | null) {
@@ -174,13 +190,18 @@ export function KnowledgePage() {
             </div>
           </div>
 
-          <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); void addFiles(e.dataTransfer.files); }}
+          <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); void filesFromDrop(e.dataTransfer).then(({ files, folder }) => addPicked(files, folder)); }}
             className={cn("rounded-2xl border-2 border-dashed p-6 text-center transition", dragging ? "border-chat-glow bg-chat-glow/5" : "border-border")}>
             <UploadCloud className="mx-auto size-7 text-muted-foreground" />
             <p className="mt-2 text-sm font-medium">{tx(lang, "Glissez vos fichiers ici", "Drop your files here")}</p>
             <p className="mx-auto mt-1 max-w-lg text-xs text-muted-foreground">{formatsLabel} {tx(lang, "et fichiers de code. Jusqu'à 25 Mo selon le format. L'analyse est facturée au coût réel (souvent 1 à quelques crédits ; plus pour l'audio et la vidéo).", "and code files. Up to 25 MB depending on format. Analysis is billed at real cost (often 1 to a few credits; more for audio and video).")}</p>
-            <input ref={fileInput} type="file" multiple accept={ALL_ACCEPT} className="hidden" onChange={(e) => void addFiles(e.target.files)} />
-            <Button size="sm" variant="outline" className="mt-4 rounded-full" onClick={() => fileInput.current?.click()}><Plus className="size-4" />{tx(lang, "Ajouter des fichiers", "Add files")}</Button>
+            <input ref={fileInput} type="file" multiple accept={ALL_ACCEPT} className="hidden" onChange={(e) => { if (e.target.files) { const r = filesFromInput(e.target.files); void addPicked(r.files, r.folder); } e.target.value = ""; }} />
+            {/* webkitdirectory: the browser lets the user pick a whole project folder. */}
+            <input ref={folderInput} type="file" multiple className="hidden" {...({ webkitdirectory: "", directory: "" } as Record<string, string>)} onChange={(e) => { if (e.target.files) { const r = filesFromInput(e.target.files); void addPicked(r.files, r.folder); } e.target.value = ""; }} />
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Button size="sm" variant="outline" className="rounded-full" onClick={() => fileInput.current?.click()}><Plus className="size-4" />{tx(lang, "Ajouter des fichiers", "Add files")}</Button>
+              <Button size="sm" variant="outline" className="rounded-full" onClick={() => folderInput.current?.click()}><FolderUp className="size-4" />{tx(lang, "Ajouter un dossier (projet)", "Add a folder (project)")}</Button>
+            </div>
           </div>
 
           {(uploads.length > 0 || sources.length > 0) && <ul className="divide-y divide-border rounded-xl border border-border">

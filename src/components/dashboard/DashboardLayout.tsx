@@ -275,7 +275,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           </Popover>
           {/* Replays the first-visit tutorial (GuidedTour). */}
           <button type="button" data-tour="tour-replay" onClick={() => startTour()} title={lang === "fr" ? "Revoir le tutoriel" : "Replay the tutorial"} aria-label={lang === "fr" ? "Revoir le tutoriel" : "Replay the tutorial"}
-            className={`grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition hover:bg-secondary hover:text-foreground ${mini ? "lg:hidden" : ""}`}><GraduationCap className="size-4" strokeWidth={1.8} /></button>
+            className={`tour-replay-btn grid size-8 shrink-0 place-items-center rounded-full border border-border transition hover:bg-secondary ${mini ? "lg:hidden" : ""}`}><GraduationCap className="size-4" strokeWidth={1.8} /></button>
           </div>
           <SuggestionBox open={suggestOpen} onOpenChange={setSuggestOpen} lang={lang === "en" ? "en" : "fr"} />
           {inboxOpen && <InboxDialog lang={lang === "en" ? "en" : "fr"} inbox={inbox} onClose={() => setInboxOpen(false)} />}

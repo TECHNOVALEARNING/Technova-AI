@@ -123,8 +123,11 @@ export function RegistryPage() {
       source: "TechNova", author: "TechNova Studio", license: "technova", commercial_use: true, modification: true, redistribution: true,
       attribution_required: false, visibility: "public", remix_of: null, downloads: r.downloads, created_at: r.created_at, updated_at: r.created_at,
     }));
-    // Official items first, in catalogue order; then the newest community and personal items.
-    const sorted = [...readable, ...placeholders].sort((a, b) => (a.owner_id === null) !== (b.owner_id === null) ? (a.owner_id === null ? -1 : 1) : a.owner_id === null ? a.id.localeCompare(b.id) : 0);
+    // The account's own items first (newest first: an item just added is right there, not only through search —
+    // test report), then official items in catalogue order, then the newest community items.
+    const me = u.user?.id ?? "";
+    const rank = (x: Item) => (me && x.owner_id === me ? 0 : x.owner_id === null ? 1 : 2);
+    const sorted = [...readable, ...placeholders].sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? a.id.localeCompare(b.id) : 0));
     setUid(u.user?.id ?? ""); setItems(sorted); setLocked(new Set(closed.map((r) => r.id))); setFavs(new Set((f ?? []).map(x => x.item_id))); setLoaded(true);
     const section = new URLSearchParams(window.location.search).get("section");
     if (section === "design" || section === "sheet") setTab(section);

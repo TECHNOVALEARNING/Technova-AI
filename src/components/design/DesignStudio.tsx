@@ -149,8 +149,10 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
         body: JSON.stringify({ format: template!.format, design: template!.layout.fr, brief, lang, ...(source ? { source: { name: source.name, ...(source.text ? { text: source.text } : {}), ...(source.pdf ? { pdf: source.pdf } : {}) } } : {}), fields: textFields.map((x) => ({ key: x.key, label: x.label, max: x.max ?? 200, current: values[x.key] ?? x.value })) }),
       });
       if (!res.ok) { toast.error((await res.text()) || tx(lang, "La rédaction a échoué.", "Writing failed.")); return; }
-      const json = (await res.json()) as { fields: Record<string, string>; credits: number };
+      const json = (await res.json()) as { fields: Record<string, string>; credits: number; palette?: string; accent?: string };
       setValues((x) => ({ ...x, ...json.fields }));
+      // Colour or style changes asked in the brief: another palette and / or a precise accent colour.
+      if (json.palette || json.accent) setPalette((cur) => { const base = json.palette && PALETTES[json.palette] ? { ...PALETTES[json.palette]! } : cur; return base ? { ...base, ...(json.accent ? { accent: json.accent } : {}) } : cur; });
       notifyCreditsChanged();
       toast.success(tx(lang, `Textes rédigés · ${json.credits} crédits`, `Text written · ${json.credits} credits`));
     } catch { toast.error(tx(lang, "Connexion interrompue. Réessayez.", "Connection lost. Try again.")); }
@@ -198,7 +200,7 @@ export function DesignStudio({ templateId, open, onOpenChange, lang, saved, onDe
               {step === 0 && <div className="space-y-4">
                 <div className="rounded-2xl border border-border bg-secondary/40 p-3.5">
                   <p className="flex items-center gap-2 text-[13px] font-semibold"><Sparkles className="size-4 text-[#6d5bd0]" />{tx(lang, "Rédiger avec l'IA", "Write with AI")}</p>
-                  <p className="mt-1 text-[11.5px] text-muted-foreground">{tx(lang, "Décrivez votre projet en une ou deux phrases, ou importez un document (rapport, cours, tableau, présentation) : l'IA remplit tous les textes du modèle. Vous pourrez tout modifier ensuite.", "Describe your project in a sentence or two, or import a document (report, course, spreadsheet, presentation): the AI fills every text of the template. You can edit everything afterwards.")}</p>
+                  <p className="mt-1 text-[11.5px] text-muted-foreground">{tx(lang, "Décrivez votre projet en une ou deux phrases, ou importez un document (rapport, cours, tableau, présentation) : l'IA remplit tous les textes du modèle. Vous pouvez aussi demander une modification : « remplace le nom par Awa Diallo », « raccourcis les textes », « mets-le en vert ».", "Describe your project in a sentence or two, or import a document (report, course, spreadsheet, presentation): the AI fills every text of the template. You can also ask for a change: « replace the name with Awa Diallo », « shorten the texts », « make it green ».")}</p>
                   <div className="relative mt-2">
                   <textarea className={cn(field, "min-h-[72px] resize-y pr-11")} value={brief} maxLength={2000} onChange={(e) => setBrief(e.target.value)}
                     placeholder={source ? tx(lang, "Ex. : fais un résumé clair de ce document pour une présentation à mon équipe", "E.g. make a clear summary of this document for a presentation to my team")

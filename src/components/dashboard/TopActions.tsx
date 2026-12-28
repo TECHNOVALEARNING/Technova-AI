@@ -66,7 +66,7 @@ export function TopActions({ lang, tier, showCredits = false }: { lang: "fr" | "
     {credits !== null && <Link data-tour="credits" to="/dashboard/credits" title={fr ? "Crédits restants — recharger" : "Credits left — top up"} aria-label={fr ? `${credits} crédits restants` : `${credits} credits left`} className={`${pill} top-credits border border-border bg-card text-foreground tabular-nums hover:border-foreground/30 ${credits < 100 ? "text-amber-600 dark:text-amber-400" : ""}`}>
       <Coins className="size-3.5" /><span>{credits.toLocaleString(fr ? "fr-FR" : "en-US")}</span><span className="hidden sm:inline font-medium text-muted-foreground">{fr ? "crédits" : "credits"}</span>
     </Link>}
-    {!installed && <button type="button" onClick={() => void getApp()} className={`${pill} border border-border bg-card text-foreground hover:border-foreground/30`}>
+    {!installed && <button type="button" data-tour="get-app" onClick={() => void getApp()} className={`${pill} border border-border bg-card text-foreground hover:border-foreground/30`}>
       <Download className="size-3.5" /><span className="hidden sm:inline">{fr ? "Obtenir l'appli" : "Get the app"}</span><span className="sm:hidden">{fr ? "Appli" : "App"}</span>
     </button>}
     {tier !== null && tier < 3 && <Link data-tour="upgrade" to="/dashboard/credits" className={`${pill} top-upgrade text-white hover:brightness-110`}>
