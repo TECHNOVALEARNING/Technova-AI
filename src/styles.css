@@ -843,13 +843,13 @@ html:not(:has(.dashboard-shell))::-webkit-scrollbar-track { background: transpar
 }
 
 /* Menus and dialogs over the dashboard (theme menu, chat mode and model pickers, keyword menus): frosted but almost
-   opaque, so the page behind never competes with their text. Portaled, so keyed on the page holding the dashboard. */
-body:has(.dashboard-shell) :is([data-radix-popper-content-wrapper] > [data-state]:not([data-state$="-open"]), [role="dialog"], [role="alertdialog"]) {
+   opaque (never the guided tour card, which keeps its own blue top edge), so the page behind never competes with their text. Portaled, so keyed on the page holding the dashboard. */
+body:has(.dashboard-shell) :is([data-radix-popper-content-wrapper] > [data-state]:not([data-state$="-open"]), [role="dialog"]:not(.tour-card), [role="alertdialog"]) {
   background-color: color-mix(in oklab, var(--popover) 96%, transparent);
   backdrop-filter: blur(28px) saturate(1.4); -webkit-backdrop-filter: blur(28px) saturate(1.4);
   border-color: color-mix(in oklab, var(--border) 85%, transparent);
   box-shadow: 0 24px 60px -24px oklch(0 0 0 / .35), inset 0 1px 0 oklch(1 0 0 / .5); }
-.dark body:has(.dashboard-shell) :is([data-radix-popper-content-wrapper] > [data-state]:not([data-state$="-open"]), [role="dialog"], [role="alertdialog"]) {
+.dark body:has(.dashboard-shell) :is([data-radix-popper-content-wrapper] > [data-state]:not([data-state$="-open"]), [role="dialog"]:not(.tour-card), [role="alertdialog"]) {
   background-color: color-mix(in oklab, oklch(.19 0 0) 96%, transparent); color: oklch(.96 0 0);
   box-shadow: 0 24px 60px -20px oklch(0 0 0 / .7), inset 0 1px 0 oklch(1 0 0 / .06); }
 

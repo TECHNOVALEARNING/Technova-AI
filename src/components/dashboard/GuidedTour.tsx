@@ -127,14 +127,15 @@ export function GuidedTour({ lang }: { lang: "fr" | "en" }) {
   const arrowX = Math.min(Math.max(left + 24, cx), left + cardW - 24);
 
   // No veil: the page stays exactly as it is; only the card and an arrow pointing at the feature are drawn on top
-  // (the layer lets clicks through, the card itself is clickable).
-  return createPortal(<div className="pointer-events-none fixed inset-0" style={{ zIndex: 2147483000 }} role="dialog" aria-modal="false" aria-label={fr ? "Visite guidée" : "Guided tour"}>
+  // (the layer lets clicks through, the card itself is clickable). The full-screen layer must never carry
+  // role="dialog": the dashboard frosts every dialog (styles.css), which turned it into an opaque blurred veil.
+  return createPortal(<div className="tour-layer pointer-events-none fixed inset-0" style={{ zIndex: 2147483000 }}>
     {hole && <svg className="tour-arrow pointer-events-none absolute" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"
       style={{ left: arrowX - 20, top: below ? hole.y + hole.h + 4 : hole.y - 44, transform: below ? undefined : "rotate(180deg)" }}>
       <path d="M20 36 V8 M9 18 L20 6 L31 18" fill="none" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M20 36 V8 M9 18 L20 6 L31 18" fill="none" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>}
-    <div className="tour-card pointer-events-auto absolute rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-2xl" style={{ left, top, width: cardW }}>
+    <div role="dialog" aria-modal="false" aria-label={fr ? "Visite guidée" : "Guided tour"} className="tour-card pointer-events-auto absolute rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-2xl" style={{ left, top, width: cardW }}>
       <button type="button" onClick={close} aria-label={fr ? "Fermer la visite" : "Close the tour"} className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-secondary"><X className="size-4" /></button>
       <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#2563eb] dark:text-sky-300">{fr ? "Étape" : "Step"} {i + 1} / {steps.length}</p>
       <h3 className="mt-1 pr-6 text-[15px] font-semibold">{title}</h3>
