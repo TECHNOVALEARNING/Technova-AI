@@ -72,7 +72,7 @@ export function CookieConsent() {
 
   const decide = (preferences: boolean) => { saveConsent(preferences); setBanner(false); setOpen(false); };
   // Sites users publish under /s/ are their own pages: TechNova's banner stays out of them.
-  if (path.startsWith("/s/")) return null;
+  if (path.startsWith("/s/") || path.startsWith("/apercu-modele/")) return null;
 
   const pill = "h-8 flex-1 rounded-full px-3.5 text-xs font-medium sm:flex-none";
   return <>

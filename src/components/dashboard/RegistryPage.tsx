@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getMyRole } from "@/lib/admin.functions";
 import { confirmDialog } from "@/components/ConfirmHost";
 import { useNavigate } from "@tanstack/react-router";
-import { Code2, Copy, Crown, Download, Eye, GitFork, Gift, Heart, Lock, Monitor, Plus, Search, Share2, Smartphone, Trash2, Wand2 } from "lucide-react";
+import { Code2, Copy, Crown, Download, Eye, GitFork, Gift, Heart, Lock, Maximize2, Monitor, Plus, Search, Share2, Smartphone, Trash2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Modal } from "./Modal";
@@ -15,9 +15,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useDashboard } from "./dashboard-context";
+import { isSamePage, REGISTRY_CATS, REGISTRY_SANDBOX, registryDoc } from "@/lib/registry-shared";
 
 type Item = Tables<"registry_items">;
-const CATS = ["landing", "dashboard", "ui_kit", "template", "component", "animation", "font", "prompt", "workflow"] as const;
+const CATS = REGISTRY_CATS;
 const LICENSES = ["technova", "cc0", "mit", "cc_by", "cc_by_sa", "ofl", "all_rights_reserved"] as const;
 const EXTS = ["txt", "md", "html", "css", "js", "tsx", "json", "sql"] as const;
 
@@ -35,7 +36,7 @@ const T = {
     newTitle: "Nouvelle ressource", name: "Titre", desc: "Description", content: "Contenu (code, prompt, texte…)", format: "Format", makePublic: "Rendre publique",
     publicNeedsRights: "Une ressource publique doit autoriser la redistribution.", save: "Enregistrer", cancel: "Annuler", saved: "Ressource enregistrée", error: "Action impossible. Réessayez.",
     delConfirm: "Supprimer cette ressource ?", remixOf: "Remix d'une ressource",
-    open: "Ouvrir", preview: "Aperçu", code: "Code", desktop: "Ordinateur", mobile: "Mobile", copy: "Copier", copiedCode: "Code copié", usePrompt: "Utiliser dans le chat",
+    open: "Ouvrir", preview: "Aperçu", code: "Code", desktop: "Ordinateur", mobile: "Mobile", copy: "Copier", copiedCode: "Code copié", full: "Plein écran", fullHint: "Ouvrir la page seule, en plein écran, dans un nouvel onglet", onePage: (p: string) => `Ce modèle tient sur une seule page : « ${p} » n'en fait pas partie.`, demoForm: "Formulaire de démonstration : rien n'est envoyé depuis l'aperçu.", delFailed: "Suppression impossible : seul le compte qui a ajouté ce modèle peut le supprimer.", deleted: "Ressource supprimée.", usePrompt: "Utiliser dans le chat",
     adapt: "Adapte ce modèle à mon activité (nom, ce que je vends, à qui, couleurs souhaitées) : ", loaded: "Modèle chargé depuis les Templates", useError: "Impossible d'ouvrir ce modèle dans le Studio. Réessayez.", noContent: "Ce modèle n'est pas disponible avec votre forfait.", codeOf: "Code de la ressource, à réutiliser et adapter :",
     brief: (title: string, desc: string, cat: string) => `Crée un site pour mon activité en t'inspirant de la ressource « ${title} » (${cat}) des Templates TechNova : ${desc}\nReprends son niveau de finition, sa structure, sa typographie et sa palette, adaptés à mon activité.\nMon activité : `,
   },
@@ -52,7 +53,7 @@ const T = {
     newTitle: "New resource", name: "Title", desc: "Description", content: "Content (code, prompt, text…)", format: "Format", makePublic: "Make public",
     publicNeedsRights: "A public resource must allow redistribution.", save: "Save", cancel: "Cancel", saved: "Resource saved", error: "Action failed. Try again.",
     delConfirm: "Delete this resource?", remixOf: "Remix of a resource",
-    open: "Open", preview: "Preview", code: "Code", desktop: "Desktop", mobile: "Mobile", copy: "Copy", copiedCode: "Code copied", usePrompt: "Use in chat",
+    open: "Open", preview: "Preview", code: "Code", desktop: "Desktop", mobile: "Mobile", copy: "Copy", copiedCode: "Code copied", full: "Full screen", fullHint: "Open the page alone, full screen, in a new tab", onePage: (p: string) => `This template is a single page: « ${p} » is not part of it.`, demoForm: "Demo form: nothing is sent from the preview.", delFailed: "Could not delete: only the account that added this template can delete it.", deleted: "Resource deleted.", usePrompt: "Use in chat",
     adapt: "Adapt this template to my business (name, what I sell, to whom, preferred colours): ", loaded: "Template loaded from Templates", useError: "Could not open this template in the Studio. Try again.", noContent: "This template is not available with your plan.", codeOf: "Code of the resource, to reuse and adapt:",
     brief: (title: string, desc: string, cat: string) => `Build a website for my business inspired by the "${title}" resource (${cat}) from the TechNova Templates: ${desc}\nKeep its level of polish, structure, typography and palette, adapted to my business.\nMy business: `,
   },
@@ -64,6 +65,7 @@ const isPage = (i: Item) => i.file_ext === "html";
 /** Renders an HTML item at desktop width inside a sandboxed frame (no same-origin), scaled to its box. */
 function LivePreview({ html, width = 1280, height = 800, interactive = false, className = "" }: { html: string; width?: number; height?: number; interactive?: boolean; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
+  const doc = useMemo(() => registryDoc(html), [html]);
   const [scale, setScale] = useState(0.25);
   useEffect(() => {
     const el = box.current; if (!el) return;
@@ -71,7 +73,7 @@ function LivePreview({ html, width = 1280, height = 800, interactive = false, cl
     ro.observe(el); return () => ro.disconnect();
   }, [width]);
   return <div ref={box} className={`relative overflow-hidden ${className}`} style={{ aspectRatio: interactive ? undefined : `${width} / ${height}` }}>
-    <iframe title="Aperçu" srcDoc={html} sandbox="allow-scripts" loading="lazy" tabIndex={interactive ? 0 : -1}
+    <iframe title="Aperçu" srcDoc={doc} sandbox={interactive ? REGISTRY_SANDBOX : "allow-scripts"} loading="lazy" tabIndex={interactive ? 0 : -1}
       className={`absolute left-0 top-0 origin-top-left border-0 bg-white ${interactive ? "" : "pointer-events-none"}`}
       style={{ width, height: interactive ? `${100 / scale}%` : height, transform: `scale(${scale})` }} />
   </div>;
@@ -190,8 +192,11 @@ export function RegistryPage() {
   }
   async function remove(i: Item) {
     if (!(await confirmDialog({ title: c.delConfirm, description: i.title, tone: "danger", confirmLabel: c.delConfirm.startsWith("Supprimer") ? "Supprimer" : "Delete" }))) return;
-    const { error } = await supabase.from("registry_items").delete().eq("id", i.id);
-    if (error) { toast.error(c.error); return; } setOpen(null); await load();
+    // .select() returns the deleted rows: zero rows means the database refused it (not the owner), never a silent success.
+    const { data, error } = await supabase.from("registry_items").delete().eq("id", i.id).select("id");
+    if (error) { toast.error(c.error); return; }
+    if (!data?.length) { toast.error(c.delFailed); return; }
+    toast.success(c.deleted); setOpen(null); await load();
   }
 
   return <div className="space-y-5">
@@ -243,6 +248,23 @@ function Detail({ item, c, uid, onUse, onDownload, onRemix, onShare, onRemove }:
   const page = isPage(item);
   const [view, setView] = useState<"preview" | "code">("preview");
   const [device, setDevice] = useState<"desktop" | "mobile">(() => (typeof window !== "undefined" && window.innerWidth < 768 ? "mobile" : "desktop"));
+  const doc = useMemo(() => (page ? registryDoc(item.content) : ""), [page, item.content]);
+  // Messages from the preview bridge: "#section" links already scrolled inside the page; a link to another page
+  // (a template is one file) gets a short notice, a demo form too, and a page that escaped is reloaded.
+  const frames = useRef<HTMLDivElement>(null);
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      const own = [...(frames.current?.querySelectorAll("iframe") ?? [])].some((f) => f.contentWindow === e.source);
+      if (!own) return;
+      const type = e.data?.type;
+      if (type === "technova-preview-navigate") { const path = String(e.data.path ?? ""); if (!isSamePage(path)) toast.info(c.onePage(path)); }
+      else if (type === "technova-preview-form") toast.info(c.demoForm);
+      else if (type === "technova-preview-escape") setReload((n) => n + 1);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [c]);
   const seg = (on: boolean) => `inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-colors ${on ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`;
   return <div>
     <div className="flex flex-wrap items-start gap-4 border-b border-border p-5 pr-14 sm:p-6 sm:pr-14">
@@ -269,17 +291,18 @@ function Detail({ item, c, uid, onUse, onDownload, onRemix, onShare, onRemove }:
           <button type="button" aria-label={c.desktop} title={c.desktop} className={seg(device === "desktop")} onClick={() => setDevice("desktop")}><Monitor className="size-3.5" /></button>
           <button type="button" aria-label={c.mobile} title={c.mobile} className={seg(device === "mobile")} onClick={() => setDevice("mobile")}><Smartphone className="size-3.5" /></button>
         </div>}
+        {page && <Button variant="outline" size="sm" className="rounded-full" title={c.fullHint} onClick={() => window.open(`/apercu-modele/${item.id}`, "_blank", "noopener")}><Maximize2 className="size-3.5" />{c.full}</Button>}
         <Button variant="ghost" size="sm" className="rounded-full" onClick={() => { void navigator.clipboard.writeText(item.content); toast.success(c.copiedCode); }}><Copy className="size-3.5" />{c.copy}</Button>
       </div>
     </div>
-    <div className="p-5 sm:p-6">
+    <div ref={frames} className="p-5 sm:p-6">
       {view === "code"
         ? <pre className="max-h-[68vh] overflow-auto rounded-xl bg-ink p-5 font-mono text-[12px] leading-relaxed text-ink-foreground/90"><code>{item.content}</code></pre>
         : page
           ? <div className="rounded-xl border border-border bg-secondary/50 p-2 sm:p-3">
               {device === "desktop"
-                ? <div className="h-[68vh] overflow-hidden rounded-lg"><LivePreview html={item.content} interactive className="h-full" /></div>
-                : <div className="mx-auto h-[68vh] w-[390px] max-w-full overflow-hidden rounded-[22px] border-[5px] border-foreground/85 bg-white sm:rounded-[28px] sm:border-[6px]"><iframe title={c.preview} srcDoc={item.content} sandbox="allow-scripts" className="h-full w-full border-0" /></div>}
+                ? <div key={reload} className="h-[68vh] overflow-hidden rounded-lg"><LivePreview html={item.content} interactive className="h-full" /></div>
+                : <div key={reload} className="mx-auto h-[68vh] w-[390px] max-w-full overflow-hidden rounded-[22px] border-[5px] border-foreground/85 bg-white sm:rounded-[28px] sm:border-[6px]"><iframe title={c.preview} srcDoc={doc} sandbox={REGISTRY_SANDBOX} className="h-full w-full border-0" /></div>}
             </div>
           : <div className="max-h-[68vh] overflow-auto rounded-xl border border-border bg-background p-6"><MessageResponse>{item.content}</MessageResponse></div>}
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-[11.5px] sm:grid-cols-4 lg:grid-cols-7">

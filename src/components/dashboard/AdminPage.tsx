@@ -9,7 +9,7 @@ import { AdminIncidents } from "./AdminIncidents";
 import { AdminProviderChart } from "./AdminProviderChart";
 import { AdminGrowth } from "./AdminGrowth";
 import { AdminReferrals } from "./AdminReferrals";
-import { AdminTemplates } from "./AdminTemplates";
+import { AdminTemplatesHub } from "./AdminWebTemplates";
 import { AdminFeedback, AdminOverview, AdminPacks, AdminPayments, AdminRegistryModeration, AdminUsers } from "./AdminConsole";
 
 type Ev = { id: string; user_id: string | null; kind: string; severity: string; detail: unknown; created_at: string };
@@ -43,7 +43,7 @@ export function AdminPage() {
       {tab === "packs" && <AdminPacks fr={fr} />}
       {tab === "credits" && <CreditTransfer key={creditEmail} fr={fr} initialEmail={creditEmail} />}
       {tab === "moderation" && <><SiteModeration fr={fr} /><AdminRegistryModeration fr={fr} /></>}
-      {tab === "templates" && <AdminTemplates fr={fr} />}
+      {tab === "templates" && <AdminTemplatesHub fr={fr} />}
       {tab === "incidents" && <AdminIncidents />}
       {tab === "security" && <>
         <h2 className="font-display text-lg font-semibold">{fr ? "Journal de sécurité" : "Security log"}</h2>

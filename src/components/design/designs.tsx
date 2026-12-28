@@ -512,6 +512,30 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = LAYOUTS.flatMap((layout) => AL
   return { id: `${layout.id}:${pid}`, layout, palette, format: layout.format, fr: `${layout.fr} · ${palette.fr}`, en: `${layout.en} · ${palette.en}` };
 }));
 
+/** Palette variants taken out of the Créativité gallery by request (2026-12-28): the least attractive ones,
+ *  lavender and slate first, « Nuit dorée » always kept. They still exist (templateById) so a design saved from one of
+ *  them still opens, and the user can pick any palette in the Style step. */
+const GALLERY_HIDDEN: Record<string, string[]> = {
+  "deck-safety": ["ivoire", "ardoise", "foret", "corail", "lavande", "sable"],
+  "deck-pitch": ["ivoire", "ardoise", "corail", "lavande", "sable"],
+  "deck-battle": ["ardoise", "lavande", "sable"],
+  "deck-artist": ["ivoire", "ardoise", "lavande", "sable"],
+  "deck-training": ["ardoise", "corail", "lavande", "sable"],
+  "deck-agency": ["ardoise", "lavande", "sable"],
+  "doc-report": ["lavande"],
+  "cv-sidebar": ["lavande"], "cv-modern": ["lavande"], "cv-classic": ["lavande", "ardoise", "corail"],
+  "flyer-type": ["ardoise", "corail", "lavande"],
+  "card-bold": ["ivoire", "ardoise", "lavande", "sable"],
+  "logo-monogram": ["lavande"], "logo-wordmark": ["ardoise", "corail", "lavande"], "logo-badge": ["ardoise", "corail", "lavande"],
+  "ig-photo": ["ardoise", "lavande"],
+  "ig-promo": ["ardoise", "corail", "lavande"],
+  "story-photo": ["ardoise", "lavande"],
+  "bio-card": ["lavande"],
+  "board-notes": ["ardoise", "corail", "lavande", "sable"],
+};
+/** The templates shown in the Créativité gallery (DESIGN_TEMPLATES minus GALLERY_HIDDEN). */
+export const GALLERY_TEMPLATES = DESIGN_TEMPLATES.filter((t) => !GALLERY_HIDDEN[t.layout.id]?.includes(t.palette.id));
+
 /** The blank page of a format: a simple layout (title + text + optional photo) the user fills from scratch. */
 export function blankTemplate(format: DesignFormatId): DesignTemplate {
   const sameFormat = DESIGN_TEMPLATES.find((t) => t.format === format) ?? DESIGN_TEMPLATES[0]!;

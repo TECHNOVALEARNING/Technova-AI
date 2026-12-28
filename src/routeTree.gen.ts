@@ -27,6 +27,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as AuthenticatedBienvenueRouteImport } from './routes/_authenticated/bienvenue'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as ApercuModeleIdRouteImport } from './routes/apercu-modele.$id'
 import { Route as ApercuTokenRouteImport } from './routes/apercu.$token'
 import { Route as ApiAudioSummaryRouteImport } from './routes/api/audio-summary'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
@@ -166,6 +167,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApercuModeleIdRoute = ApercuModeleIdRouteImport.update({
+  id: '/apercu-modele/$id',
+  path: '/apercu-modele/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApercuTokenRoute = ApercuTokenRouteImport.update({
   id: '/apercu/$token',
@@ -460,6 +466,7 @@ export interface FileRoutesByFullPath {
   '/tarifs': typeof TarifsRoute
   '/bienvenue': typeof AuthenticatedBienvenueRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/apercu-modele/$id': typeof ApercuModeleIdRoute
   '/apercu/$token': typeof ApercuTokenRoute
   '/api/audio-summary': typeof ApiAudioSummaryRoute
   '/api/chat': typeof ApiChatRoute
@@ -528,6 +535,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
   '/bienvenue': typeof AuthenticatedBienvenueRoute
+  '/apercu-modele/$id': typeof ApercuModeleIdRoute
   '/apercu/$token': typeof ApercuTokenRoute
   '/api/audio-summary': typeof ApiAudioSummaryRoute
   '/api/chat': typeof ApiChatRoute
@@ -599,6 +607,7 @@ export interface FileRoutesById {
   '/tarifs': typeof TarifsRoute
   '/_authenticated/bienvenue': typeof AuthenticatedBienvenueRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/apercu-modele/$id': typeof ApercuModeleIdRoute
   '/apercu/$token': typeof ApercuTokenRoute
   '/api/audio-summary': typeof ApiAudioSummaryRoute
   '/api/chat': typeof ApiChatRoute
@@ -670,6 +679,7 @@ export interface FileRouteTypes {
     | '/tarifs'
     | '/bienvenue'
     | '/dashboard'
+    | '/apercu-modele/$id'
     | '/apercu/$token'
     | '/api/audio-summary'
     | '/api/chat'
@@ -738,6 +748,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/tarifs'
     | '/bienvenue'
+    | '/apercu-modele/$id'
     | '/apercu/$token'
     | '/api/audio-summary'
     | '/api/chat'
@@ -808,6 +819,7 @@ export interface FileRouteTypes {
     | '/tarifs'
     | '/_authenticated/bienvenue'
     | '/_authenticated/dashboard'
+    | '/apercu-modele/$id'
     | '/apercu/$token'
     | '/api/audio-summary'
     | '/api/chat'
@@ -877,6 +889,7 @@ export interface RootRouteChildren {
   MotDePasseOublieRoute: typeof MotDePasseOublieRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TarifsRoute: typeof TarifsRoute
+  ApercuModeleIdRoute: typeof ApercuModeleIdRoute
   ApercuTokenRoute: typeof ApercuTokenRoute
   ApiAudioSummaryRoute: typeof ApiAudioSummaryRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -1035,6 +1048,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/apercu-modele/$id': {
+      id: '/apercu-modele/$id'
+      path: '/apercu-modele/$id'
+      fullPath: '/apercu-modele/$id'
+      preLoaderRoute: typeof ApercuModeleIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/apercu/$token': {
       id: '/apercu/$token'
@@ -1477,6 +1497,7 @@ const rootRouteChildren: RootRouteChildren = {
   MotDePasseOublieRoute: MotDePasseOublieRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TarifsRoute: TarifsRoute,
+  ApercuModeleIdRoute: ApercuModeleIdRoute,
   ApercuTokenRoute: ApercuTokenRoute,
   ApiAudioSummaryRoute: ApiAudioSummaryRoute,
   ApiChatRoute: ApiChatRoute,
