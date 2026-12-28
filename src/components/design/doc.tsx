@@ -53,18 +53,23 @@ function toHex(c: string) {
 function extractPage(root: HTMLElement): DesignPageDoc {
   const base = root.getBoundingClientRect();
   const els: DesignEl[] = [];
-  const rel = (r: DOMRect) => ({ x: Math.round(r.left - base.left), y: Math.round(r.top - base.top), w: Math.max(4, Math.round(r.width)), h: Math.max(4, Math.round(r.height)) });
+  // Thin rules keep their real thickness (1-2 px), never thickened.
+  const rel = (r: DOMRect) => ({ x: Math.round(r.left - base.left), y: Math.round(r.top - base.top), w: Math.max(1, Math.round(r.width)), h: Math.max(1, Math.round(r.height)) });
   const walk = (node: HTMLElement, isRoot: boolean) => {
     const cs = getComputedStyle(node);
     const r = node.getBoundingClientRect();
-    if (r.width < 1 || r.height < 1) return;
+    // Screens scaled by Windows (125 %…) measure a 1 px rule as 0.99 px: only truly empty boxes are skipped, and a
+    // box with no size of its own (a wrapper of absolutely placed pieces) still has its children read.
+    if (r.width < 0.5 || r.height < 0.5) { for (const c of node.children) walk(c as HTMLElement, false); return; }
     const imageSrc = node.dataset["designImage"];
     if (imageSrc !== undefined) {
       els.push({ id: uid(), type: "image", ...rel(r), src: imageSrc, radius: px(cs.borderTopLeftRadius) });
       return;
     }
     if (!isRoot) {
-      const sides = { top: px(cs.borderTopWidth), right: px(cs.borderRightWidth), bottom: px(cs.borderBottomWidth), left: px(cs.borderLeftWidth) };
+      // Border widths come back scaled on such screens (0.84 for 1 px): whole design pixels, at least 1.
+      const bw = (v: string) => { const n = px(v); return n > 0 ? Math.max(1, Math.round(n)) : 0; };
+      const sides = { top: bw(cs.borderTopWidth), right: bw(cs.borderRightWidth), bottom: bw(cs.borderBottomWidth), left: bw(cs.borderLeftWidth) };
       const full = sides.top > 0 && sides.top === sides.right && sides.top === sides.bottom && sides.top === sides.left;
       const opacity = Number(cs.opacity) || 1;
       if (!transparent(cs.backgroundColor) || full) {

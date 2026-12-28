@@ -1049,11 +1049,16 @@ body:has(.dashboard-shell) :is([data-radix-popper-content-wrapper] > [data-state
 @media (prefers-reduced-motion: reduce) { .title-shine, .title-shine-ink { animation: none; background-position: 160% 0, 0 0; } }
 
 /* Dashboard top bar: the upgrade button in the TechNova iris colours (calm, readable on every look). */
-/* Guided tour (GuidedTour.tsx): the hole's shadow dims the page, the arrow bobs toward the element. */
-.tour-hole { box-shadow: 0 0 0 9999px rgb(0 0 0 / .58), 0 0 0 3px rgb(255 255 255 / .95), 0 0 24px 6px rgb(255 255 255 / .35); transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
-.tour-arrow { filter: drop-shadow(0 2px 6px rgb(0 0 0 / .5)); animation: tour-bob 1.1s ease-in-out infinite; }
+/* Guided tour (GuidedTour.tsx): a light veil around the feature (the page stays readable), a glowing frame on it,
+   a bobbing arrow and the card with a blue edge. */
+.tour-veil { background: rgb(15 23 42 / .32); transition: all .2s ease; }
+.dark .tour-veil { background: rgb(0 0 0 / .38); }
+.tour-frame { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgb(37 99 235 / .85), 0 0 26px 8px rgb(59 130 246 / .45); animation: tour-glow 1.6s ease-in-out infinite; transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease; }
+.tour-arrow { filter: drop-shadow(0 2px 6px rgb(0 0 0 / .35)); animation: tour-bob 1.1s ease-in-out infinite; }
+.tour-card { box-shadow: 0 0 0 1px rgb(37 99 235 / .25), 0 24px 60px -18px rgb(15 23 42 / .45); border-top: 3px solid #2563eb; }
 @keyframes tour-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 6px; } }
-@media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } .tour-arrow { animation: none; } }
+@keyframes tour-glow { 0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgb(37 99 235 / .85), 0 0 22px 6px rgb(59 130 246 / .4); } 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgb(37 99 235 / .85), 0 0 34px 12px rgb(59 130 246 / .6); } }
+@media (prefers-reduced-motion: reduce) { .tour-veil, .tour-frame { transition: none; animation: none; } .tour-arrow { animation: none; } }
 /* TechNova Learning pill and card in the dashboard top bar (LearningPromo.tsx): the night-blue of the Créativité chip. */
 .learning-pill { background: linear-gradient(120deg, #0a1a3f, #1e3a8a 60%, #2a52a8); }
 .learning-card { background: radial-gradient(120% 90% at 100% 0%, rgb(56 120 255 / .35), transparent 60%), linear-gradient(140deg, #0a1a3f, #1e3a8a); }

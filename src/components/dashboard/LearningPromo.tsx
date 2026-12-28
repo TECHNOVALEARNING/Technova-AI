@@ -17,10 +17,10 @@ export function LearningPromo({ fr }: { fr: boolean }) {
   ];
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild>
-      <button type="button" data-tour="learning" aria-label="TechNova Learning" title="TechNova Learning"
+      <button type="button" data-tour="learning" aria-label={fr ? "Visiter TechNova Learning" : "Visit TechNova Learning"} title={fr ? "Visiter TechNova Learning" : "Visit TechNova Learning"}
         className="learning-pill inline-flex h-8 items-center gap-1.5 rounded-full pl-1 pr-3 text-[12px] font-semibold text-white shadow-sm transition hover:brightness-110">
         <span className="grid size-6 place-items-center rounded-full bg-white/95"><img src={learningMark} alt="" className="size-4 object-contain" /></span>
-        <span className="hidden md:inline">TechNova Learning</span><span className="md:hidden">Learning</span>
+        <span className="hidden md:inline">{fr ? "Visiter TechNova Learning" : "Visit TechNova Learning"}</span><span className="md:hidden">{fr ? "Visiter Learning" : "Visit Learning"}</span>
       </button>
     </PopoverTrigger>
     <PopoverContent align="end" sideOffset={8} className="w-[300px] overflow-hidden rounded-2xl p-0">

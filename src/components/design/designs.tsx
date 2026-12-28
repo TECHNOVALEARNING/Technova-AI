@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { DesignField, DesignFormatId } from "@/lib/design-formats";
 import { B, Bar, Eyebrow, H, Img, Page, f, font, lines, type Layout, type V } from "./design-kit";
 import { DECK_LAYOUTS } from "./deck-layouts";
+import { PRINT_LAYOUTS } from "./print-layouts";
 
 // Original TechNova design layouts, drawn in code with inline styles so the same markup renders on screen,
 // prints to PDF and fills the gallery thumbnails. Every template = one layout × one palette. The sample text
@@ -498,6 +499,7 @@ const LAYOUTS: Layout[] = [
   { id: "bio-card", format: "bio", fr: "Carte bio", en: "Bio card", pages: 1, fields: bioFields, render: bio },
   { id: "email-news", format: "email", fr: "E-mail d'annonce", en: "Announcement e-mail", pages: 1, fields: emailFields, render: email },
   { id: "board-notes", format: "whiteboard", fr: "Tableau de post-it", en: "Sticky-note board", pages: 1, fields: boardFields, render: board },
+  ...PRINT_LAYOUTS,
 ];
 
 /** Every layout ships in the seven palettes (about two hundred templates); the user can still change it. */
