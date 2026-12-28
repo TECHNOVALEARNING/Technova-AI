@@ -1,8 +1,8 @@
 import { ArrowUpRight, AudioLines, Film, Music, Palette, PenLine, Sheet } from "lucide-react";
 import type { SiteLang } from "@/lib/i18n";
 
-// « Nouveautés » (landing #nouveautes, linked from the navbar): the coloured tools under the chat box, each with a
-// short looping motion drawn in CSS (.wn-* in styles.css, still with reduced motion) that shows what it does.
+// « Nouveautés » (landing #nouveautes, linked from the navbar): the coloured tools under the chat box — each card shows
+// the tool's icon, animated in CSS (.wn-icon-* in styles.css, still with reduced motion), its name and what it does.
 type Item = { key: "design" | "sheet" | "music" | "video" | "humanize" | "audio"; t: string; d: string };
 const copy: Record<SiteLang, { tag: string; title: string; sub: string; cta: string; items: Item[] }> = {
   fr: { tag: "Nouveautés", title: "Six outils prêts à l'emploi, dans le chat", sub: "Sous la zone de message, chaque bouton coloré ouvre un outil guidé : vous décrivez, TechNova crée.", cta: "Essayer",
@@ -44,16 +44,6 @@ const copy: Record<SiteLang, { tag: string; title: string; sub: string; cta: str
 };
 const icons = { design: Palette, sheet: Sheet, music: Music, video: Film, humanize: PenLine, audio: AudioLines };
 
-/** The small looping scene of each tool (pure CSS, aria-hidden). */
-function Motion({ k }: { k: Item["key"] }) {
-  if (k === "design") return <div className="wn-scene wn-design"><div className="wn-slide"><span className="wn-d-bar" /><span className="wn-d-img" /><span className="wn-d-l1" /><span className="wn-d-l2" /><span className="wn-d-btn" /></div></div>;
-  if (k === "sheet") return <div className="wn-scene wn-sheet"><div className="wn-grid">{Array.from({ length: 12 }, (_, i) => <span key={i} style={{ animationDelay: `${i * 0.18}s` }} />)}</div><div className="wn-bars">{[40, 65, 50, 85, 70].map((h, i) => <span key={i} style={{ height: `${h}%`, animationDelay: `${0.4 + i * 0.15}s` }} />)}</div></div>;
-  if (k === "music") return <div className="wn-scene wn-music"><span className="wn-disc" /><div className="wn-eq">{Array.from({ length: 9 }, (_, i) => <span key={i} style={{ animationDelay: `${(i % 5) * 0.12}s` }} />)}</div></div>;
-  if (k === "video") return <div className="wn-scene wn-video"><div className="wn-frame"><span className="wn-sun" /><span className="wn-hill" /><span className="wn-play" /></div><div className="wn-progress"><span /></div></div>;
-  if (k === "humanize") return <div className="wn-scene wn-humanize">{[0, 1, 2, 3].map((i) => <span key={i} className="wn-line" style={{ animationDelay: `${i * 0.35}s` }} />)}<span className="wn-caret" /></div>;
-  return <div className="wn-scene wn-audio"><div className="wn-wave">{Array.from({ length: 22 }, (_, i) => <span key={i} style={{ animationDelay: `${(i % 7) * 0.1}s` }} />)}</div><div className="wn-notes">{[0, 1, 2].map((i) => <span key={i} style={{ animationDelay: `${1 + i * 0.4}s` }} />)}</div></div>;
-}
-
 export function WhatsNew({ lang }: { lang: SiteLang }) {
   const t = copy[lang] ?? copy.fr;
   return <section id="nouveautes" className="whats-new px-4 py-6 sm:py-8">
@@ -65,10 +55,9 @@ export function WhatsNew({ lang }: { lang: SiteLang }) {
     <div className="mx-auto mt-8 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">{t.items.map((it) => {
       const Icon = icons[it.key];
       return <article key={it.key} className={`wn-card wn-${it.key}-card`}>
-        <div className="wn-stage" aria-hidden="true"><Motion k={it.key} /></div>
-        <div className="flex items-start gap-3 p-5">
-          <span className={`wn-icon wn-icon-${it.key}`}><Icon className="size-4" /></span>
-          <div className="min-w-0 flex-1">
+        <div className="p-5 pb-4">
+          <span className={`wn-icon wn-icon-${it.key}`} aria-hidden="true"><Icon /></span>
+          <div className="mt-4 min-w-0">
             <h3 className="font-display text-lg font-semibold">{it.t}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{it.d}</p>
           </div>

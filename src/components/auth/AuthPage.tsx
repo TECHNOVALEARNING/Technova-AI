@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { afterSignInPath } from "@/lib/public-pricing";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Globe, LoaderCircle, Ticket } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Globe, LoaderCircle, MailCheck, RotateCw, Ticket } from "lucide-react";
 import { Flag } from "@/components/site/Flag";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,17 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const [visible, setVisible] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [message, setMessage] = useState("");
+  // E-mail sign-up waiting for confirmation: many people never opened the e-mail, so their 50 credits never came.
+  // The form gives way to an explicit notice (animated attention mark, inbox and spam steps, resend).
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [resendAt, setResendAt] = useState(0);
+  const [resendNote, setResendNote] = useState("");
+  async function resend() {
+    if (!sentTo || Date.now() < resendAt) return;
+    setResendAt(Date.now() + 60_000); setNow(Date.now());
+    const { error } = await supabase.auth.resend({ type: "signup", email: sentTo, options: { emailRedirectTo: `${window.location.origin}/connexion` } });
+    setResendNote(error ? (lang === "fr" ? "L'envoi n'a pas pu être fait pour le moment. Réessayez dans une minute." : "The e-mail could not be sent right now. Try again in a minute.") : (lang === "fr" ? "Un nouvel e-mail vient d'être envoyé." : "A new e-mail has just been sent."));
+  }
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
@@ -76,6 +87,12 @@ export function AuthPage({ mode }: { mode: Mode }) {
     const timer = window.setInterval(() => { setNow(Date.now()); if (Date.now() >= lockedUntil) { setLockedUntil(0); setFailed(0); } }, 1000);
     return () => window.clearInterval(timer);
   }, [lockedUntil]);
+  // Countdown of the « Renvoyer l'e-mail » button.
+  useEffect(() => {
+    if (!sentTo || resendAt <= Date.now()) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [sentTo, resendAt]);
   /** Only safe, generic messages reach the screen (no raw provider text, no hint that an account exists). */
   function safeMessage(error: unknown) {
     const raw = `${(error as { code?: string })?.code ?? ""} ${error instanceof Error ? error.message : ""}`.toLowerCase();
@@ -96,10 +113,6 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const isSignup = mode === "signup";
   const isLogin = mode === "login";
   const isReset = mode === "reset";
-  // Sign-up is Google only (2026-12-28): many visitors never opened the confirmation e-mail, so their account and welcome
-  // credits never started. Accounts already made with an e-mail still sign in through a discreet link below the button.
-  const [emailLogin, setEmailLogin] = useState(false);
-  const showForm = !isSignup && (!isLogin || emailLogin);
 
   useEffect(() => setReady(true), []);
 
@@ -163,7 +176,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         const { data: result, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/connexion`, data: { display_name: name } } });
         if (error) throw error;
         if (result.session) navigate({ to: afterSignInPath() });
-        else setMessage(t.preview);
+        else { setSentTo(email); setResendAt(Date.now() + 60_000); setNow(Date.now()); }
       } else if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
@@ -222,15 +235,11 @@ export function AuthPage({ mode }: { mode: Mode }) {
           {isSignup && <div className={`auth-promo mb-5 rounded-2xl border p-3.5 ${promoValid ? "border-border" : "border-destructive/60"}`}>
             <label htmlFor="auth-promo" className="flex items-center gap-2 text-[13px] font-semibold"><Ticket className="size-4 text-[#1e3a8a] dark:text-blue-300" />{lang === "fr" ? "Code promo" : "Promo code"}<span className="font-normal text-muted-foreground">{lang === "fr" ? "· facultatif" : "· optional"}</span></label>
             <Input id="auth-promo" value={promo} maxLength={20} placeholder={lang === "fr" ? "Ex. : AWA2026" : "e.g. AWA2026"} autoComplete="off" spellCheck={false} aria-invalid={!promoValid} onChange={(e) => { const v = e.target.value.toUpperCase(); setPromo(v); savePromoCode(v); }} className="auth-input mt-2 h-10 font-mono tracking-[0.12em]" />
-            <p className={`mt-1.5 text-[11.5px] ${promoValid ? "text-muted-foreground" : "text-destructive"}`}>{promoValid ? (lang === "fr" ? "Reçu d'un ami ? Vous gagnez chacun des crédits dès votre inscription." : "From a friend? You each get credits as soon as you sign up.") : (lang === "fr" ? "Ce code ne semble pas valide (4 à 20 lettres ou chiffres)." : "This code does not look valid (4 to 20 letters or digits).")}</p>
+            <p className={`mt-1.5 text-[11.5px] ${promoValid ? "text-muted-foreground" : "text-destructive"}`}>{promoValid ? (lang === "fr" ? "Reçu d'un ami ? Vous gagnez chacun des crédits dès la confirmation de votre e-mail." : "From a friend? You each get credits once your e-mail is confirmed.") : (lang === "fr" ? "Ce code ne semble pas valide (4 à 20 lettres ou chiffres)." : "This code does not look valid (4 to 20 letters or digits).")}</p>
           </div>}
-          {(isSignup || isLogin) && <Button type="button" variant="outline" disabled={busy || !ready} onClick={handleGoogle} className="auth-google h-11 w-full gap-3 font-semibold"><GoogleMark />{t.google}</Button>}
-          {isSignup && <><p className="mt-3 text-center text-[12px] leading-relaxed text-muted-foreground">{lang === "fr" ? "Votre compte est créé en un clic, sans e-mail à confirmer : 50 crédits offerts tout de suite." : "Your account is created in one click, no e-mail to confirm: 50 free credits right away."}</p>
-            {failure && <p role="alert" className="mt-3 text-sm text-destructive">{failure}</p>}</>}
-          {isLogin && !emailLogin && <><button type="button" onClick={() => setEmailLogin(true)} className="mx-auto mt-4 block text-[12px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{lang === "fr" ? "Compte créé avec un e-mail et un mot de passe ? Se connecter par e-mail" : "Account made with an e-mail and password? Sign in with e-mail"}</button>
-            {failure && <p role="alert" className="mt-3 text-center text-sm text-destructive">{failure}</p>}</>}
-          {isLogin && emailLogin && <div className="my-5 flex items-center gap-4 text-[11px] font-semibold text-muted-foreground"><span className="h-px flex-1 bg-border" />{t.orEmail}<span className="h-px flex-1 bg-border" /></div>}
-          {showForm && <form noValidate method="post" onSubmit={handleSubmit} className="space-y-4">
+          {(isSignup || isLogin) && <><Button type="button" variant="outline" disabled={busy || !ready} onClick={handleGoogle} className="auth-google h-11 w-full gap-3 font-semibold"><GoogleMark />{t.google}</Button><div className="my-5 flex items-center gap-4 text-[11px] font-semibold text-muted-foreground"><span className="h-px flex-1 bg-border" />{t.orEmail}<span className="h-px flex-1 bg-border" /></div></>}
+          {sentTo ? <ConfirmNotice lang={lang} email={sentTo} resendLeft={Math.max(0, Math.ceil((resendAt - now) / 1000))} onResend={() => void resend()} note={resendNote} onChange={() => { setSentTo(null); setResendNote(""); }} /> : <>
+          <form noValidate method="post" onSubmit={handleSubmit} className="space-y-4">
             {isSignup && <div className="space-y-1.5"><Label htmlFor="auth-name">{t.name}</Label><Input id="auth-name" name="name" autoComplete="name" placeholder={t.namePlaceholder} maxLength={100} aria-invalid={!!errors.name} onChange={() => clear("name")} className="auth-input" />{errors.name && <p className="text-xs text-destructive">{errors.name}</p>}</div>}
             {!isReset && <div className="space-y-1.5"><Label htmlFor="auth-email">{t.email}</Label><Input id="auth-email" name="email" type="email" autoComplete="email" placeholder={t.emailPlaceholder} maxLength={255} aria-invalid={!!errors.email} onChange={() => clear("email")} className="auth-input" />{errors.email && <p className="text-xs text-destructive">{errors.email}</p>}</div>}
             {mode !== "forgot" && <div className="space-y-1.5"><div className="flex items-center justify-between gap-2"><Label htmlFor="auth-password">{t.password}</Label>{isLogin && <Link to="/mot-de-passe-oublie" className="text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{t.forgot}</Link>}</div><div className="relative"><Input id="auth-password" name="password" type={visible ? "text" : "password"} autoComplete={isLogin ? "current-password" : "new-password"} maxLength={128} aria-invalid={!!errors.password} onChange={(e) => { clear("password"); setPw(e.target.value); }} className="auth-input pr-12" /><Button type="button" variant="ghost" size="icon" className="absolute right-1 top-0.5 size-10 text-muted-foreground" onClick={() => setVisible(!visible)} aria-label={visible ? t.hidePassword : t.showPassword} title={t.eye}>{visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</Button></div>{errors.password ? <p className="text-xs text-destructive">{errors.password}</p> : (isSignup || isReset) && (pw
@@ -241,11 +250,42 @@ export function AuthPage({ mode }: { mode: Mode }) {
             {message && <p role="status" className="border-l-2 border-foreground bg-secondary px-4 py-3 text-sm leading-relaxed">{message}</p>}
             {lockLeft > 0 ? <p role="alert" className="text-sm text-destructive">{sec.locked(lockLeft)}</p> : failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
             {isReset && !recovery && !message && <p role="alert" className="text-sm text-destructive">{t.invalidLink}</p>}
-          </form>}
+          </form></>}
           <div className={`${isSignup ? "mt-5 pt-4" : "mt-7 pt-6"} border-t border-border text-center text-sm text-muted-foreground`}>{isSignup ? t.hasAccount : isLogin ? t.noAccount : null} <Link to={isSignup || !isLogin ? "/connexion" : "/inscription"} className="font-bold text-foreground underline underline-offset-4">{isSignup || !isLogin ? t.switchLogin : t.switchSignup}</Link></div>
           {isSignup && <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">{lang === "fr" ? <>En créant un compte, vous acceptez nos <a href="/conditions-utilisation" target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-2">conditions d'utilisation</a> et notre <a href="/confidentialite" target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-2">politique de confidentialité</a>.</> : <>By creating an account, you accept our <a href="/conditions-utilisation" target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-2">terms of use</a> and our <a href="/confidentialite" target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-2">privacy policy</a>.</>}</p>}
         </div>
       </section>
     </div>
   </main>;
+}
+
+/** Shown after an e-mail sign-up: the account works only once the address is confirmed, and so do the 50 free credits. */
+export function ConfirmNotice({ lang, email, resendLeft, onResend, note, onChange }: { lang: Lang; email: string; resendLeft: number; onResend: () => void; note: string; onChange: () => void }) {
+  const fr = lang === "fr";
+  return <div role="status" aria-live="polite" className="auth-confirm rounded-2xl border p-5">
+    <div className="flex items-start gap-3.5">
+      <span className="auth-attn" aria-hidden="true"><span className="auth-attn-mark">!</span></span>
+      <div className="min-w-0">
+        <p className="text-[15px] font-semibold leading-snug">{fr ? "Dernière étape : confirmez votre adresse e-mail" : "Last step: confirm your e-mail address"}</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{fr ? "Nous venons d'envoyer un lien de confirmation à" : "We have just sent a confirmation link to"} <strong className="break-all font-semibold text-foreground">{email}</strong>. {fr ? "Pour recevoir vos 50 crédits offerts et continuer à utiliser TechNova, confirmez votre adresse." : "To receive your 50 free credits and keep using TechNova, confirm your address."}</p>
+      </div>
+    </div>
+    <ol className="mt-4 space-y-2.5 text-[13px] leading-relaxed">
+      {(fr ? [
+        ["Ouvrez votre boîte de réception", "et l'e-mail de confirmation envoyé par TechNova."],
+        ["Vous ne le voyez pas ?", "Vérifiez les dossiers Spam, Courrier indésirable ou Promotions : il arrive en général en moins de 2 minutes."],
+        ["Cliquez sur le lien de confirmation", "puis connectez-vous : vos 50 crédits sont ajoutés automatiquement."],
+      ] : [
+        ["Open your inbox", "and the confirmation e-mail sent by TechNova."],
+        ["Can't see it?", "Check your Spam, Junk or Promotions folders: it usually arrives within 2 minutes."],
+        ["Click the confirmation link", "then sign in: your 50 credits are added automatically."],
+      ]).map(([a, b], i) => <li key={i} className="flex gap-3"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-[11px] font-bold text-background">{i + 1}</span><span><strong className="font-semibold">{a}</strong> <span className="text-muted-foreground">{b}</span></span></li>)}
+    </ol>
+    <div className="mt-5 flex flex-wrap items-center gap-2">
+      <Button type="button" variant="outline" size="sm" disabled={resendLeft > 0} onClick={onResend} className="h-9 gap-1.5 rounded-full text-[12.5px]"><RotateCw className="size-3.5" />{resendLeft > 0 ? (fr ? `Renvoyer l'e-mail (${resendLeft} s)` : `Resend the e-mail (${resendLeft} s)`) : (fr ? "Renvoyer l'e-mail" : "Resend the e-mail")}</Button>
+      <Button type="button" size="sm" asChild className="h-9 gap-1.5 rounded-full text-[12.5px]"><Link to="/connexion"><MailCheck className="size-3.5" />{fr ? "J'ai confirmé, me connecter" : "I've confirmed, sign in"}</Link></Button>
+    </div>
+    {note && <p className="mt-3 text-[12px] text-muted-foreground">{note}</p>}
+    <button type="button" onClick={onChange} className="mt-3 text-[12px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{fr ? "Ce n'est pas la bonne adresse ? La modifier" : "Wrong address? Change it"}</button>
+  </div>;
 }
